@@ -27,7 +27,7 @@ function pose(m: Member) {
 }
 
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach = false, weary = -1, alone = false, drill = false) {
-  const { fly, prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0
+  const { prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0
   const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = own('autolunge') ? null : sim.mark
   g.drawImage(place().art, 0, 0)
   glints(g, clock)
@@ -51,7 +51,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   if (live && teach) hint(g, sim, hot, clock)
   if (live && weary >= 0) tired(g, sim, weary)
   fx.numbers(g)
-  if (live && hot) tag(g, hot, span(hot), hot === held && fly.y < hot.y, teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16, sim.crew.some(c => c.held === hot))
+  if (live && hot) tag(g, hot, span(hot), sim.crew.some(c => c.held === hot && c.fly.y < hot.y), teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16, sim.crew.some(c => c.held === hot))
   if (!live) return
   for (const c of crew) {
     if (c.m.health < c.m.cap) bar(g, c.x, c.y - 26, Math.max(0, c.m.health / c.m.cap), LIFE, UI.ally)
