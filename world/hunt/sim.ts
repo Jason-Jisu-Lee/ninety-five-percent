@@ -1,3 +1,4 @@
+import { turn } from '../../core/math/angle'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
@@ -12,19 +13,29 @@ import { effects } from '../game/effects'
 import type { Perch } from '../place/kit'
 import { place, where } from '../place/place'
 
+const STEP = 1 / 60
+
 export function sim() {
   const fly = flight(HOME.x, HOME.y)
   const s = {
     fly, roam: brain(fly), prey: swarm(roster(where.stage)), fx: effects(), held: null as Prey | null, mark: null as Prey | null, stamina: 100,
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, fell: false, away: false, onward: false,
-    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, lunged: false, snuck: false, spent: false, miss: 9, boost: 0, tight: 0, chain: 0, since: 99, rear: 9, spot: [0, 0, 0],
+    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, lunged: false, spent: false, miss: 9, boost: 0, tight: 0, chain: 0, since: 99, rear: 9, spot: [0, 0, 0],
   }
   const gap = (o: Perch) => Math.hypot(o.x - fly.x, o.y - fly.y), ahead = (d: number) => [fly.x + Math.cos(fly.ang) * d * DF.scale, fly.y + Math.sin(fly.ang) * d * DF.scale]
   const span = () => s.mark ? Math.hypot(s.mark.x - ahead(DF.headAt)[0], s.mark.y - ahead(DF.headAt)[1]) : 0
   const fit = () => {
-    if (!s.mark) return false
-    const [x, y] = fly.aim(s.mark), off = Math.atan2(y - fly.y, x - fly.x) - fly.ang
-    return span() <= LUNGE.far && Math.cos(off) > 0 && (fly.reach(x, y) >= fly.top() * LUNGE.speed || Math.hypot(x - fly.x, y - fly.y) * Math.abs(Math.sin(off)) < FLY.catch * own('reach'))
+    const p = s.mark
+    if (!p || span() > LUNGE.far) return false
+    const v = fly.top() * LUNGE.speed, w = fly.veer(), head = DF.headAt * DF.scale, near = FLY.catch * own('reach') * LUNGE.sure
+    let { x, y, ang } = fly
+    for (let t = 0; t < LUNGE.time; t += STEP) {
+      const px = p.x + p.vx * t, py = p.y + p.vy * t, lead = Math.min(FLY.lead, Math.hypot(px - x, py - y) / fly.top())
+      ang = turn(ang, Math.atan2(py + p.vy * lead - y, px + p.vx * lead - x), w * STEP)
+      ;[x, y] = [x + Math.cos(ang) * v * STEP, y + Math.sin(ang) * v * STEP]
+      if (Math.hypot(px + p.vx * STEP - x - Math.cos(ang) * head, py + p.vy * STEP - y - Math.sin(ang) * head) < near) return true
+    }
+    return false
   }
   const behind = (p: Prey) => Math.cos(p.ang - Math.atan2(p.y - fly.y, p.x - fly.x)) > 0
   return Object.assign(s, {

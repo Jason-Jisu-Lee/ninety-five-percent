@@ -1,6 +1,7 @@
 import { own } from '../../core/save/save'
 import { PREY, type Kind } from '../../data/enemies/enemies'
 import { H, W } from '../../data/look/screen'
+import { heal } from './heal'
 import { move } from './move'
 import { place } from '../place/place'
 import { errand, type Prey } from './prey'
@@ -11,7 +12,7 @@ export function swarm(kinds: Kind[]) {
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
     const k = PREY[kind], side = R() * 4 | 0, u = R()
-    const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp, wings: true, gold: R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam }
+    const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp, mend: 0, wings: true, gold: R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam }
     errand(p)
     if (k.zone === 'swarm') [p.gx, p.gy] = place().swarms.reduce((a, b) => crowd(b) < crowd(a) ? b : a)
     if (edge) [p.x, p.y] = [side < 2 ? u * W : side < 3 ? -16 : W + 16, side < 1 ? -16 : side < 2 ? H + 16 : u * H]
@@ -46,7 +47,9 @@ export function swarm(kinds: Kind[]) {
         const p = list[i], { x, y } = p
         p.age += dt
         p.flash -= dt
+        if (p === held) p.mend = 0
         if (p === held || !dt) continue
+        heal(p, dt)
         if (move(p, dt, t, tx, ty)) drop(p, t)
         else [p.vx, p.vy] = [(p.x - x) / dt, (p.y - y) / dt]
       }

@@ -1,7 +1,7 @@
 import type { Kind } from '../enemies/enemies'
 
 export const REVEAL = 2
-export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto' | `buy ${Kind}` | `ambush ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string }[] = [
+export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 fruit flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View fruit fly details by clicking it' },
   { kind: 'self', n: 1, blood: 8, text: 'View dragonfly details' },
@@ -12,5 +12,5 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto'
   { kind: 'buy mayfly', n: 1, blood: 50, text: 'Buy Mayfly' },
   { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', text: 'Kill 3 mayflies' },
   { kind: 'auto', n: 1, blood: 50, text: 'Purchase Auto-Target from the Lair', hint: '(Costs 50 lifeblood)' },
-  { kind: 'ambush ladybug', n: 5, blood: 75, text: 'Kill 5 ladybugs using Ambush' },
+  { kind: 'ladybug', n: 5, blood: 75, text: 'Kill 5 Ladybugs' },
 ]
