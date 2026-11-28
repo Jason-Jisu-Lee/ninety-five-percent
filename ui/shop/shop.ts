@@ -78,7 +78,8 @@ export function shop(peek = DEV) {
       if (over >= 0) [tab, tier, hot] = [over, 0, -1]
       else if (rung >= 0) [tier, hot] = [rung, -1]
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
-      else if (hot >= 0 && !held) can(hot) && (buy(items()[hot].name), side || spot(false), sound('buy'), progress(items()[hot].name === 'Auto Target' ? 'auto' : '', true))
+      else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(false), sound('buy'), progress(items()[hot].name === 'Auto Target' ? 'auto' : '', true)
       else if (go) shut()
       else if (must()) miss = clock()
     },

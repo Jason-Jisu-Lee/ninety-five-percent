@@ -29,6 +29,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p !== meal || age() >= 0
   return {
+    close: wild.close,
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
