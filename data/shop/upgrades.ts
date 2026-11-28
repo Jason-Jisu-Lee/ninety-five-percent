@@ -2,16 +2,16 @@ import type { Stat } from '../dragonfly/stats'
 import { SHOP } from './shop'
 
 const GIVES: Record<string, [stat: Stat, each: number]> = {
-  'Sharp Mandibles': ['power', .25],
-  'Sharper Mandibles': ['power', .5],
+  'Sharp Jaws': ['power', .25],
+  'Sharper Jaws': ['power', .5],
   'Strong Heart': ['health', .25],
   'Stronger Heart': ['health', .5],
   'Hard Shell': ['armor', 1],
   'Long Wings': ['speed', .1],
   'Longer Wings': ['speed', .2],
-  'Wide Spiracles': ['stamina', .12],
-  'Wider Spiracles': ['stamina', .25],
-  'Warm Blood': ['rest', .1],
+  'Efficient Lungs': ['stamina', .12],
+  'More Efficient Lungs': ['stamina', .25],
+  'Fast Recovery': ['rest', .1],
   'Slow Mend': ['mend', 1],
   'Lunge': ['lunge', 1],
   'Ambush': ['ambush', 1],

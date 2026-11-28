@@ -50,6 +50,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   fx.hit(mx, my - fly.h * .7 - 20, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)
   if (s.lunged) progress('lunge')
+  if (s.snuck) progress('ambush ' + h.kind)
   s.prey.kill(h, t)
   s.held = null
   if (s.mark === h) s.mark = null

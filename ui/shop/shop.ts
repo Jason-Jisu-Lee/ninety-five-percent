@@ -24,7 +24,7 @@ const DEV = import.meta.env.DEV, SECRET = 'Pink: hidden from players', TITLES = 
 const TIER = (i: number) => 'Tier ' + (i + 1), STEP = width(TIER(0)) + GAP, PIN = 14
 
 export function shop(peek = DEV) {
-  let shown = false, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, held = false, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
@@ -57,8 +57,9 @@ export function shop(peek = DEV) {
     hover(x: number, y: number) {
       pass++
       const was = hot, m = must()
-      if (m && !inside(x, y, m[0], m[1], m[2], m[3])) x = y = -1
       hot = items().findIndex((_, i) => inside(x, y, cell(i)[0], cell(i)[1], CW, CH))
+      held = !!m && !inside(x, y, m[0], m[1], m[2], m[3])
+      if (held) x = y = -1
       if (hot >= 0 && hot !== was) sound('tap')
       if (hot >= 0 && !side) noted(items()[hot].name)
       const [tabbed, stepped, gone] = [over, rung, go]
@@ -67,13 +68,13 @@ export function shop(peek = DEV) {
       go = inside(x, y, R - BW, BY, BW, BH)
       if (over >= 0 && over !== tabbed || rung >= 0 && rung !== stepped || go && !gone) sound('hover')
       table.hover(body() ? x : -1, y)
-      return go || over >= 0 || rung >= 0 || can(hot)
+      return go || over >= 0 || rung >= 0 || !held && can(hot)
     },
     click() {
       pass++
       if (over >= 0) [tab, tier, hot] = [over, 0, -1]
       else if (rung >= 0) [tier, hot] = [rung, -1]
-      else if (hot >= 0) can(hot) && (buy(items()[hot].name), sound('buy'), progress(body() ? 'anatomy' : items()[hot].name === 'Auto Target' ? 'auto' : '', true))
+      else if (hot >= 0 && !held) can(hot) && (buy(items()[hot].name), sound('buy'), progress(items()[hot].name === 'Auto Target' ? 'auto' : '', true))
       else if (go) shut()
       else if (must()) miss = clock()
     },
