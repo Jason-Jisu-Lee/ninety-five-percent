@@ -36,7 +36,9 @@ export function hunt(lead?: Sim) {
     ;[s.health, s.cap] = [s.health + cap - s.cap, cap]
     if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
     if (!s.mark) s.hand = false
-    if ((own('auto') || s.mate) && !s.hand && !s.away && !s.rest && !s.primed) s.mark = scout(s)
+    const auto = (own('auto') || s.mate) && !s.hand && !s.away && !s.rest
+    if (auto && !s.primed) s.mark = scout(s)
+    if (auto && !s.held && !s.mark && s.stamina < 100 && scout(s, true)) s.rest = s.near()
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
     const wait = !!s.mark && s.gripped(s.mark)
     s.ready = !s.held && !s.rest && !s.away && !wait && s.fit()

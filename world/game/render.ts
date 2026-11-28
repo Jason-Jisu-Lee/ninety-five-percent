@@ -51,7 +51,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   if (live && teach) hint(g, sim, hot, clock)
   if (live && weary >= 0) tired(g, sim, weary)
   fx.numbers(g)
-  if (live && hot) tag(g, hot, span(hot), hot === held && fly.y < hot.y, teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16)
+  if (live && hot) tag(g, hot, span(hot), hot === held && fly.y < hot.y, teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16, sim.crew.some(c => c.held === hot))
   if (!live) return
   for (const c of crew) {
     if (c.m.health < c.m.cap) bar(g, c.x, c.y - 26, Math.max(0, c.m.health / c.m.cap), LIFE, UI.ally)

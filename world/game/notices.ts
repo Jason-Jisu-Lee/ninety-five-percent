@@ -40,7 +40,7 @@ export function mourn() {
 }
 
 export function attack(p: Prey | null) {
-  if (!p || run.paused || run.sim.away) return
+  if (!p || run.paused || run.sim.away || run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
 }
 
