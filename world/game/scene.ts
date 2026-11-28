@@ -36,7 +36,7 @@ export const stage1: Scene = {
     omen.update(dt)
     const { sim } = run, still = sim.away || evos.shown()
     if (still !== G.calm) hush(G.calm = still, false)
-    if (G.fade > 0) return void (G.frozen || sim.idle(dt, G.clock += dt))
+    if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
     if (fate.on() || omen.on()) return sim.idle(dt, G.clock += dt)
     if (run.paused || top() || (G.halt -= dt) > 0) return
@@ -76,7 +76,7 @@ export const stage1: Scene = {
     store()
   },
   draw(g) {
-    if (!evos.shown()) render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, G.me && !top(), !save.caught.fruitfly && !bound(), G.weary, alone(), lunging())
+    if (!evos.shown()) render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, G.me && !top(), !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, lunging())
     if (G.fade > 0) title.draw(g, G.fade)
     else {
       if (G.bird > 0) shadow(g, G.bird)

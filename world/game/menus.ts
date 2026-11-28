@@ -16,7 +16,6 @@ import { G } from './state'
 
 const enter = () => {
   G.fade = 0
-  G.frozen = false
   save.started = true
 }
 const begin = () => {
@@ -36,14 +35,13 @@ const leave = () => {
   restart()
   G.fade = 1
   run.paused = false
-  G.frozen = true
   mood(false)
 }
 export const opts = settings(leave, () => {
   wipe()
   restart()
   G.fade = 1
-  G.frozen = run.paused = false
+  run.paused = false
 })
 export const layers = [ask, evos, card, self, genes, opts], top = () => layers.find(l => l.shown())
 const flee = () => run.sim.away || (sound('feast'), progress('feast'), run.sim.feast())

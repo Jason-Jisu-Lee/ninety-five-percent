@@ -32,6 +32,10 @@ export function hunt() {
       fly.step(dt, t)
       fx.step(dt)
     },
+    hover(dt: number, t: number) {
+      Object.assign(fly, { ...HOME, speed: 0, perched: false })
+      fly.step(dt, t)
+    },
     step(dt: number, t: number) {
       const top = fly.top(), cap = own('health')
       prey.step(dt, t, fly.x, fly.y, s.held)
