@@ -1,17 +1,38 @@
 import { save, store } from '../../core/save/save'
 import { hear } from './hear'
-import { FRONT, GAME } from './tracks'
+import { FRONT, GAME, START } from './tracks'
 
 export const GAP = 2600, FADE = 1500
 const bins = new Uint8Array(512), LOUD = .6
-let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, scope: AnalyserNode, list = FRONT, at = 0
+let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = []
 
 const level = () => save.mute ? 0 : (save.vol / 5) ** 2 * LOUD
 const go = () => void (save.vol && !quiet && !turn && el.play().catch(() => {}))
 let quiet = false, turn = 0, nap = 0
 
+function shuffle(n: number[]) {
+  for (let i = n.length; i-- > 1;) {
+    const j = Math.random() * (i + 1) | 0
+    ;[n[i], n[j]] = [n[j], n[i]]
+  }
+  return n
+}
+
+function begin(next: typeof list) {
+  list = next
+  at = Math.max(0, list.findIndex(t => t[0] === START))
+  bag = shuffle(list.map((_, i) => i).filter(i => i !== at))
+}
+
+function after() {
+  if (!bag.length) bag = shuffle(list.map((_, i) => i))
+  if (bag[0] === at && bag.length > 1) bag.push(bag.shift()!)
+  return bag.shift()!
+}
+
 function play(i: number) {
   at = i % list.length
+  bag = bag.filter(n => n !== at)
   el.src = list[at][1]
   go()
 }
@@ -34,32 +55,30 @@ export function wake() {
   scope = Object.assign(ac.createAnalyser(), { fftSize: 1024, smoothingTimeConstant: .5, maxDecibels: -10 })
   out.gain.value = level()
   ac.createMediaElementSource(el).connect(scope).connect(out).connect(ac.destination)
-  el.onended = () => play(at + 1)
-  play(0)
+  el.onended = () => play(after())
+  play(at)
 }
 
 export function mood(game: boolean) {
   const next = game ? GAME : FRONT
   if (next === list) return
-  ;[list, at] = [next, 0]
+  begin(next)
   if (!ac) return
   fade(0, true)
   clearTimeout(turn)
   turn = setTimeout(() => {
     turn = 0
     if (quiet) return
-    play(0)
+    play(at)
     fade(level())
   }, game ? FADE + GAP : FADE + 50)
 }
 
-export function hush(on: boolean, again = true) {
+export function hush(on: boolean) {
   quiet = on
   if (!ac) return
   fade(on ? 0 : level(), on)
-  if (on) return
-  if (again) play(0)
-  else go()
+  if (!on) go()
 }
 
 export function mix(kind: 'vol' | 'fx', v: number) {
@@ -69,9 +88,17 @@ export function mix(kind: 'vol' | 'fx', v: number) {
 
 function apply() {
   store()
-  if (!ac) return
-  out.gain.setTargetAtTime(quiet ? 0 : level(), ac.currentTime, .05)
-  if (save.vol) go()
+  if (!ac || quiet || turn && !level()) return
+  const g = out.gain, t = ac.currentTime, was = turn
+  ac.resume()
+  clearTimeout(nap)
+  clearTimeout(turn)
+  turn = 0
+  g.cancelScheduledValues(t)
+  g.setValueAtTime(g.value, t)
+  g.setTargetAtTime(level(), t, .05)
+  if (was) play(at)
+  else if (save.vol) go()
   else el.pause()
 }
 

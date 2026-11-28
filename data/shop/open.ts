@@ -3,7 +3,7 @@ export const NEEDS: Record<string, string> = { 'Sharper Jaws': 'Sharp Jaws', 'St
 export const AFTER: Record<string, string> = { 'Fast Recovery': 'mayfly', 'Strong Heart': 'mayfly', 'Feeding Rest': 'mayfly', 'Auto Lunge': 'mayfly', Appetite: 'mayfly' }, GROWN = 'mayfly'
 export const BEFORE: Record<string, string[]> = { Instinct: ['Lunge', 'Ambush'] }
 export const OPEN: Record<string, string[]> = { Instinct: ['Lunge', 'Ambush', 'Auto Target', 'Feeding Rest', 'Auto Lunge'], Appetite: ['Bounty', 'Bigger Bounty'] }
-export const ONLY: Record<string, string[]> = { Appetite: ['Bounty', 'Bigger Bounty'] }
+export const ONLY: Record<string, string[]> = { Instinct: ['Lunge', 'Ambush', 'Feeding Rest', 'Auto Target', 'Auto Lunge'], Appetite: ['Bounty', 'Bigger Bounty'] }
 export const LESSON = [['Anatomy', 'Sharp Jaws'], ['Instinct', 'Lunge']]
 export const FIRST: Record<string, string[]> = { Anatomy: ['Sharp Jaws', 'Long Wings', 'Efficient Lungs'], Instinct: ['Lunge', 'Ambush'] }
 export const LATER = ['Hard Shell', 'Slow Mend', 'Dive Strike']

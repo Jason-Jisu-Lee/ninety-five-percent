@@ -52,6 +52,7 @@ export function settings(toMenu: () => void, reset: () => void) {
   const levels = (x: number, y: number, press = false) => !sure && !stats && mixer[press ? 'click' : 'on'](x, y, W - mixer.w >> 1, top() + 26)
   const point = (x: number, y: number) => {
     ;[mx, my, hot] = [x, y, onX(x, y)]
+    if (!sure && !stats) mixer.slide(x, W - mixer.w >> 1)
     return now().hover(x, y) || hot || levels(x, y)
   }
   return {

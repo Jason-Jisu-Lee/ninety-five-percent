@@ -6,4 +6,4 @@ import back from '../../assets/audio/soundtrack/05_take_it_back.ogg'
 import hover from '../../assets/audio/soundtrack/06_hover.ogg'
 import dive from '../../assets/audio/soundtrack/07_dive_2.ogg'
 
-export const FRONT = [['Becoming II', becoming]], GAME = [['Ninety-Five', anthem], ['On the Wing', wing], ['Tailwind', tailwind], ['Take It Back', back], ['Hover', hover], ['Dive II', dive]]
+export const START = 'Take It Back', FRONT = [['Becoming II', becoming]], GAME = [['Ninety-Five', anthem], ['On the Wing', wing], ['Tailwind', tailwind], ['Take It Back', back], ['Hover', hover], ['Dive II', dive]]

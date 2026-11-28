@@ -2,7 +2,7 @@ import { turn } from '../../core/math/angle'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
-import { FIGHT, LUNGE } from '../../data/dragonfly/fight'
+import { AMBUSH, FIGHT, LUNGE } from '../../data/dragonfly/fight'
 import { FLY } from '../../data/dragonfly/flight'
 import { HOME } from '../../data/game/map'
 import type { Prey } from '../creatures/prey'
@@ -37,9 +37,9 @@ export function sim() {
     }
     return false
   }
-  const behind = (p: Prey) => Math.cos(p.ang - Math.atan2(p.y - fly.y, p.x - fly.x)) > 0
+  const toward = (p: Prey) => Math.atan2(p.y - fly.y, p.x - fly.x), behind = (p: Prey) => Math.cos(p.ang - toward(p)) >= Math.cos(AMBUSH.cone * Math.PI / 180)
   return Object.assign(s, {
-    gap, ahead, span, fit, behind,
+    gap, ahead, span, fit, behind, toward,
     near: () => place().perches.reduce((a, b) => gap(b) < gap(a) ? b : a),
     leave() {
       s.rest = null

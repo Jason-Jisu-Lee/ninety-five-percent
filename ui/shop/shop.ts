@@ -21,10 +21,10 @@ import { stats } from './stats'
 
 const L = 32, R = W - L, PX = CW + 12, PY = 20, TOP = 98, ROWS = 10, SIDE = L + PX * 2 + 8, GAP = 26, BW = 96, BH = 20, BY = H - 40
 const DEV = import.meta.env.DEV, SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution']
-const TIER = (i: number) => 'Tier ' + (i + 1), STEP = width(TIER(0)) + GAP, PIN = 14
+const TIER = (i: number) => 'Tier ' + (i + 1), STEP = width(TIER(0)) + GAP, PIN = 14, LOOK = .4
 
 export function shop(peek = DEV) {
-  let shown = false, held = false, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, held = false, eyed = 0, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
@@ -61,8 +61,9 @@ export function shop(peek = DEV) {
       hot = items().findIndex((_, i) => inside(x, y, cell(i)[0], cell(i)[1], CW, CH))
       held = !!m && !inside(x, y, m[0], m[1], m[2], m[3])
       if (held) x = y = -1
+      if (hot !== was) eyed = clock()
       if (hot >= 0 && hot !== was) sound('tap')
-      if (hot >= 0 && !side) noted(items()[hot].name)
+      if (hot >= 0 && !side && clock() - eyed >= LOOK) noted(items()[hot].name)
       const [tabbed, stepped, gone] = [over, rung, go]
       over = tabs().findIndex((_, i) => inside(x, y, slot(i)[0], 54, slot(i)[2], 22))
       rung = split() && inside(x, y, L - 6, TOP, (peek ? tiers() : FREE) * STEP, CH) && (x - L + 6) % STEP < STEP - GAP + 12 ? (x - L + 6) / STEP | 0 : -1
@@ -114,7 +115,7 @@ export function shop(peek = DEV) {
       }
       if (early()) for (let i = FREE; i < tiers(); i++) icon(g, 'lock', L + (i - FREE) * PIN + +split() * tiers() * STEP, TOP + 5, UI.faint)
       items().forEach((it, i) => {
-        row(g, it, ...cell(i) as [number, number], i === hot, known(it.name), cost(i), can(i))
+        row(g, it, ...cell(i) as [number, number], i === hot && !held, known(it.name), cost(i), can(i))
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + 12 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (pick) about(g, pick, SIDE, R - SIDE)

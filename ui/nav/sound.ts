@@ -12,8 +12,9 @@ export function soundBox(icon: (x: number, y: number) => boolean) {
   return {
     open: () => open,
     hover(x: number, y: number) {
-      if (icon(x, y) || open && inside(x, y)) [open, left] = [true, 0]
+      if (icon(x, y) || open && (inside(x, y) || mixer.held())) [open, left] = [true, 0]
       else if (open) left ||= performance.now()
+      if (open) mixer.slide(x, X + PAD)
       return open && mixer.on(x, y, X + PAD, Y + PAD)
     },
     click(x: number, y: number) {
