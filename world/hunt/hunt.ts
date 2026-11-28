@@ -34,11 +34,12 @@ export function hunt(lead?: Sim) {
     s.miss += dt
     s.since += dt
     ;[s.health, s.cap] = [s.health + cap - s.cap, cap]
-    if (s.mark && (!prey.list.includes(s.mark) || s.gripped(s.mark))) s.mark = null
+    if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
     if (!s.mark) s.hand = false
     if ((own('auto') || s.mate) && !s.hand && !s.away && !s.rest && !s.primed) s.mark = scout(s)
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
-    s.ready = !s.held && !s.rest && !s.away && s.fit()
+    const wait = !!s.mark && s.gripped(s.mark)
+    s.ready = !s.held && !s.rest && !s.away && !wait && s.fit()
     if (own('autolunge') && !s.used && s.ready) s.dart()
     if (s.away) {
       fly.ang = turn(fly.ang, Math.PI, FLY.swing * dt)
@@ -46,7 +47,7 @@ export function hunt(lead?: Sim) {
     }
     else if (s.held) eat(s, s.held, dt, t)
     else if (s.rest) perch(s, s.rest, dt)
-    else if (s.mark) fly.chase(s.mark, top * (s.boost > 0 ? LUNGE.speed : 1), dt)
+    else if (s.mark && !wait) fly.chase(s.mark, top * (s.boost > 0 ? LUNGE.speed : 1), dt)
     else s.roam(dt)
     fly.step(dt, t)
     if (fly.perched || s.away) return
@@ -65,8 +66,10 @@ export function hunt(lead?: Sim) {
     act,
     idle(dt: number, t: number) {
       prey.step(dt, t, [])
-      fly.seek(HOME.x, HOME.y, fly.top() * FLY.cruise, dt)
-      fly.step(dt, t)
+      s.crew.forEach((m, i) => {
+        m.fly.seek(HOME.x + 18 * i, HOME.y + 22 * i * (i % 2 ? 1 : -1), m.fly.top() * FLY.cruise, dt)
+        m.fly.step(dt, t)
+      })
       fx.step(dt)
     },
     hover(dt: number, t: number) {

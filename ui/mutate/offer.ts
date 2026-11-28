@@ -5,12 +5,12 @@ import type { Ctx } from '../../core/screen/canvas'
 import { MUTATE as M } from '../../data/game/mutations'
 import { H } from '../../data/look/screen'
 import { note } from '../parts/note'
-import { card, GAP, PEEK, RISE } from '../wild/card'
-import { CW, spot } from '../wild/next'
+import { card, PEEK, RISE } from '../wild/card'
+import { beside, CW } from '../wild/next'
 
 export function offer(buy: () => void) {
   let hot = false
-  const left = () => spot() - CW - GAP, on = (x: number, y: number) => offered() && x >= left() && x < left() + CW && y >= H - PEEK - RISE, can = () => afford(M.cost)
+  const left = beside, on = (x: number, y: number) => offered() && x >= left() && x < left() + CW && y >= H - PEEK - RISE, can = () => afford(M.cost)
   return {
     hover(x: number, y: number) {
       const was = hot

@@ -27,7 +27,7 @@ function scatter(sim: ReturnType<typeof hunt>, t: number, dt: number) {
   const s = at(t)
   if (s) for (const p of sim.prey.list) {
     const d = Math.hypot(p.x - s[0], p.y - s[1])
-    if (p === sim.held || PREY[p.kind].zone === 'swarm' || !d || d > B.span * B.reach) continue
+    if (sim.crew.some(m => m.held === p) || PREY[p.kind].zone === 'swarm' || !d || d > B.span * B.reach) continue
     p.wait = 0
     p.x += (p.x - s[0]) / d * B.flee * dt
     p.y += (p.y - s[1]) / d * B.flee * dt

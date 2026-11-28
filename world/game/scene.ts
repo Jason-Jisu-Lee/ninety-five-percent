@@ -24,7 +24,7 @@ import { onward, restart, run } from './run'
 import { settle } from '../place/place'
 import { G } from './state'
 
-const lunging = () => QUESTS[save.quest]?.kind === 'lunge'
+const lunging = () => !!QUESTS[save.quest]?.kind.startsWith('lunge ')
 
 export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),

@@ -4,13 +4,13 @@ import { PREY, type Kind } from '../../data/enemies/enemies'
 import type { Prey } from '../../world/creatures/prey'
 import { card } from '../parts/card'
 import type { Details } from '../parts/details'
-import { tone } from './tone'
+import { UI } from '../../data/look/palette'
 import { traits } from './traits'
 
 export function foe(kind: Kind, hp = PREY[kind].hp): Details {
   const k = PREY[kind]
   return {
-    name: k.name, col: tone(kind), about: k.text, skills: traits(k),
+    name: k.name, col: UI.text, about: k.text, skills: traits(k),
     rows: [
       ...(k.power ? [['Damage', num(k.power), 'Damage per attack'], k.sting ? ['Attacks', 'once', `A single strike when its health falls to ${num(k.sting)}`] : ['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']] as Details['rows'] : []),
       ['Health', hp < k.hp ? `${Math.ceil(hp)} / ${Math.round(k.hp)}` : String(Math.round(k.hp)), 'Hit points'],

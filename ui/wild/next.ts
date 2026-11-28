@@ -14,12 +14,14 @@ const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6
 export const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10))), X = W - 8 - CW * 2 - GAP
 export const SLOTS = [X, H - PEEK, CW * 2 + GAP, PEEK - 4]
 const free = (w?: Wild) => locked(w) ? undefined : w
-const after = () => WILD[pack.got]?.kind ? free(WILD[pack.got + 1]) : undefined
+const now = () => save.fed ? free(WILD[pack.got]) : undefined
+const after = () => now()?.kind ? free(WILD[pack.got + 1]) : undefined
 export const spot = () => X + +!after() * (CW + GAP)
+export const beside = () => now() ? spot() - CW - GAP : spot()
 
 export function nextWild(buy: () => void) {
   let hot = false, open = false, left = 0, mx = -1, my = -1, box = [0, 0, 0]
-  const now = () => save.fed ? free(WILD[pack.got]) : undefined, can = () => afford(now()?.cost)
+  const can = () => afford(now()?.cost)
   const on = (x: number, y: number, wide: number) => !!now() && x >= spot() && x < spot() + wide && y >= H - tall(label(now()!)) - RISE
   const inside = (x: number, y: number) => open && x >= box[0] - REACH && x < box[0] + DW + REACH && y >= box[1] - REACH && y < box[1] + box[2] + REACH
   return {
