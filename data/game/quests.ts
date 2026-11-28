@@ -1,6 +1,6 @@
 import type { Kind } from '../enemies/enemies'
 
-export const REVEAL = 2, ARMED: Kind = 'cranefly'
+export const REVEAL = 2, ARMED: Kind = 'junebeetle'
 export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 fruit flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View fruit fly details by clicking it' },

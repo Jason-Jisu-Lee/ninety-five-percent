@@ -13,15 +13,17 @@ import type { Sim } from './sim'
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const { fly, fx } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), bite = own('power') * (1 + s.extra) + s.plus, hit = Math.max(0, k.power - own('armor'))
-  fly.seek(fly.x, fly.y, 0, dt)
-  Object.assign(h, { x: mx, y: my, h: fly.h, ang: fly.ang })
-  if (k.power && h.fights && !h.struck && (s.strike -= dt) <= 0) {
-    s.strike = k.strike * between(FIGHT.jitter)
-    h.struck = !!k.once
+  const strike = () => {
     s.health -= hit
     s.hurt = FIGHT.flash
     fx.hit(fly.x, fly.y - fly.h * .7 - 16, '-' + num(hit), C.pink)
-    if (s.health <= 0) return s.die()
+    return s.health <= 0
+  }
+  fly.seek(fly.x, fly.y, 0, dt)
+  Object.assign(h, { x: mx, y: my, h: fly.h, ang: fly.ang })
+  if (k.power && h.fights && !k.sting && (s.strike -= dt) <= 0) {
+    s.strike = k.strike * between(FIGHT.jitter)
+    if (strike()) return s.die()
   }
   if (k.grip && (s.hold += dt) > k.grip) {
     Object.assign(h, { free: FIGHT.free, fear: k.wind, tired: k.wind + k.tire, ang: fly.ang + (Math.random() - .5) * 2 })
@@ -35,6 +37,10 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   h.hp -= bite
   h.flash = .1
   fx.hit(mx, my - fly.h * .7 - 10, num(bite), bonus ? UI.gold : UI.text)
+  if (k.power && h.fights && k.sting && !h.struck && h.hp > 0 && h.hp <= k.sting) {
+    h.struck = true
+    if (strike()) return s.die()
+  }
   if (h.wings && h.hp <= 0) {
     fx.shed(mx, my, fly.h, k.wing)
     h.wings = false

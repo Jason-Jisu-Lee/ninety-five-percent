@@ -10,7 +10,7 @@ export function odds(kind: Kind, power: number, health: number, armor: number, p
   if (memo.has(key)) return memo.get(key)!
   const R = rng(95), kill = Math.ceil(k.hp / power) * FIGHT.bite / pace, blows = Math.ceil(health / hit)
   let wins = 0
-  if (k.once) wins = blows > 1 || kill <= k.once ? FIGHT.trials : 0
+  if (k.sting) wins = blows > 1 || k.hp - Math.ceil((k.hp - k.sting) / power) * power <= 0 ? FIGHT.trials : 0
   else for (let i = 0; i < FIGHT.trials; i++) {
     let t = 0
     for (let n = 0; n < blows; n++) t += k.strike * (lo + R() * (hi - lo))

@@ -3,15 +3,6 @@ import { FOREST as C } from '../../data/look/palette'
 import { BLUE, INK, line, oval, pair, type Dot } from './strokes'
 
 export const BUGS: Record<string, (dot: Dot, f: number, t: number) => void> = {
-  cranefly(dot, f) {
-    pair(s => [[2, 5, 7], [0, -1, 9], [-1, -6, 7]].forEach(([a, b, c]) => line(dot, a, s * .5, b, s * c, C.t1, true)))
-    if (f) pair(s => {
-      line(dot, 1.5, s, .5, s * (1 + 6 * f), WING.fill, true)
-      line(dot, 1, s, -.2, s * (1 + 5 * f), WING.fill, true)
-    })
-    line(dot, -4, 0, 3, 0, C.t0)
-    dot(3.5, 0, INK)
-  },
   damselfly(dot, f) {
     if (f) pair(s => {
       line(dot, 3.5, s, 1, s * (1 + 6 * f), WING.fill, true)
