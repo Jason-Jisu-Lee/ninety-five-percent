@@ -5,12 +5,14 @@ import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { FIRST, FREE, LESSON } from '../../data/shop/open'
 import { brackets } from '../parts/brackets'
+import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
 import { side as turn } from '../parts/side'
 import { text, width } from '../text/text'
 import { about } from './about'
 import { emblem } from './emblem'
+import { noted, novel, spot } from './fresh'
 import { head } from './head'
 import { CH, CW, row } from './row'
 import { early as fresh, listed, seen, sold, veiled as hid } from './rules'
@@ -50,6 +52,7 @@ export function shop(peek = DEV) {
     shown: () => shown,
     open(s: number, done?: () => void) {
       ;[shown, side, tab, tier, hot, led, freed, miss, then] = [true, s, 0, 0, -1, false, -9, -9, done]
+      if (!s) spot()
     },
     hover(x: number, y: number) {
       pass++
@@ -57,6 +60,7 @@ export function shop(peek = DEV) {
       if (m && !inside(x, y, m[0], m[1], m[2], m[3])) x = y = -1
       hot = items().findIndex((_, i) => inside(x, y, cell(i)[0], cell(i)[1], CW, CH))
       if (hot >= 0 && hot !== was) sound('tap')
+      if (hot >= 0 && !side) noted(items()[hot].name)
       const [tabbed, stepped, gone] = [over, rung, go]
       over = tabs().findIndex((_, i) => inside(x, y, slot(i)[0], 54, slot(i)[2], 22))
       rung = split() && inside(x, y, L - 6, TOP, (peek ? tiers() : FREE) * STEP, CH) && (x - L + 6) % STEP < STEP - GAP + 12 ? (x - L + 6) / STEP | 0 : -1
@@ -95,6 +99,7 @@ export function shop(peek = DEV) {
         text(g, c.name, spots()[i], 68, veiled(c.name) ? FOREST.pink : i === tab ? UI.text : i === over ? UI.border : UI.dim)
         g.fillStyle = UI.gold
         if (i === tab) g.fillRect(spots()[i], 72, width(c.name), 1)
+        if (!side && i !== tab && c.items.some(it => novel(it.name))) dot(g, spots()[i] + width(c.name) + 2, 58)
       })
       if (!side) icon(g, 'lock', spots()[tabs().length - 1] + width(tabs()[tabs().length - 1].name) + GAP, 61, UI.faint)
       text(g, tabs()[tab].note, L, 88, UI.dim)
@@ -106,7 +111,10 @@ export function shop(peek = DEV) {
         if (shut && !early()) icon(g, 'lock', x + width(TIER(i)) + 4, TOP + 5, UI.faint)
       }
       if (early()) for (let i = FREE; i < tiers(); i++) icon(g, 'lock', L + (i - FREE) * PIN + +split() * tiers() * STEP, TOP + 5, UI.faint)
-      items().forEach((it, i) => row(g, it, ...cell(i) as [number, number], i === hot, known(it.name), cost(i), can(i)))
+      items().forEach((it, i) => {
+        row(g, it, ...cell(i) as [number, number], i === hot, known(it.name), cost(i), can(i))
+        if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + 12 + width(it.name), cell(i)[1] + 12, UI.gold)
+      })
       if (pick) about(g, pick, SIDE, R - SIDE)
       if (body()) table.tip(g)
       if (tabs().some(t => veiled(t.name))) text(g, SECRET, L, BY + 14, FOREST.pink)
