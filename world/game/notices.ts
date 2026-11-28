@@ -1,8 +1,7 @@
 import { hush } from '../../audio/player/music'
 import { shed } from '../../core/save/mutate'
-import { progress, save } from '../../core/save/save'
+import { progress } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
-import { PREY } from '../../data/enemies/enemies'
 import { enemyCard } from '../../ui/enemy/card'
 import { flyCard } from '../../ui/fly/card'
 import { mutationPick } from '../../ui/mutate/pick'
@@ -42,12 +41,7 @@ export function mourn() {
 
 export function attack(p: Prey | null) {
   if (!p || run.paused || run.sim.away) return
-  const lock = () => void Object.assign(run.sim, { mark: p, hand: true })
-  if (!PREY[p.kind].power || save.warned) return lock()
-  ask.open(['There is less than 95% chance you will catch this enemy successfully.'], [['Attack', () => {
-    save.warned = true
-    lock()
-  }], ['Cancel', none]])
+  Object.assign(run.sim, { mark: p, hand: true })
 }
 
 export function inspect(p: Prey | null) {

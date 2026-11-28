@@ -1,6 +1,6 @@
 import { sound } from '../../audio/player/sound'
 import { afford, save } from '../../core/save/save'
-import { locked, pack } from '../../core/save/wild'
+import { pack } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
 import { WILD, type Wild } from '../../data/shop/wild'
@@ -13,9 +13,8 @@ const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6
 
 export const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10))), X = W - 8 - CW * 2 - GAP
 export const SLOTS = [X, H - PEEK, CW * 2 + GAP, PEEK - 4]
-const free = (w?: Wild) => locked(w) ? undefined : w
-const now = () => save.fed ? free(WILD[pack.got]) : undefined
-const after = () => now()?.kind ? free(WILD[pack.got + 1]) : undefined
+const now = () => save.fed ? WILD[pack.got] : undefined
+const after = () => now()?.kind ? WILD[pack.got + 1] : undefined
 export const spot = () => X + +!after() * (CW + GAP)
 export const beside = () => now() ? spot() - CW - GAP : spot()
 

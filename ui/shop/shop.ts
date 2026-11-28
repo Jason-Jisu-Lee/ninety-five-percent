@@ -3,7 +3,7 @@ import { afford, buy, level, price, progress } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { FIRST, FREE, LESSON } from '../../data/shop/open'
+import { FIRST, FREE, LESSON, REQUIRES } from '../../data/shop/open'
 import { brackets } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -35,7 +35,8 @@ export function shop(peek = DEV) {
   const all = () => tabs()[tab].items.filter(it => !it.tier || it.tier === tier + 1).slice(0, ROWS * 2), spots = kept(() => tabs().map((_, i) => tabs().slice(0, i).reduce((x, c) => x + width(c.name) + GAP, L)))
   const items = kept(() => [...all().filter(it => known(it.name)), ...all().filter(it => peek && !known(it.name))])
   const cell = (i: number, d = +(tiers() > 0)) => [L + (i / (ROWS - d) | 0) * PX, TOP + (i % (ROWS - d) + d) * PY]
-  const closed = (i: number) => !known(items()[i]?.name) || !sold(tabs()[tab].name, items()[i]?.name)
+  const short = (name = '') => (REQUIRES[name] ?? []).filter(n => !level(n))
+  const closed = (i: number) => !known(items()[i]?.name) || !sold(tabs()[tab].name, items()[i]?.name) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
   const clock = () => performance.now() / 1000, slot = (i: number) => [spots()[i] - 6, 54, width(tabs()[i].name) + 12, 22]
@@ -115,10 +116,11 @@ export function shop(peek = DEV) {
       }
       if (early()) for (let i = FREE; i < tiers(); i++) icon(g, 'lock', L + (i - FREE) * PIN + +split() * tiers() * STEP, TOP + 5, UI.faint)
       items().forEach((it, i) => {
-        row(g, it, ...cell(i) as [number, number], i === hot && !held, known(it.name), cost(i), can(i))
+        const shut = known(it.name) && short(it.name).length > 0
+        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut)
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + 12 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
-      if (pick) about(g, pick, SIDE, R - SIDE)
+      if (pick) about(g, short(pick.name).length ? { ...pick, text: `${pick.text}. Needs ${short(pick.name).join(' and ')}` } : pick, SIDE, R - SIDE)
       if (body()) table.tip(g)
       if (tabs().some(t => veiled(t.name))) text(g, SECRET, L, BY + 14, FOREST.pink)
       const m = must(), t = clock(), near = 2 + Math.round(7 * (1 - Math.min(1, t % 1.2 / .4)) ** 2), back = [R - BW, BY, BW, BH]
