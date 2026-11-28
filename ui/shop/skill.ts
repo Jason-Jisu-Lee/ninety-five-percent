@@ -28,7 +28,7 @@ const ACTS: Record<string, Act> = {
   'Ambush': {
     hit: 1.4, bonus: 2, slide: 10, foe: t => [84 + 30 * Math.min(1, t / 1.4), 0],
     mark(g, x, y, ang, since) {
-      if (since > -.6 && since < .15) rear(g, x, y, ang, since < 0 ? UI.foe : UI.text)
+      if (since > -.6 && since < 0) rear(g, x, y, ang, UI.foe)
     },
   },
   'Dive Strike': { hit: .8, bonus: 2, slide: 26, rush: true, foe: () => [112, Math.PI] },

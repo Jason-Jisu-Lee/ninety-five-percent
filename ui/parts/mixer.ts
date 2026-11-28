@@ -8,6 +8,8 @@ import { box } from './panel'
 const ROWS = [['Music', 'vol'], ['Effects', 'fx']] as const, BAR = 44, PITCH = 13, STEP = 8, DOTS = 10
 let drag = -1, start = 0
 addEventListener('pointerup', () => drag = -1)
+addEventListener('pointermove', e => void (e.buttons || (drag = -1)), true)
+addEventListener('blur', () => drag = -1)
 
 const level = (x: number, left: number) => Math.max(1, Math.min(DOTS, Math.floor((x - left - BAR) / STEP) + 1))
 

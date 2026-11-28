@@ -20,14 +20,14 @@ export function sim() {
   const s = {
     fly, roam: brain(fly), prey: swarm(roster(where.stage)), fx: effects(), held: null as Prey | null, mark: null as Prey | null, stamina: 100,
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, fell: false, away: false, onward: false,
-    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, lunged: false, spent: false, miss: 9, boost: 0, tight: 0, chain: 0, since: 99, rear: 9, spot: [0, 0, 0],
+    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, lunged: false, ready: false, spent: false, miss: 9, boost: 0, tight: 0, chain: 0, since: 99,
   }
   const gap = (o: Perch) => Math.hypot(o.x - fly.x, o.y - fly.y), ahead = (d: number) => [fly.x + Math.cos(fly.ang) * d * DF.scale, fly.y + Math.sin(fly.ang) * d * DF.scale]
   const span = () => s.mark ? Math.hypot(s.mark.x - ahead(DF.headAt)[0], s.mark.y - ahead(DF.headAt)[1]) : 0
   const fit = () => {
     const p = s.mark
     if (!p || span() > LUNGE.far) return false
-    const v = fly.top() * LUNGE.speed, w = fly.veer(), head = DF.headAt * DF.scale, near = FLY.catch * own('reach') * LUNGE.sure
+    const v = fly.top() * LUNGE.speed, w = fly.veer(), head = DF.headAt * DF.scale, near = FLY.catch * own('reach') * (s.ready ? 1 : LUNGE.sure)
     let { x, y, ang } = fly
     for (let t = 0; t < LUNGE.time; t += STEP) {
       const px = p.x + p.vx * t, py = p.y + p.vy * t, lead = Math.min(FLY.lead, Math.hypot(px - x, py - y) / fly.top())
@@ -47,7 +47,7 @@ export function sim() {
     },
     dart() {
       if (!own('lunge') || !s.mark || s.held || s.rest || s.primed) return
-      if (s.used || !fit()) return void ([s.used, s.miss] = [true, 0])
+      if (s.used || !s.ready) return void ([s.used, s.miss] = [true, 0])
       ;[s.used, s.primed, s.boost, s.tight] = [true, true, LUNGE.time, span()]
       fly.speed = fly.top() * LUNGE.speed
     },

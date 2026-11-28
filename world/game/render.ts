@@ -21,7 +21,7 @@ import { glints } from '../place/glints'
 import { place } from '../place/place'
 
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach = false, weary = -1, alone = false, drill = false) {
-  const { fly, prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.fit(), jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0, chew = held ? 1 + +(sim.bite > FIGHT.bite * .55) : 0
+  const { fly, prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0, chew = held ? 1 + +(sim.bite > FIGHT.bite * .55) : 0
   const [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean), half = spr.width >> 1
   const x = Math.round(fly.x) + (sim.hurt > 0 ? sim.hurt * 40 & 1 || -1 : 0), y = Math.round(fly.y - fly.h * .7)
   g.drawImage(place().art, 0, 0)
@@ -31,7 +31,6 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   for (const p of seen) drawPrey(g, p, clock, true)
   g.drawImage(sh, Math.round(fly.x + fly.h * .45) - half, Math.round(fly.y) - half)
   for (const p of seen) drawPrey(g, p, clock)
-  if (live && sim.rear < AMBUSH.flash) rear(g, Math.round(sim.spot[0]), Math.round(sim.spot[1]), sim.spot[2], UI.text)
   g.drawImage(spr, x - half, y - half)
   if (held) {
     drawPrey(g, held, clock)

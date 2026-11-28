@@ -18,7 +18,6 @@ export function hunt() {
     const [hx, hy] = s.ahead(DF.headAt), p = s.mark
     if (!p || p.free > 0 || Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
-    ;[s.rear, s.spot] = [behind && own('ambush') ? 0 : 9, [p.x, p.y - p.h * .7, s.toward(p)]]
     ;[s.held, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +behind * own('ambush') + +s.primed * LUNGE.bonus, +behind * own('prowl') + +s.primed * own('lash')]
     fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * LUNGE.skid : Infinity)
     ;[s.jolt, s.lunged, s.used, s.primed, s.boost, s.hand] = [s.primed, s.primed, false, false, 0, false]
@@ -46,13 +45,13 @@ export function hunt() {
       if (s.primed) s.tight = Math.min(s.tight, s.span())
       s.miss += dt
       s.since += dt
-      s.rear += dt
       ;[s.health, s.cap] = [s.health + cap - s.cap, cap]
       if (s.mark && !prey.list.includes(s.mark)) s.mark = null
       if (!s.mark) s.hand = false
       if (own('auto') && !s.hand && !s.away && !s.rest && !s.primed) s.mark = scout(s)
-      if (s.mark !== s.aim) [s.aim, s.used, s.primed] = [s.mark, false, false]
-      if (own('autolunge') && !s.away && !s.used && s.fit()) s.dart()
+      if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
+      s.ready = !s.held && !s.rest && !s.away && s.fit()
+      if (own('autolunge') && !s.used && s.ready) s.dart()
       if (s.away) {
         fly.ang = turn(fly.ang, Math.PI, FLY.swing * dt)
         fly.seek(-99, fly.y, Math.min(top * FLY.dash, FLY.flee), dt)
