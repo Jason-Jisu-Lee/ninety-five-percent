@@ -13,7 +13,7 @@ export function foe(kind: Kind, hp = PREY[kind].hp): Details {
     name: k.name, col: UI.text, about: k.text, skills: traits(k),
     rows: [
       ...(k.power ? [['Damage', num(k.power), 'Damage per attack'], k.sting ? ['Attacks', 'once', `A single strike when its health falls to ${num(k.sting)}`] : ['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']] as Details['rows'] : []),
-      ['Health', hp < k.hp ? `${Math.ceil(hp)} / ${Math.round(k.hp)}` : String(Math.round(k.hp)), 'Hit points'],
+      ['Health', hp < k.hp ? `${Math.min(Math.ceil(hp), Math.round(k.hp) - 1)} / ${Math.round(k.hp)}` : String(Math.round(k.hp)), 'Hit points'],
       ['Speed', whole(k.speed / CM) + ' cm/s', 'Flying speed'],
       ['Lifeblood', String(Math.round(k.blood)), 'Lifeblood paid for a kill'],
     ],

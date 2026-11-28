@@ -24,7 +24,7 @@ const DEV = import.meta.env.DEV, SECRET = 'Pink: hidden from players', TITLES = 
 const TIER = (i: number) => 'Tier ' + (i + 1), STEP = width(TIER(0)) + GAP, PIN = 14, LOOK = .4
 
 export function shop(peek = DEV) {
-  let shown = false, held = false, eyed = 0, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, held = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
@@ -39,7 +39,7 @@ export function shop(peek = DEV) {
   const closed = (i: number) => !known(items()[i]?.name) || !sold(tabs()[tab].name, items()[i]?.name) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
-  const clock = () => performance.now() / 1000, slot = (i: number) => [spots()[i] - 6, 54, width(tabs()[i].name) + 12, 22]
+  const clock = () => performance.now() / 1000, shake = (at: number) => clock() - at < .24 ? Math.round(Math.sin((clock() - at) / .24 * Math.PI * 6) * 2) : 0, slot = (i: number) => [spots()[i] - 6, 54, width(tabs()[i].name) + 12, 22]
   const must = () => {
     if (early()) for (const [where, name] of LESSON) if (!level(name) && afford(price(name)))
       return tabs()[tab].name === where ? [...cell(items().findIndex(it => it.name === name)), CW, CH] : slot(tabs().findIndex(t => t.name === where))
@@ -64,7 +64,7 @@ export function shop(peek = DEV) {
       if (held) x = y = -1
       if (hot !== was) eyed = clock()
       if (hot >= 0 && hot !== was) sound('tap')
-      if (hot >= 0 && !side && clock() - eyed >= LOOK) noted(items()[hot].name)
+      if (hot >= 0 && !side && clock() - eyed >= LOOK && !short(items()[hot].name).length) noted(items()[hot].name)
       const [tabbed, stepped, gone] = [over, rung, go]
       over = tabs().findIndex((_, i) => inside(x, y, slot(i)[0], 54, slot(i)[2], 22))
       rung = split() && inside(x, y, L - 6, TOP, (peek ? tiers() : FREE) * STEP, CH) && (x - L + 6) % STEP < STEP - GAP + 12 ? (x - L + 6) / STEP | 0 : -1
@@ -77,6 +77,7 @@ export function shop(peek = DEV) {
       pass++
       if (over >= 0) [tab, tier, hot] = [over, 0, -1]
       else if (rung >= 0) [tier, hot] = [rung, -1]
+      else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held) can(hot) && (buy(items()[hot].name), side || spot(false), sound('buy'), progress(items()[hot].name === 'Auto Target' ? 'auto' : '', true))
       else if (go) shut()
       else if (must()) miss = clock()
@@ -117,14 +118,14 @@ export function shop(peek = DEV) {
       if (early()) for (let i = FREE; i < tiers(); i++) icon(g, 'lock', L + (i - FREE) * PIN + +split() * tiers() * STEP, TOP + 5, UI.faint)
       items().forEach((it, i) => {
         const shut = known(it.name) && short(it.name).length > 0
-        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut)
+        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut, i === nudged ? shake(nudge) : 0)
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + 12 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (pick) about(g, short(pick.name).length ? { ...pick, text: `${pick.text}. Needs ${short(pick.name).join(' and ')}` } : pick, SIDE, R - SIDE)
       if (body()) table.tip(g)
       if (tabs().some(t => veiled(t.name))) text(g, SECRET, L, BY + 14, FOREST.pink)
       const m = must(), t = clock(), near = 2 + Math.round(7 * (1 - Math.min(1, t % 1.2 / .4)) ** 2), back = [R - BW, BY, BW, BH]
-      if (m) brackets(g, m, near, t - miss < .24 ? Math.round(Math.sin((t - miss) / .24 * Math.PI * 6) * 2) : 0)
+      if (m) brackets(g, m, near, shake(miss))
       else if (led) freed = t
       led = !!m
       if (spent()) brackets(g, back, near)

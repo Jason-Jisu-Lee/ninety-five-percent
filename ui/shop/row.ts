@@ -8,13 +8,13 @@ import { text, width } from '../text/text'
 
 export const CW = 184, CH = 17
 
-export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: number, hot: boolean, known: boolean, c: number | undefined, ok: boolean, shut = false) {
+export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: number, hot: boolean, known: boolean, c: number | undefined, ok: boolean, shut = false, jig = 0) {
   const p = String(c), n = level(it.name), of = UPGRADES[it.name]?.[2].length ?? 0
   frame(g, x, y, CW, CH, hot)
   g.fillStyle = FOREST.pink
   if (!known) g.fillRect(x, y, 2, CH)
   text(g, it.name, x + 7, y + 12, !known ? FOREST.pink : shut ? UI.text : it.off || UPGRADES[it.name] && !c ? UI.dim : hot ? UI.gold : UI.text)
-  if (shut) icon(g, 'lock', x + CW - 13, y + 5, UI.faint)
+  if (shut) icon(g, 'lock', x + CW - 13 + jig, y + 5, jig ? UI.text : UI.faint)
   if (n && of > 1) text(g, `${n}/${of}`, x + 12 + width(it.name), y + 12, UI.dim)
   if (!c) return
   text(g, p, x + CW - 7, y + 12, ok ? UI.text : UI.dim, 'r')
