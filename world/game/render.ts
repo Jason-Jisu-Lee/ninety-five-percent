@@ -17,35 +17,44 @@ import type { Prey } from '../creatures/prey'
 import { span } from '../creatures/span'
 import { wear } from '../dragonfly/sprite/sheet'
 import type { hunt } from '../hunt/hunt'
+import type { Member } from '../hunt/sim'
 import { glints } from '../place/glints'
 import { place } from '../place/place'
 
+function pose(m: Member) {
+  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean)
+  return { m, spr, sh, half: spr.width >> 1, x: Math.round(fly.x) + (m.hurt > 0 ? m.hurt * 40 & 1 || -1 : 0), y: Math.round(fly.y - fly.h * .7) }
+}
+
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach = false, weary = -1, alone = false, drill = false) {
-  const { fly, prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0, chew = held ? 1 + +(sim.bite > FIGHT.bite * .55) : 0
-  const [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean), half = spr.width >> 1
-  const x = Math.round(fly.x) + (sim.hurt > 0 ? sim.hurt * 40 & 1 || -1 : 0), y = Math.round(fly.y - fly.h * .7)
+  const { fly, prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0
+  const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = own('autolunge') ? null : sim.mark
   g.drawImage(place().art, 0, 0)
   glints(g, clock)
   fx.litter(g)
   const seen = alone ? [] : prey.list
   for (const p of seen) drawPrey(g, p, clock, true)
-  g.drawImage(sh, Math.round(fly.x + fly.h * .45) - half, Math.round(fly.y) - half)
+  for (const c of crew) g.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
   for (const p of seen) drawPrey(g, p, clock)
-  g.drawImage(spr, x - half, y - half)
-  if (held) {
-    drawPrey(g, held, clock)
-    if (held !== hot) bar(g, Math.round(held.x), Math.round(held.y - held.h * .7) + (Math.sin(fly.ang) > .35 ? 7 : -9), Math.max(0, held.hp) / PREY[held.kind].hp, LIFE, UI.foe)
+  for (const c of crew) {
+    const h = c.m.held
+    g.drawImage(c.spr, c.x - c.half, c.y - c.half)
+    if (!h) continue
+    drawPrey(g, h, clock)
+    if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / PREY[h.kind].hp, LIFE, UI.foe)
   }
-  if (live) for (const p of hot === sim.mark ? [hot] : [sim.mark, hot]) if (p) marks(g, Math.round(p.x) + (p === sim.mark ? jig : 0), Math.round(p.y - p.h * .7), p === sim.mark && (ready || sim.primed) ? squeeze(span(p), sim.primed ? sim.tight : sim.span()) : span(p), UI.foe)
+  if (live) for (const p of hot === marked ? [hot] : [marked, hot]) if (p) marks(g, Math.round(p.x) + (p === marked ? jig : 0), Math.round(p.y - p.h * .7), p === marked && (ready || sim.primed) ? squeeze(span(p), sim.primed ? sim.tight : sim.span()) : span(p), UI.foe)
   const m = sim.mark
   if (live && own('ambush') && m && !held && m.free <= 0 && sim.span() <= AMBUSH.near && sim.behind(m)) rear(g, Math.round(m.x), Math.round(m.y - m.h * .7), sim.toward(m), UI.foe)
   if (live && me) marks(g, x, y, 13, UI.accent)
-  if (live && drill && own('lunge') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= LUNGE.far) key(g, x - 5, y - 42, 'S', !!ready)
+  if (live && drill && own('lunge') && !own('autolunge') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= LUNGE.far) key(g, x - 5, y - 42, 'S', !!ready)
   if (live && teach) hint(g, sim, hot, clock)
   if (live && weary >= 0) tired(g, sim, weary)
   fx.numbers(g)
   if (live && hot) tag(g, hot, span(hot), hot === held && fly.y < hot.y, teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16)
   if (!live) return
-  if (sim.health < sim.cap) bar(g, x, y - 26, Math.max(0, sim.health / sim.cap), LIFE, UI.ally)
-  bar(g, x, y - 23, sim.stamina / 100, 18, sim.stamina < STAMINA.tired ? C.pink : UI.vigor)
+  for (const c of crew) {
+    if (c.m.health < c.m.cap) bar(g, c.x, c.y - 26, Math.max(0, c.m.health / c.m.cap), LIFE, UI.ally)
+    bar(g, c.x, c.y - 23, c.m.stamina / 100, 18, c.m.stamina < STAMINA.tired ? C.pink : UI.vigor)
+  }
 }

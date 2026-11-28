@@ -5,7 +5,10 @@ import { SHOP } from '../../data/shop/shop'
 
 const SHOPS = ['Blood shop', 'Evolution shop'].map(n => SHOP.filter(t => t.shop === n))
 const gate = (tab: string, name: string) => AFTER[name] ?? (BEFORE[tab]?.includes(name) === false ? GROWN : '')
-const before = (kind = '') => save.quest <= QUESTS.findIndex(q => q.kind === kind)
+const before = (kind = '') => {
+  const i = QUESTS.findIndex(q => q.kind === kind)
+  return !!kind && (i < 0 || save.quest <= i)
+}
 
 export const early = (side: number) => !side && !save.fed
 export const veiled = (side: number, name: string) => HIDDEN.includes(name) || early(side) && !FIRST[name] || !side && before(AFTER[name])

@@ -1,4 +1,5 @@
 import { num, whole } from '../../core/math/num'
+import { armed } from '../../core/save/armed'
 import { gain, level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT } from '../../data/dragonfly/fight'
@@ -21,22 +22,22 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
   ['Rest', 'rest', v => up(STAMINA.regen * v), '%/s', 'Stamina regained per second of rest'],
   ['Mend', 'mend', v => v, '/s', 'Health regained per second of flight'],
 ]
-export const ROWS = ALL.filter(r => !QUIET.includes(r[1]))
-export const shown = (i: number, v: number, speed: number) => num(ROWS[i][2](v, speed)) + ROWS[i][3]
+export const rows = () => ALL.filter(r => !QUIET.includes(r[1]) && (r[1] !== 'health' || armed()))
+export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
 
 export function stats(x: number, y: number) {
   let over = -1, on = false
-  const plain = (i: number) => shown(i, STAT[ROWS[i][1]], STAT.speed)
+  const plain = (i: number) => shown(i, STAT[rows()[i][1]], STAT.speed)
   return {
     hover(mx: number, my: number) {
       const i = mx >= x && mx < x + WIDE ? Math.floor((my - y - 4) / 10) : -1
-      over = ROWS[i] ? i : -1
+      over = rows()[i] ? i : -1
       on = over >= 0 && mx >= x + WIDE - width(plain(over)) - 2
     },
     draw(g: Ctx, hot = '') {
       const [stat, , cost] = UPGRADES[hot] ?? [], next = level(hot) < (cost?.length ?? 0), also = ALSO[hot]
       const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? also[1] : 0) : 0, speed = STAT.speed + add('speed')
-      ROWS.forEach(([label, s, value, unit], i) => {
+      rows().forEach(([label, s, value, unit], i) => {
         const ry = y + 12 + i * 10, lit = s === stat || also?.[0] === s, base = value(BASE[s], BASE.speed), now = value(STAT[s] + add(s), speed)
         const split = on && i === over && !lit && now !== base ? `(${num(base)}+${num(now - base)})${unit}` : num(now) + unit
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)
@@ -44,7 +45,7 @@ export function stats(x: number, y: number) {
       })
     },
     tip(g: Ctx) {
-      if (over >= 0 && !on) note(g, [ROWS[over][4]], x - 8, y + over * 10 + 1, true)
+      if (over >= 0 && !on) note(g, [rows()[over][4]], x - 8, y + over * 10 + 1, true)
     },
   }
 }

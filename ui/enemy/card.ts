@@ -12,7 +12,7 @@ export function foe(kind: Kind, hp = PREY[kind].hp): Details {
   return {
     name: k.name, col: tone(kind), about: k.text, skills: traits(k),
     rows: [
-      ...(k.power ? [['Damage', num(k.power), 'Damage per attack'], ['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']] as Details['rows'] : []),
+      ...(k.power ? [['Damage', num(k.power), 'Damage per attack'], k.once ? ['Attacks', 'once', `A single strike, ${num(k.once)} s after it is caught`] : ['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']] as Details['rows'] : []),
       ['Health', hp < k.hp ? `${Math.ceil(hp)} / ${Math.round(k.hp)}` : String(Math.round(k.hp)), 'Hit points'],
       ['Speed', whole(k.speed / CM) + ' cm/s', 'Flying speed'],
       ['Lifeblood', String(Math.round(k.blood)), 'Lifeblood paid for a kill'],

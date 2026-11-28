@@ -6,13 +6,15 @@ import { move } from './move'
 import { place } from '../place/place'
 import { errand, type Prey } from './prey'
 
+const FAR = { x: -999, y: -999 }
+
 export function swarm(kinds: Kind[]) {
   const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number }[] = []
   let now = 0
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
     const k = PREY[kind], side = R() * 4 | 0, u = R()
-    const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp, mend: 0, wings: true, gold: R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam }
+    const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp, mend: 0, fights: !!k.power && R() < (k.odds || 1), struck: false, wings: true, gold: R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam }
     errand(p)
     if (k.zone === 'swarm') [p.gx, p.gy] = place().swarms.reduce((a, b) => crowd(b) < crowd(a) ? b : a)
     if (edge) [p.x, p.y] = [side < 2 ? u * W : side < 3 ? -16 : W + 16, side < 1 ? -16 : side < 2 ? H + 16 : u * H]
@@ -40,17 +42,18 @@ export function swarm(kinds: Kind[]) {
       }
       return best
     },
-    step(dt: number, t: number, tx: number, ty: number, held: Prey | null) {
+    step(dt: number, t: number, crew: { fly: { x: number; y: number }; held: Prey | null }[]) {
       now = t
       for (let i = due.length; i--;) if (t >= due[i].at) add(due.splice(i, 1)[0].kind, true)
       for (let i = list.length; i--;) {
-        const p = list[i], { x, y } = p
+        const p = list[i], { x, y } = p, held = crew.some(m => m.held === p)
         p.age += dt
         p.flash -= dt
-        if (p === held) p.mend = 0
-        if (p === held || !dt) continue
+        if (held) p.mend = 0
+        if (held || !dt) continue
         heal(p, dt)
-        if (move(p, dt, t, tx, ty)) drop(p, t)
+        const near = crew.reduce((a, m) => Math.hypot(m.fly.x - x, m.fly.y - y) < Math.hypot(a.x - x, a.y - y) ? m.fly : a, FAR)
+        if (move(p, dt, t, near.x, near.y)) drop(p, t)
         else [p.vx, p.vy] = [(p.x - x) / dt, (p.y - y) / dt]
       }
     },

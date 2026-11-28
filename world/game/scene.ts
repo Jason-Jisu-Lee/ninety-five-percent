@@ -7,7 +7,6 @@ import { progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { QUESTS } from '../../data/game/quests'
 import { LUNGE, STREAK } from '../../data/dragonfly/fight'
-import { FLY } from '../../data/dragonfly/flight'
 import { NEWS } from '../../data/game/hints'
 import { narrate } from '../../ui/hint/narrate'
 import { DUSK, RECALL } from '../../data/game/map'
@@ -64,7 +63,7 @@ export const stage1: Scene = {
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
     if (sim.fell) mourn()
     sim.fell = false
-    if (!sim.away || sim.fly.x > -FLY.gone) G.dusk = Math.max(0, G.dusk - dt / DUSK)
+    if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
     else if ((G.dusk += dt / DUSK) >= 1) sim.onward ? onward() : (shed(), evos.open(0, () => (save.fed = true, herald(() => {
       restart(true)
       if (!save.told) [save.told, G.news] = [true, 0]

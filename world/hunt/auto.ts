@@ -17,7 +17,7 @@ function way(s: Sim, p: Prey) {
 }
 
 export function scout(s: Sim) {
-  const fit = (p: Prey | null): p is Prey => !!p && p !== s.held && p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H && odds(p.kind, own('power'), +s.health.toFixed(2), own('armor'), own('bite')) >= FIGHT.sure
+  const fit = (p: Prey | null): p is Prey => !!p && p !== s.held && !s.taken(p) && p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H && odds(p.kind, own('power'), +s.health.toFixed(2), own('armor'), own('bite')) >= FIGHT.sure
   const now = fit(s.mark) ? way(s, s.mark) : Infinity
   let best: Prey | null = null, least = now * (s.held ? AUTO.keep : AUTO.swap)
   for (const p of s.prey.list) {

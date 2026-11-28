@@ -15,8 +15,9 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const { fly, fx } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), bite = own('power') * (1 + s.extra) + s.plus, hit = Math.max(0, k.power - own('armor'))
   fly.seek(fly.x, fly.y, 0, dt)
   Object.assign(h, { x: mx, y: my, h: fly.h, ang: fly.ang })
-  if (k.power && (s.strike -= dt) <= 0) {
+  if (k.power && h.fights && !h.struck && (s.strike -= dt) <= 0) {
     s.strike = k.strike * between(FIGHT.jitter)
+    h.struck = !!k.once
     s.health -= hit
     s.hurt = FIGHT.flash
     fx.hit(fly.x, fly.y - fly.h * .7 - 16, '-' + num(hit), C.pink)

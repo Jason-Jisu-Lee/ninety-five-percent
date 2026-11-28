@@ -1,5 +1,5 @@
 import { shed } from '../../core/save/mutate'
-import { claim } from '../../core/save/save'
+import { claim, own } from '../../core/save/save'
 import { pack } from '../../core/save/wild'
 import { hunt } from '../hunt/hunt'
 import { rotate, settle } from '../place/place'
@@ -11,9 +11,10 @@ export function restart(edge = false, keep = false) {
   if (!keep) pack.got = 0, settle(), shed()
   rotate()
   run.sim = hunt()
+  for (let i = 1; i <= own('mates'); i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })
   claim()
   Object.assign(G, { cast: -1, hale: run.sim.health, bird: -99 })
-  if (edge) Object.assign(run.sim.fly, { x: 10, ang: 0 })
+  if (edge) run.sim.crew.forEach((m, i) => Object.assign(m.fly, { x: 10, ang: 0, y: run.sim.fly.y + 22 * i * (i % 2 ? 1 : -1) }))
 }
 
 export function onward() {
