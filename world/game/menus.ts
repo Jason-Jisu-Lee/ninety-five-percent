@@ -55,9 +55,11 @@ export const ui = hud(() => {
   run.paused = !run.paused
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
-  if (run.sim.away || !w?.kind || !afford(w.cost) || !tough(w.kind)) return grow()
+  const kind = w?.kind
+  if (run.sim.away || !kind || !afford(w.cost) || !PREY[kind].power && !tough(kind)) return grow()
+  const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
-  ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]])
+  PREY[kind].power ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
 }, () => void (run.sim.away || molt() && (sound('buy'), progress('molt'))), tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)))
 
 function grow() {

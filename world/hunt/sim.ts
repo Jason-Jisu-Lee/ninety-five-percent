@@ -2,7 +2,7 @@ import { turn } from '../../core/math/angle'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
-import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
+import { AMBUSH, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
 import { FLY } from '../../data/dragonfly/flight'
 import { HOME } from '../../data/game/map'
 import type { Prey } from '../creatures/prey'
@@ -16,7 +16,7 @@ import { place, where } from '../place/place'
 
 const STEP = 1 / 60
 
-export type Member = { fly: Flight; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void }
+export type Member = { fly: Flight; cool: number; wind: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void }
 type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number } }
 
 export function sim(lead?: Base) {
@@ -26,7 +26,7 @@ export function sim(lead?: Base) {
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, fell: false, away: false, onward: false,
     aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99,
   }
-  const others = () => crew.filter(m => m.fly !== fly)
+  const others = () => crew.filter(m => m.fly !== fly), full = (p: Prey) => others().filter(m => m.held === p).length >= (own('pack') ? EXTRA.pack : 1)
   const gap = (o: Perch) => Math.hypot(o.x - fly.x, o.y - fly.y), ahead = (d: number) => [fly.x + Math.cos(fly.ang) * d * DF.scale, fly.y + Math.sin(fly.ang) * d * DF.scale]
   const span = () => s.mark ? Math.hypot(s.mark.x - ahead(DF.headAt)[0], s.mark.y - ahead(DF.headAt)[1]) : 0
   const fit = () => {
@@ -45,8 +45,8 @@ export function sim(lead?: Base) {
   const toward = (p: Prey) => Math.atan2(p.y - fly.y, p.x - fly.x), behind = (p: Prey) => Math.cos(p.ang - toward(p)) >= Math.cos(AMBUSH.cone * Math.PI / 180)
   const h = Object.assign(s, {
     gap, ahead, span, fit, behind, toward,
-    gripped: (p: Prey) => !own('pack') && others().some(m => m.held === p),
-    taken: (p: Prey) => others().some(m => m.mark === p && m.held !== p || !own('pack') && m.held === p),
+    gripped: full,
+    taken: (p: Prey) => full(p) || others().some(m => m.mark === p && m.held !== p),
     sent() {
       const p = s.herd.mark, free = crew.filter(m => !m.held && !m.away && !m.rest), far = (m: Member) => Math.hypot(m.fly.x - p!.x, m.fly.y - p!.y)
       if (!p || own('pack')) return !!p && free.some(m => m.fly === fly)

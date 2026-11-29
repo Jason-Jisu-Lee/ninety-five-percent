@@ -1,6 +1,6 @@
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
-import type { Ctx } from '../../core/screen/canvas'
+import { blend, type Ctx } from '../../core/screen/canvas'
 import { DART, WIND } from '../../data/dragonfly/fight'
 import type { Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
@@ -11,11 +11,8 @@ import { note } from '../parts/note'
 import { box } from '../parts/panel'
 import { width } from '../text/text'
 
-const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10
-const LIST: [name: string, stat: Stat, left: (s: Sim) => number][] = [
-  ['Dart', 'dart', s => s.cool / DART.cool],
-  ['Second Wind', 'wind', s => s.wind / WIND.cool],
-]
+const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10, GLOW = .3, PEAK = .8
+const LIST: [name: string, stat: Stat, key: 'cool' | 'wind', total: number][] = [['Dart', 'dart', 'cool', DART.cool], ['Second Wind', 'wind', 'wind', WIND.cool]]
 
 export function cools() {
   let x0 = -99, over = -1
@@ -30,9 +27,10 @@ export function cools() {
     on: () => over >= 0,
     draw(g: Ctx, sim: Sim, edge: number) {
       x0 = edge + ROOM
-      owned().forEach(([name, , left], i) => {
-        const x = x0 + i * STEP, part = clamp(left(sim))
-        box(g, x, Y, SIZE, SIZE, UI.line, UI.panel)
+      owned().forEach(([name, , key, total], i) => {
+        const x = x0 + i * STEP, lone = sim.crew.length < 2, part = lone ? clamp(sim[key] / total) : 0
+        const lit = lone ? 0 : clamp(Math.max(...sim.crew.map(m => 1 - (total - m[key]) / GLOW)))
+        box(g, x, Y, SIZE, SIZE, lit ? blend(UI.line, UI.border, lit * PEAK) : UI.line, UI.panel)
         g.globalAlpha = part ? .45 : 1
         badge(g, name, x + 2, Y + 2)
         g.globalAlpha = 1
