@@ -22,7 +22,7 @@ import { card, evos, fate, genes, herald, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
-import { settle } from '../place/place'
+import { place, settle } from '../place/place'
 import { G } from './state'
 
 const darting = () => QUESTS[save.quest]?.kind === 'dart'
@@ -78,7 +78,8 @@ export const stage1: Scene = {
   },
   draw(g) {
     const lair = evos.shown()
-    render(g, run.sim, G.clock, G.fade <= 0 && !asleep() && !lair, top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting())
+    if (lair) g.drawImage(place().art, 0, 0)
+    else render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting())
     if (G.fade > 0) title.draw(g, G.fade)
     else if (!lair) {
       if (G.bird > 0) shadow(g, G.bird)
