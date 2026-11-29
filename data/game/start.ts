@@ -35,5 +35,10 @@ export const START = {
     'Warning: contents may fly away',
     'Best eaten fresh',
     'Light rain. Prey flying low',
+    'Back to work.',
+    "They won't catch themselves",
+    "Don't get greedy",
+    "There's more out there",
+    'Today feels lucky',
   ],
 }

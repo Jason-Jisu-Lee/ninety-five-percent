@@ -1,11 +1,11 @@
 import { hush } from '../../audio/player/music'
-import { shed } from '../../core/save/mutate'
-import { progress, save } from '../../core/save/save'
+import { shed } from '../../core/save/molt'
+import { own, progress, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { START } from '../../data/game/start'
 import { enemyCard } from '../../ui/enemy/card'
 import { flyCard } from '../../ui/fly/card'
-import { mutationPick } from '../../ui/mutate/pick'
+import { moltPick } from '../../ui/molt/pick'
 import { dialog } from '../../ui/parts/dialog'
 import { story } from '../../ui/parts/story'
 import { shop } from '../../ui/shop/shop'
@@ -18,7 +18,7 @@ const caught = () => Object.values(save.caught).reduce((a, b) => a + b, 0)
 const pool = (run: number) => [...START.lines, ...save.best > 0 ? [`Best run so far: ${Math.round(save.best).toLocaleString('en-US')} lifeblood`] : [], ...caught() ? [`${caught().toLocaleString('en-US')} prey caught, all time`] : [], ...run > 1 ? [`Run ${run}`] : []]
 let after = () => {}
 
-export const ask = dialog(), card = enemyCard(), self = flyCard(), genes = mutationPick(), evos = shop()
+export const ask = dialog(), card = enemyCard(), self = flyCard(), genes = moltPick(), evos = shop()
 
 const calls = [0, .6].map(edge => story([LINE], () => after(), edge, edge, READ))
 export const omen = { on: () => calls.some(c => c.on()), next: () => calls.forEach(c => c.next()), update: (dt: number) => calls.forEach(c => c.update(dt)), draw: (g: Ctx) => calls.forEach(c => c.draw(g)) }
@@ -43,7 +43,7 @@ export function mourn() {
 }
 
 export function attack(p: Prey | null) {
-  if (!p || run.paused || run.sim.away || run.sim.crew.some(m => m.held === p)) return
+  if (!p || own('auto') || run.paused || run.sim.away || run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
 }
 

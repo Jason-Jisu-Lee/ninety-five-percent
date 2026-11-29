@@ -1,4 +1,4 @@
-import { shed } from '../../core/save/mutate'
+import { shed } from '../../core/save/molt'
 import { claim, own, save, store } from '../../core/save/save'
 import { hunt } from '../hunt/hunt'
 import { rotate, settle } from '../place/place'

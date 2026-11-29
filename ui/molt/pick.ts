@@ -1,6 +1,6 @@
-import { deal, take } from '../../core/save/mutate'
+import { deal, take } from '../../core/save/molt'
 import type { Ctx } from '../../core/screen/canvas'
-import type { Mutation } from '../../data/game/mutations'
+import type { Molt } from '../../data/game/molts'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { hovered } from '../parts/hovered'
@@ -11,8 +11,8 @@ import { wrap } from '../text/wrap'
 
 const CW = 112, CH = 56, GAP = 8, Y = H - CH >> 1, GUARD = 300
 
-export function mutationPick() {
-  let cards: Mutation[] = [], sel = -1, since = 0
+export function moltPick() {
+  let cards: Molt[] = [], sel = -1, since = 0
   const left = (i: number) => (W - cards.length * (CW + GAP) + GAP >> 1) + i * (CW + GAP)
   const at = (x: number, y: number) => y >= Y && y < Y + CH ? cards.findIndex((_, i) => x >= left(i) && x < left(i) + CW) : -1
   const light = (i: number) => (sel = hovered(i, sel)) >= 0

@@ -1,6 +1,6 @@
 import { mood } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
-import { mutate } from '../../core/save/mutate'
+import { molt } from '../../core/save/molt'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
@@ -56,7 +56,7 @@ export const ui = hud(() => {
   if (run.sim.away || !w?.kind || !afford(w.cost) || !tough(w.kind)) return grow()
   ui.close()
   ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]])
-}, () => void (run.sim.away || mutate() && sound('buy')), tools)
+}, () => void (run.sim.away || molt() && sound('buy')), tools)
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

@@ -1,10 +1,10 @@
 import type { Kind } from '../enemies/enemies'
 import type { Stat } from '../dragonfly/stats'
 
-export type Mutation = { name: string; text: string; stat: Stat; add: number; needs?: string }
+export type Molt = { name: string; text: string; stat: Stat; add: number; needs?: string }
 
-export const MUTATE = { name: 'Mutations', say: 'Something is changing...', cost: 200, after: 'mayfly' as Kind, picks: 3, need: (n: number) => 50 + 5 * n * (n + 5) }
-export const MUTATIONS: Mutation[] = [
+export const MOLT = { name: 'Molts', say: 'Something is changing...', cost: 200, after: 'mayfly' as Kind, picks: 3, need: (n: number) => 50 + 5 * n * (n + 5) }
+export const MOLTS: Molt[] = [
   { name: 'Second Jaw', text: '+0.5 damage', stat: 'power', add: .5 },
   { name: 'Second Heart', text: '+1 health', stat: 'health', add: 1 },
   { name: 'Extra Lungs', text: '+5 s stamina', stat: 'stamina', add: .2 },

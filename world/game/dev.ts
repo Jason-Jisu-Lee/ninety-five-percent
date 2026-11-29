@@ -1,4 +1,4 @@
-import { morph, shed } from '../../core/save/mutate'
+import { morph, shed } from '../../core/save/molt'
 import { adopt, own, save, strain } from '../../core/save/save'
 import { view } from '../../core/screen/display'
 import type { Tool } from '../../ui/dev/console'

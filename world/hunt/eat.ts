@@ -1,6 +1,6 @@
 import { num } from '../../core/math/num'
 import { between } from '../../core/math/between'
-import { feed } from '../../core/save/mutate'
+import { feed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
 import { FIGHT, STREAK } from '../../data/dragonfly/fight'
