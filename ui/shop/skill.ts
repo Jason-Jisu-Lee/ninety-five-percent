@@ -74,7 +74,7 @@ function frame(act: Act, t: number) {
     const v = Math.max(0, act.bar(t))
     bar(stage, Math.round(fx), MID - 23, v, 18, v * 100 < STAMINA.tired ? FOREST.pink : UI.vigor)
   }
-  if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 30 - (t - act.pop[0]) * 14), UI.vigor, 'c', UI.panel)
+  if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 26 - (t - act.pop[0]) * 14), UI.vigor, 'c', UI.panel)
   ;(act.bites ?? [0]).forEach((b, i, all) => {
     const s = t - act.hit - b, dx = (act.bar ? 14 : 0) + (i && b - all[i - 1] < .7 ? 22 : 0)
     if (s >= 0 && s < .7) text(stage, num(own('power') * act.bonus), Math.round(ex) + dx, Math.round(ey - 12 - s * 22), UI.gold, 'c', UI.panel)

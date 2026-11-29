@@ -2,7 +2,7 @@ import { hush } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
-import { due, shed } from '../../core/save/molt'
+import { due, morph, shed } from '../../core/save/molt'
 import { level, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
@@ -22,7 +22,7 @@ import { card, evos, fate, genes, herald, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
-import { place, settle } from '../place/place'
+import { place, settle, where } from '../place/place'
 import { G } from './state'
 
 const darting = () => QUESTS[save.quest]?.kind === 'dart'
@@ -46,7 +46,7 @@ export const stage1: Scene = {
     const want = QUESTS[save.quest]?.kind ?? ''
     watch(sim, dt * run.rate)
     if (due()) genes.open()
-    if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+    if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'molt' ? morph.on : want === 'marsh' ? where.stage > 1 : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
