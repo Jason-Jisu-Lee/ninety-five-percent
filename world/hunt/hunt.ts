@@ -3,7 +3,7 @@ import { between } from '../../core/math/between'
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { FIGHT, LUNGE } from '../../data/dragonfly/fight'
+import { EXTRA, FIGHT, LUNGE, WIND } from '../../data/dragonfly/fight'
 import { CM, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { HOME } from '../../data/game/map'
@@ -29,12 +29,16 @@ export function hunt(lead?: Sim) {
     s.hurt -= dt
     s.boost -= dt
     s.cool -= dt
+    s.wind -= dt
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= LUNGE.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
     s.miss += dt
     s.since += dt
     ;[s.health, s.cap] = [s.health + cap - s.cap, cap]
+    if (s.herd.mark && !prey.list.includes(s.herd.mark)) s.herd.mark = null
+    if (s.led && s.mark !== s.herd.mark) [s.mark, s.hand, s.led] = [null, false, false]
+    if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]
     if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
     if (!s.mark) s.hand = false
     const auto = (own('auto') || s.mate) && !s.hand && !s.away && !s.rest
@@ -55,8 +59,11 @@ export function hunt(lead?: Sim) {
     fly.step(dt, t)
     if (fly.perched || s.away) return
     s.stamina = clamp(s.stamina - STAMINA.drain / own('stamina') * dt, 0, 100)
+    if (own('wind') && s.wind <= 0 && s.stamina <= WIND.at) [s.wind, s.gasp] = [WIND.cool, WIND.time]
+    if (s.gasp > 0) [s.gasp, s.stamina] = [s.gasp - dt, Math.min(100, s.stamina + WIND.add / WIND.time * dt)]
+    if (s.stamina > 0) s.clutch = 0
     if (s.held) {
-      if (s.stamina > 0) return
+      if (s.stamina > 0 || (s.clutch += dt) < EXTRA.grip * own('grip')) return
       s.held.free = FIGHT.free
       s.held = null
     }

@@ -2,4 +2,6 @@ export const FIGHT = { slide: 122, bite: 1, free: 1.2, jitter: [.75, 1.25], flas
 export const LUNGE = { near: 30, far: 64, reach: .88, auto: .75, speed: 1.8, skid: 1.6, time: .5, bonus: 1, freeze: .17, shake: .24, lock: 1, sure: .7, cool: 2 }
 export const STREAK = { time: 10, step: .1 }
 export const AMBUSH = { near: 45, cone: 30 }
-export const AUTO = { keep: .65, swap: .5, rested: 90 }
+export const WIND = { at: 10, add: 20, time: 1, cool: 100 }
+export const EXTRA = { grip: 2, mark: .5, twice: .15, tenth: 10 }
+export const AUTO ={ keep: .65, swap: .5, rested: 90 }

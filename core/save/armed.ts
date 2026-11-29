@@ -1,7 +1,6 @@
 import { QUESTS } from '../../data/game/quests'
 import { save } from './save'
 
-export const armed = () => {
-  const i = QUESTS.findIndex(q => q.arms)
-  return i >= 0 && save.quest > i
-}
+const done = (i: number) => i >= 0 && save.quest > i
+export const armed = () => done(QUESTS.findIndex(q => q.arms))
+export const past = (kind: string) => done(QUESTS.findIndex(q => q.kind === kind))

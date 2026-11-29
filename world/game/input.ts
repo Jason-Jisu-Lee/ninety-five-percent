@@ -2,7 +2,7 @@ import { toggle } from '../../audio/player/music'
 import type { Scene } from '../../core/loop/scene'
 import { progress } from '../../core/save/save'
 import { opts, story, title, top, ui } from './menus'
-import { attack, fate, inspect, omen, self } from './notices'
+import { attack, evos, fate, inspect, omen, self } from './notices'
 import { bound, skip } from './opening'
 import { run } from './run'
 import { G } from './state'
@@ -10,8 +10,9 @@ import { G } from './state'
 const DEV = import.meta.env.DEV
 const onFly = (x: number, y: number) => Math.hypot(x - run.sim.fly.x, y - run.sim.fly.y + run.sim.fly.h * .7) < 13
 
-export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key'> = {
+export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   lift: () => ui.lift(),
+  roll: d => void (top() === evos && evos.roll(d)),
   hover(x, y) {
     const was = G.hot
     G.me = false

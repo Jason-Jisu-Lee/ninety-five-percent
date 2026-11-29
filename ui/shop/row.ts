@@ -1,6 +1,7 @@
 import { level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
+import { COUNT } from '../../data/shop/open'
 import { UPGRADES } from '../../data/shop/upgrades'
 import { frame } from '../parts/frame'
 import { icon, orb } from '../parts/icons'
@@ -15,7 +16,8 @@ export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: n
   if (!known) g.fillRect(x, y, 2, CH)
   text(g, it.name, x + 7, y + 12, !known ? FOREST.pink : shut ? UI.text : it.off || UPGRADES[it.name] && !c ? UI.dim : hot ? UI.gold : UI.text)
   if (shut) icon(g, 'lock', x + CW - 13 + jig, y + 5, jig ? UI.text : UI.faint)
-  if (n && of > 1) text(g, `${n}/${of}`, x + 12 + width(it.name), y + 12, UI.dim)
+  if (n && COUNT.includes(it.name)) text(g, String(n + 1), x + 12 + width(it.name), y + 12, UI.dim)
+  else if (n && of > 1) text(g, `${n}/${of}`, x + 12 + width(it.name), y + 12, UI.dim)
   if (!c) return
   text(g, p, x + CW - 7, y + 12, ok ? UI.text : UI.dim, 'r')
   orb(g, x + CW - 12 - width(p), y + 8, ok ? '' : UI.dim)

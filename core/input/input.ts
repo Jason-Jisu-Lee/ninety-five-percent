@@ -18,6 +18,11 @@ export function listen() {
     wake()
     current().click(...toWorld(e))
   })
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault()
+    current().roll(Math.sign(e.deltaY))
+    point()
+  }, { passive: false })
   addEventListener('pointerup', () => current().lift())
   addEventListener('keydown', e => {
     wake()

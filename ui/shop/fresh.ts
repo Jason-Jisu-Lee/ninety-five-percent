@@ -3,7 +3,7 @@ import { QUESTS } from '../../data/game/quests'
 import { listed, seen } from './rules'
 
 const grown = () => QUESTS.slice(0, save.quest).filter(q => q.gives === 'Lair Expansion').length
-const shown = () => listed(0, false).flatMap(t => t.items.filter(it => seen(0, t.name, (it.tier || 1) - 1, it.name)).map(it => it.name))
+const shown = () => listed(0, false).flatMap(t => t.items.filter(it => seen(0, t.name, it.name)).map(it => it.name))
 
 export function spot(mark = true) {
   const now = shown()

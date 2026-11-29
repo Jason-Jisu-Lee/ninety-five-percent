@@ -1,5 +1,6 @@
 import { num, whole } from '../../core/math/num'
-import { armed } from '../../core/save/armed'
+import { armed, past } from '../../core/save/armed'
+import { BIG } from '../../data/game/quests'
 import { gain, level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT } from '../../data/dragonfly/fight'
@@ -22,7 +23,7 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
   ['Rest', 'rest', v => up(STAMINA.regen * v), '%/s', 'Stamina regained per second of rest'],
   ['Mend', 'mend', v => v, '/s', 'Health regained per second of flight'],
 ]
-export const rows = () => ALL.filter(r => !QUIET.includes(r[1]) && (r[1] !== 'health' || armed()))
+export const rows = () => ALL.filter(r => !QUIET.includes(r[1]) && (r[1] !== 'health' || armed()) && (r[1] !== 'mend' || past(BIG)))
 export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
 
 export function stats(x: number, y: number) {
