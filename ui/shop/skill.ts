@@ -40,7 +40,7 @@ const ACTS: Record<string, Act> = {
   'Feeding Rest': { hit: 1.4, bonus: 1, slide: 10, foe: t => near(t, 1.4), pop: [1.4, '+1s'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
   'Auto Target': { hit: 1.6, bonus: 1, slide: 10, spot: .25, foe: () => [120, -1.2] },
   'Auto Lunge': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, quiet: true, foe: () => [126, -1.2] },
-  'Second Wind': { hit: 5, bonus: 1, slide: 0, foe: () => [400, 0], pop: [.8, '+20%'], bar: t => t < .8 ? .16 - t * .075 : t < 1.8 ? .1 + .2 * (t - .8) : .3 - (t - 1.8) * .02 },
+  'Second Wind': { hit: 5, bonus: 1, slide: 0, foe: () => [400, 0], pop: [.8, '+20%'], bar: t => t < .8 ? .16 - t * .0875 : t < 1.8 ? .09 + .2 * (t - .8) : .29 - (t - 1.8) * .02 },
   'Double Bite': { hit: 1.4, bonus: 1, slide: 10, bites: [0, .15], foe: t => near(t, 1.4) },
   'Death Grip': { hit: 1, bonus: 1, slide: 10, run: 3.6, bites: [0, 1, 2], foe: t => near(t, 1), bar: t => Math.max(0, .06 - t * .04) },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },

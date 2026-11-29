@@ -85,7 +85,7 @@ export function shop(peek = import.meta.env.DEV) {
       if (over >= 0) pick(over)
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(false), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot(false)), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
       else if (go) shut()
       else if (must()) miss = clock()
     },
