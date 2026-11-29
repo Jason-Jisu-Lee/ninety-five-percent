@@ -4,7 +4,7 @@ import { afford, buy, level, price, progress, store } from '../../core/save/save
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { FIRST, GOALS, LESSON, REQUIRES } from '../../data/shop/open'
+import { DEEP, FIRST, GOALS, LESSON, REQUIRES } from '../../data/shop/open'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -37,7 +37,7 @@ export function shop(peek = import.meta.env.DEV) {
   const items = kept(() => [...tabs()[tab].items.filter(it => known(it.name)), ...tabs()[tab].items.filter(it => peek && !known(it.name))])
   const tall = () => Math.max(ROWS, Math.ceil(items().length / 2)), room = () => tall() - ROWS
   const cell = (i: number) => [L + (i / tall() | 0) * PX, TOP + (i % tall() - top) * PY], shows = (i: number) => i % tall() >= top && i % tall() < top + ROWS
-  const short = (name = '') => (REQUIRES[name] ?? []).filter(n => !level(n)), needs = (name: string) => `Requires ${REQUIRES[name].join(' and ')}`
+  const short = (name = '') => (REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), needs = (name: string) => `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
   const closed = (i: number) => !known(items()[i]?.name) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
