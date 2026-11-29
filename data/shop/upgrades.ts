@@ -28,6 +28,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Marked Prey': ['lead', 1],
   'Pack Hunt': ['pack', 1],
   'Second Helping': ['tenth', 1],
+  'Fruit Fly Swarm': ['nest', 1],
   'Low Tier Prey': ['wild', 2],
   'Mid Tier Prey': ['wild', 2],
   'High Tier Prey': ['wild', 2],

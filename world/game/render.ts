@@ -30,7 +30,7 @@ function pose(m: Member) {
 
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach: boolean, weary: number, alone: boolean, drill: boolean) {
   const { prey, fx, held } = sim, ready = own('dart') && !held && !sim.rest && !sim.used && sim.ready, jig = shake(sim.miss, DART.shake)
-  const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = sim.hand || !sim.herd.mark ? sim.mark : null
+  const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = sim.hand || !sim.herd.mark && !sim.held && !sim.rest ? sim.mark : null
   g.drawImage(place().art, 0, 0)
   glints(g, clock)
   fx.litter(g)

@@ -1,5 +1,6 @@
 import { own } from '../../core/save/save'
 import { PREY, type Kind } from '../../data/enemies/enemies'
+import { SWARM } from '../../data/game/map'
 import { H, W } from '../../data/look/screen'
 import { heal } from './heal'
 import { move } from './move'
@@ -27,7 +28,7 @@ export function swarm(kinds: Kind[]) {
   }
   const bring = (kind: Kind, edge: boolean) => {
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
-    else for (let i = 0; i < PREY[kind].count; i++) add(kind, edge)
+    else for (let i = 0; i < PREY[kind].count + (PREY[kind].zone === 'swarm' ? own('nest') * SWARM.flies : 0); i++) add(kind, edge)
   }
   for (const kind of kinds) bring(kind, false)
   return {

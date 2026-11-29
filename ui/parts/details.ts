@@ -5,7 +5,7 @@ import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 import { box, panel } from './panel'
 
-export type Details = { name: string; col: string; about: string; rows: [string, string, string?][]; skills: [string, string][] }
+export type Details = { name: string; col: string; about: string; rows: [string, string, string?, string?][]; skills: [string, string][] }
 
 export const DW = 200
 const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
@@ -40,11 +40,11 @@ export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: 
   for (const line of about) text(g, line, x + IN, (y += 11) - 11, UI.text)
   y += 6
   rule()
-  d.rows.forEach(([n, v, say], i) => {
-    const ry = y + i * 12, hot = !!say && mx >= x + IN && mx < x + DW - IN && my >= ry - 9 && my < ry + 3
+  d.rows.forEach(([n, v, say, split], i) => {
+    const ry = y + i * 12, on = mx >= x + IN && mx < x + DW - IN && my >= ry - 9 && my < ry + 3, sum = !!split && on && mx >= x + DW - IN - width(v) - 2, hot = !!say && on && !sum
     if (hot) hover = [[say], mx + 6, my + 8]
     text(g, n, x + IN, ry, hot ? UI.accent : UI.text)
-    text(g, v, x + DW - IN, ry, UI.text, 'r')
+    text(g, sum ? split : v, x + DW - IN, ry, sum ? UI.accent : UI.text, 'r')
   })
   y += d.rows.length * 12 + 2
   if (words.length) {

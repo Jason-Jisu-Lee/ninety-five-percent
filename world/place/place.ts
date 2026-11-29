@@ -1,5 +1,6 @@
+import { own } from '../../core/save/save'
 import { reach } from '../../core/save/wild'
-import { NESTS } from '../../data/game/map'
+import { NEST, NESTS } from '../../data/game/map'
 import type { Place } from './kit'
 import { marsh } from './marsh'
 import { pond } from './pond'
@@ -13,5 +14,5 @@ export const place = () => scene(where.stage)
 export const settle = () => where.stage = reach()
 export function rotate() {
   const pool = NESTS[where.stage]
-  if (pool) place().swarms.splice(0, Infinity, ...pool[++turn % pool.length])
+  if (pool) place().swarms.splice(0, Infinity, ...pool[++turn % pool.length], ...own('nest') && NEST[where.stage] ? [NEST[where.stage]] : [])
 }
