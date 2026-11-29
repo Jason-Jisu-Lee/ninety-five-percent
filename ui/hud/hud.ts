@@ -24,8 +24,8 @@ import { now } from '../track/track'
 
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, molt: () => void, tools: Tool[]) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), parts = [levels, songs, bar, meal, wild, gene, fill], change = gain()
+export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, molt: () => void, tools: Tool[], peek: () => void) {
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), parts = [levels, songs, bar, meal, wild, gene, fill], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p !== meal || age() >= 0
   return {

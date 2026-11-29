@@ -26,6 +26,7 @@ export function listen() {
   addEventListener('pointerup', () => current().lift())
   addEventListener('keydown', e => {
     wake()
+    if (e.repeat && e.key.length === 1) return void e.preventDefault()
     if (!current().key(e.key.length > 1 ? e.key : e.key.toLowerCase())) return
     at = undefined
     e.preventDefault()

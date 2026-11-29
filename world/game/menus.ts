@@ -4,6 +4,7 @@ import { molt } from '../../core/save/molt'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
+import { RECALL } from '../../data/game/map'
 import { WILD } from '../../data/shop/wild'
 import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
@@ -57,7 +58,7 @@ export const ui = hud(() => {
   if (run.sim.away || !w?.kind || !afford(w.cost) || !tough(w.kind)) return grow()
   ui.close()
   ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]])
-}, () => void (run.sim.away || molt() && sound('buy')), tools)
+}, () => void (run.sim.away || molt() && sound('buy')), tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)))
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

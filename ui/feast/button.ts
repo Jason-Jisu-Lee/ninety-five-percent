@@ -15,7 +15,7 @@ const INK: Record<string, string[]> = { '#': [UI.text, UI.gold], o: [UI.text, UI
 
 export const SPOT = [CX, CY, R + 2, R + 2]
 
-export function feastButton(press: () => void, drop: () => void) {
+export function feastButton(press: () => void, drop: () => void, tap: () => void) {
   let hot = false
   const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1
   return {
@@ -28,7 +28,10 @@ export function feastButton(press: () => void, drop: () => void) {
       if (on(x, y)) press()
       return on(x, y)
     },
-    lift: drop,
+    lift() {
+      if (hot) tap()
+      drop()
+    },
     draw(g: Ctx, dy: number) {
       const cut = G.cut < RECALL.shake, part = G.cast >= 0 ? G.cast / RECALL.time : cut ? G.part : +(G.lit < RECALL.flash)
       disc(g, CX, CY + dy, R, hot ? UI.gold : UI.line)

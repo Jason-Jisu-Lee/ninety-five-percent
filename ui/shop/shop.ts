@@ -23,9 +23,10 @@ import { stats } from './stats'
 
 const L = 32, R = W - L, PX = CW + 12, PY = 20, TOP = 98, ROWS = 10, SIDE = L + PX * 2 + 8, GAP = 26, BW = 96, BH = 20, BY = H - 40
 const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .4, BAR = L + PX + CW + 5
+const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2
 
 export function shop(peek = import.meta.env.DEV) {
-  let shown = false, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, over = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, over = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
@@ -54,8 +55,9 @@ export function shop(peek = import.meta.env.DEV) {
   }
   return {
     shown: () => shown,
-    open(s: number, done?: () => void) {
-      ;[shown, side, tab, top, hot, led, freed, miss, then] = [true, s, 0, 0, -1, false, -9, -9, done]
+    viewing: () => shown && look,
+    open(s: number, done?: () => void, view = false) {
+      ;[shown, look, tries, warned, side, tab, top, hot, led, freed, miss, then] = [true, view, 0, -9, s, 0, 0, -1, false, -9, -9, done]
       if (!s) spot()
     },
     roll(d: number) {
@@ -83,6 +85,7 @@ export function shop(peek = import.meta.env.DEV) {
     click() {
       pass++
       if (over >= 0) pick(over)
+      else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
       else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot(false)), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
@@ -139,7 +142,12 @@ export function shop(peek = import.meta.env.DEV) {
       if (spent()) brackets(g, back, near)
       else if (t - freed < .9 && (t - freed) % .3 < .18) for (const r of [slot(tabs().findIndex((c, i) => i !== tab && !veiled(c.name))), back]) brackets(g, r, 2)
       frame(g, R - BW, BY, BW, BH, go)
-      text(g, side ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
+      text(g, side || look ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
+      const fade = 1 - Math.max(0, t - warned - STAY) / (FADE - STAY)
+      if (fade <= 0) return
+      g.globalAlpha = fade
+      text(g, WARN[+(tries > PATIENCE)], W / 2, BY + 14, UI.foe, 'c', UI.panel)
+      g.globalAlpha = 1
     },
   }
 }

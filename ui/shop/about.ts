@@ -3,11 +3,12 @@ import { UI } from '../../data/look/palette'
 import { box } from '../parts/panel'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
+import { fill } from './fill'
 
 export const MANUAL = /^manual\. /
 
 export function about(g: Ctx, pick: { name: string; text: string }, x: number, wide: number, owned = false, needs = '') {
-  const manual = MANUAL.test(pick.text), lines = pick.text.replace(MANUAL, '').split('. ').flatMap(s => wrap(s.charAt(0).toUpperCase() + s.slice(1), wide)), top = 254 + +manual * 12
+  const manual = MANUAL.test(pick.text), lines = fill(pick.name, pick.text).replace(MANUAL, '').split('. ').flatMap(s => wrap(s.charAt(0).toUpperCase() + s.slice(1), wide)), top = 254 + +manual * 12
   text(g, pick.name, x, 238, UI.gold)
   if (owned) text(g, '(Owned)', x + width(pick.name) + 4, 238, UI.accent)
   if (manual) text(g, 'Manual', x, 250, UI.ally)

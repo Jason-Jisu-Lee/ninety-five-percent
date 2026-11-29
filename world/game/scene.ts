@@ -35,7 +35,7 @@ export const stage1: Scene = {
     story.update(dt)
     fate.update(dt)
     omen.update(dt)
-    const { sim } = run, still = sim.away || evos.shown()
+    const { sim } = run, still = sim.away || evos.shown() && !evos.viewing()
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
