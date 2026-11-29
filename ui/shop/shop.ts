@@ -22,7 +22,7 @@ import { skill } from './skill'
 import { stats } from './stats'
 
 const L = 32, R = W - L, PX = CW + 12, PY = 20, TOP = 98, ROWS = 10, SIDE = L + PX * 2 + 8, GAP = 26, BW = 96, BH = 20, BY = H - 40
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .4, BAR = L + PX + CW + 5
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .32, BAR = L + PX + CW + 5
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2
 
 export function shop(peek = import.meta.env.DEV) {
@@ -88,7 +88,7 @@ export function shop(peek = import.meta.env.DEV) {
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? (body() ? 'anatomy' : ''), true), store()
       else if (go) shut()
       else if (must()) miss = clock()
     },

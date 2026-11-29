@@ -7,6 +7,7 @@ export const UI = {
   accent: '#7fb062',
   ally: '#8fc4c2',
   foe: '#d8442c',
+  aim: '#8fd3ff',
   gold: '#c9a45c',
   night: '#0a1312',
   line: '#33403c',

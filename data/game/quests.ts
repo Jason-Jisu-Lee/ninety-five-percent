@@ -1,19 +1,20 @@
 import type { Kind } from '../enemies/enemies'
 
 export const REVEAL = 2, ARMED = 'armed', LINGER = 1.5, BIG = 'junebeetle'
-export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto' | 'hatch' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
+export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'anatomy' | 'auto' | 'hatch' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 fruit flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View fruit fly details by clicking it' },
   { kind: 'self', n: 1, blood: 8, text: 'View dragonfly details' },
-  { kind: 'feast', n: 1, blood: 10, text: 'Visit the Lair', hint: '(Hold the Lair button)' },
-  { kind: 'lunge', n: 3, blood: 10, text: 'Catch a prey using Lunge' },
-  { kind: 'buy moth', n: 1, blood: 15, text: 'Buy a Moth' },
-  { kind: 'moth', n: 3, blood: 20, text: 'Kill 3 moths' },
-  { kind: 'buy mayfly', n: 1, blood: 50, text: 'Buy Mayfly' },
+  { kind: 'feast', n: 1, blood: 15, text: 'Visit the Lair', hint: '(Hold the Lair button)' },
+  { kind: 'lunge', n: 3, blood: 20, text: 'Catch a prey using Lunge' },
+  { kind: 'buy moth', n: 1, blood: 20, text: 'Buy a Moth' },
+  { kind: 'moth', n: 3, blood: 30, text: 'Kill 3 moths' },
+  { kind: 'buy mayfly', n: 1, blood: 40, text: 'Buy Mayfly' },
   { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', arms: true, text: 'Kill 3 mayflies' },
-  { kind: 'auto', n: 1, blood: 50, text: 'Learn Auto-Target from the Lair', hint: '(Costs 50 lifeblood)' },
+  { kind: 'anatomy', n: 4, blood: 50, text: 'Learn 4 more Anatomy upgrades' },
+  { kind: 'auto', n: 1, blood: 50, text: 'Learn Auto-Target from the Lair', hint: '(Costs 25 lifeblood)' },
   { kind: 'buy ladybug', n: 1, blood: 75, text: 'Unlock Ladybug' },
-  { kind: 'hatch', n: 1, blood: 100, text: 'Hatch a second dragonfly', hint: '(Costs 125 lifeblood)' },
+  { kind: 'hatch', n: 1, blood: 100, text: 'Hatch a second dragonfly', hint: '(Costs 100 lifeblood)' },
   { kind: 'butterfly', n: 5, blood: 120, text: 'Kill 5 Butterflies' },
   { kind: 'junebeetle', n: 5, blood: 0, gives: 'Lair Expansion', text: 'Kill 5 June beetles' },
   { kind: 'bumblebee', n: 5, blood: 200, text: 'Kill 5 Bumblebees' },

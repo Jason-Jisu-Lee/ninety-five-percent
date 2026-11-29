@@ -5,8 +5,10 @@ import { save } from '../../core/save/save'
 import { QUESTS, REVEAL } from '../../data/game/quests'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import type { Sim } from '../../world/hunt/sim'
 import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
+import { cools } from '../cool/cool'
 import { devConsole, type Tool } from '../dev/console'
 import { feastButton, SPOT } from '../feast/button'
 import { meter } from '../molt/meter'
@@ -40,7 +42,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
     },
     click: (x: number, y: number) => dev.click(x, y) || parts.some(p => live(p) && p.click(x, y)),
     lift: () => (dev.lift(), meal.lift()),
-    draw(g: Ctx, paused: boolean, bonus = 0, left = 0, born = 9) {
+    draw(g: Ctx, paused: boolean, sim?: Sim, bonus = 0, left = 0, born = 9) {
       const u = age()
       if (u >= 0 && u < .3 && !out) sound('cork')
       out = u >= 0
@@ -51,6 +53,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       wild.draw(g)
       gene.draw(g)
       fill.draw(g)
+      if (sim) cools(g, sim)
       bar.draw(g, paused, silent())
       now(g, W - 73)
       if (out) pop(g, u, meal.draw, SPOT)

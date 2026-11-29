@@ -81,7 +81,7 @@ export const stage1: Scene = {
     if (G.fade > 0) title.draw(g, G.fade)
     else {
       if (G.bird > 0) shadow(g, G.bird)
-      ui.draw(g, run.paused, run.sim.chain, 1 - run.sim.since / STREAK.time, lunging() && !save.fed ? -1 : Math.min(born(), G.back))
+      ui.draw(g, run.paused, run.sim, run.sim.chain, 1 - run.sim.since / STREAK.time, lunging() && !save.fed ? -1 : Math.min(born(), G.back))
       if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
       if (G.bird > 0) narrate(g, G.bird)
       if (G.dusk > 0) veil(g, Math.min(1, G.dusk))

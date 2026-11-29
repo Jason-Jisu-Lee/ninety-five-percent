@@ -19,7 +19,7 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
   ['Armor', 'armor', v => v, '', 'Damage blocked per attack'],
   ['Speed', 'speed', v => whole(FLY.top * v / CM), ' cm/s', 'Flying speed'],
   ['Turning', 'turn', (v, speed) => Math.round(Math.min(75 * v, FLY.top * speed / FLY.pivot * 180 / Math.PI)), ' deg/s', 'How fast it turns'],
-  ['Stamina', 'stamina', v => up(100 / STAMINA.drain * v), ' s', 'How long it can fly'],
+  ['Stamina', 'stamina', v => up(100 / STAMINA.drain * v), '', 'How long it can fly'],
   ['Rest', 'rest', v => up(STAMINA.regen * v), '%/s', 'Stamina regained per second of rest'],
   ['Mend', 'mend', v => v, '/s', 'Health regained per second of flight'],
 ]
