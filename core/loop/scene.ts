@@ -9,5 +9,5 @@ export type Scene = {
   hover(x: number, y: number): boolean
   click(x: number, y: number): void
   lift(): void
-  roll(d: number): void
+  roll(d: number): boolean
 }

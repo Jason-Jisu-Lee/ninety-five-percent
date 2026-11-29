@@ -38,10 +38,12 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   for (const p of seen) drawPrey(g, p, clock, true)
   for (const c of crew) g.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
   for (const p of seen) drawPrey(g, p, clock)
+  const drawn = new Set<Prey>()
   for (const c of crew) {
     const h = c.m.held
     g.drawImage(c.spr, c.x - c.half, c.y - c.half)
-    if (!h) continue
+    if (!h || drawn.has(h)) continue
+    drawn.add(h)
     drawPrey(g, h, clock)
     if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / PREY[h.kind].hp, LIFE, UI.foe)
   }

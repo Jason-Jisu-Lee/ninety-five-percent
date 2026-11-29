@@ -38,7 +38,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Golden Blood': ['rich', .2],
 }
 const COST: Record<string, number[]> = {
-  ...Object.fromEntries(SHOP.flatMap(t => t.items).map(i => [i.name, i.cost])),
+  ...Object.fromEntries(SHOP.flatMap(t => t.items).filter(i => i.cost.length).map(i => [i.name, i.cost])),
   ...Object.fromEntries(Object.entries(TIERS).map(([name, kinds]) => [name, [kinds.reduce((n, k) => n + PREY[k as Kind].unlock, 0) * KEEP]])),
 }
 

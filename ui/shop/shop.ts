@@ -61,6 +61,7 @@ export function shop(peek = import.meta.env.DEV) {
     roll(d: number) {
       pass++
       top = Math.max(0, Math.min(room(), top + d))
+      return room() > 0
     },
     hover(x: number, y: number) {
       pass++

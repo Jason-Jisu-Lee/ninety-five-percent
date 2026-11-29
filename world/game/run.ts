@@ -20,8 +20,9 @@ export function restart(edge = false, keep = false) {
 }
 
 export function onward() {
-  const { health, stamina } = run.sim
+  const { health, stamina, herd } = run.sim
   settle()
   restart(true, true)
   Object.assign(run.sim, { health, stamina })
+  run.sim.herd.kills = herd.kills
 }

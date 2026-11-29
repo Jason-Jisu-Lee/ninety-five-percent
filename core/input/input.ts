@@ -19,8 +19,8 @@ export function listen() {
     current().click(...toWorld(e))
   })
   canvas.addEventListener('wheel', e => {
+    if (!current().roll(Math.sign(e.deltaY))) return
     e.preventDefault()
-    current().roll(Math.sign(e.deltaY))
     point()
   }, { passive: false })
   addEventListener('pointerup', () => current().lift())

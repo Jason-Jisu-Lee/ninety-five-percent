@@ -20,7 +20,7 @@ export function hunt(lead?: Sim) {
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
     ;[s.held, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), Math.max(+fast * own('dive') + +s.primed * LUNGE.bonus, +behind * own('ambush')), +behind * own('prowl') + +s.primed * own('lash')]
     fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * LUNGE.skid : Infinity)
-    ;[s.jolt, s.lunged, s.used, s.primed, s.boost, s.hand] = [s.primed, s.primed, false, false, 0, false]
+    ;[s.jolt, s.lunged, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
     if (s.jolt) eat(s, p, 0, t)
   }
   function act(dt: number, t: number) {
@@ -59,13 +59,12 @@ export function hunt(lead?: Sim) {
     fly.step(dt, t)
     if (fly.perched || s.away) return
     s.stamina = clamp(s.stamina - STAMINA.drain / own('stamina') * dt, 0, 100)
-    if (own('wind') && s.wind <= 0 && s.stamina <= WIND.at) [s.wind, s.gasp] = [WIND.cool, WIND.time]
+    if (own('wind') && s.wind <= 0 && s.stamina <= WIND.at && !s.rest) [s.wind, s.gasp] = [WIND.cool, WIND.time]
     if (s.gasp > 0) [s.gasp, s.stamina] = [s.gasp - dt, Math.min(100, s.stamina + WIND.add / WIND.time * dt)]
     if (s.stamina > 0) s.clutch = 0
     if (s.held) {
       if (s.stamina > 0 || (s.clutch += dt) < EXTRA.grip * own('grip')) return
-      s.held.free = FIGHT.free
-      s.held = null
+      s.drop()
     }
     s.health = Math.min(cap, s.health + own('mend') * dt)
     if (s.rest) return

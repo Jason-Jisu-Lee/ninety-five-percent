@@ -12,7 +12,7 @@ import { cells } from '../creatures/draw'
 import type { Prey } from '../creatures/prey'
 import type { Sim } from './sim'
 
-const SIDE = 2.1
+const SIDES = [0, 2.1, -2.1, Math.PI, 1.05, -1.05, .5]
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, bite = own('power') * (1 + s.extra) + s.plus + +marked * EXTRA.mark * BASE.power, hit = Math.max(0, k.power - own('armor'))
@@ -24,10 +24,10 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   }
   const loose = () => crew.forEach(m => m.held === h && (m.held = null))
   fly.seek(fly.x, fly.y, 0, dt)
-  const pack = crew.filter(m => m.held === h), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
+  const pack = crew.filter(m => m.held === h).sort((a, b) => a.took - b.took), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
   if (j < 1) Object.assign(h, { x: mx, y: my, h: fly.h, ang: fly.ang })
-  else fly.ang = pack[0].fly.ang + j * SIDE, [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
-  if (k.power && h.fights && !k.sting && (s.strike -= dt) <= 0) {
+  else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
+  if (j < 1 && k.power && h.fights && !k.sting && (s.strike -= dt) <= 0) {
     s.strike = k.strike * between(FIGHT.jitter)
     if (strike()) return s.die()
   }

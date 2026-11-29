@@ -12,7 +12,7 @@ const onFly = (x: number, y: number) => Math.hypot(x - run.sim.fly.x, y - run.si
 
 export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   lift: () => ui.lift(),
-  roll: d => void (top() === evos && evos.roll(d)),
+  roll: d => top() === evos && evos.roll(d),
   hover(x, y) {
     const was = G.hot
     G.me = false
