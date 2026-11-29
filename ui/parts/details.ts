@@ -8,7 +8,7 @@ import { box, panel } from './panel'
 export type Details = { name: string; col: string; about: string; rows: [string, string, string?][]; skills: [string, string][] }
 
 export const DW = 200
-const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H))
+const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
   const w = Math.max(...lines.map(width)) + 10, left = Math.round(Math.min(x, W - w - 2)), top = Math.round(y)
@@ -17,7 +17,7 @@ function tip(g: Ctx, lines: string[], x: number, y: number) {
 }
 
 export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: number, my: number) {
-  const about = wrap(d.about, DW - IN * 2), words: [string, string, number, number][] = []
+  const about = lines(d.about, DW - IN * 2), words: [string, string, number, number][] = []
   let wx = 0, wy = 0
   for (const [n, say] of d.skills) {
     if (wx && wx + width(n) > DW - IN * 2) [wx, wy] = [0, wy + GAP]
@@ -53,7 +53,7 @@ export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: 
     for (const [n, say, ox, oy] of words) {
       const sx = x + IN + ox, sy = y + oy, hot = mx >= sx - 2 && mx < sx + width(n) + 2 && my >= sy - 9 && my < sy + 3
       text(g, n, sx, sy, hot ? UI.text : UI.gold)
-      if (hot) hover = [wrap(say, 150), sx - 5, sy + 6]
+      if (hot) hover = [lines(say, 150), sx - 5, sy + 6]
     }
   }
   if (hover) tip(g, ...hover)

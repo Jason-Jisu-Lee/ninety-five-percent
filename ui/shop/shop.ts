@@ -50,7 +50,7 @@ export function shop(peek = import.meta.env.DEV) {
   const spent = () => early() && !Object.values(FIRST).flat().some(name => afford(price(name)))
   const shut = () => {
     shown = false
-    if (!side) spot(false)
+    if (!side) spot()
     then?.()
   }
   return {
@@ -88,7 +88,7 @@ export function shop(peek = import.meta.env.DEV) {
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot(false)), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
       else if (go) shut()
       else if (must()) miss = clock()
     },

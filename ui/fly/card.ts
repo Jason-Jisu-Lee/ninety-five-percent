@@ -6,10 +6,11 @@ import SHOP from '../../data/shop/list.json'
 import { card } from '../parts/card'
 import type { Details } from '../parts/details'
 import { MANUAL } from '../shop/about'
+import { fill } from '../shop/fill'
 import { rows, shown } from '../shop/stats'
 
 const ITEMS = SHOP.flatMap(c => c.items)
-const say = (name: string) => ITEMS.find(i => i.name === name)!.text.replace(MANUAL, '').split('. ').filter(s => !/^\d+ levels?$/.test(s)).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('. ')
+const say = (name: string) => fill(name, ITEMS.find(i => i.name === name)!.text, false).replace(MANUAL, '').split('. ').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('. ')
 const me = (): Details => ({
   name: 'Dragonfly', col: COLORS[save.color], about: 'Agile predatory insect',
   rows: rows().map(([n, s, , , hint], i) => [n, shown(i, STAT[s], STAT.speed), hint]),
