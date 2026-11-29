@@ -9,6 +9,6 @@ export const MOLTS: Molt[] = [
   { name: 'Second Heart', text: '+1 health', stat: 'health', add: 1 },
   { name: 'Extra Lungs', text: '+5 stamina', stat: 'stamina', add: .2 },
   { name: 'Twin Tail', text: '+15 deg/s turning', stat: 'turn', add: .2 },
-  { name: 'Spring Jaw', text: '+2 damage on a Lunge bite', stat: 'lash', add: 2, needs: 'Lunge' },
+  { name: 'Spring Jaw', text: '+2 damage on a Dart bite', stat: 'lash', add: 2, needs: 'Dart' },
   { name: 'Silent Wings', text: '+2 damage on an Ambush bite', stat: 'prowl', add: 2, needs: 'Ambush' },
 ]
