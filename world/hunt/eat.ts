@@ -5,7 +5,6 @@ import { own, progress, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
 import { EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
-import { BASE } from '../../data/dragonfly/stats'
 import { PREY } from '../../data/enemies/enemies'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
 import { cells } from '../creatures/draw'
@@ -15,7 +14,7 @@ import type { Sim } from './sim'
 const SIDES = [0, 2.1, -2.1, Math.PI, 1.05, -1.05, .5]
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, bite = own('power') * (1 + s.extra) + s.plus + +marked * EXTRA.mark * BASE.power, hit = Math.max(0, k.power - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, bite = (own('power') * (1 + s.extra) + s.plus) * (1 + +marked * own('lead') * EXTRA.mark), hit = Math.max(0, k.power - own('armor'))
   const strike = () => {
     s.health -= hit
     s.hurt = FIGHT.flash
@@ -39,7 +38,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   if (s.bite > 0) return
   s.twin = !s.twin && Math.random() < own('twice')
   s.bite = s.twin ? EXTRA.twice : s.bite + FIGHT.bite / own('bite')
-  const bonus = s.extra > 0 || s.plus > 0 || marked
+  const bonus = s.extra > 0 || s.plus > 0 || marked && own('lead') > 0
   s.extra = s.plus = 0
   h.hp -= bite
   h.flash = .1

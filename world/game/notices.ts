@@ -44,8 +44,8 @@ export function mourn() {
 
 export function attack(p: Prey | null) {
   if (!p || run.paused || run.sim.away) return
-  if (own('lead')) return void (run.sim.herd.mark = run.sim.herd.mark === p ? null : p)
-  if (own('auto') || run.sim.crew.some(m => m.held === p)) return
+  if (own('auto')) return void (run.sim.herd.mark = run.sim.herd.mark === p ? null : p)
+  if (run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
 }
 

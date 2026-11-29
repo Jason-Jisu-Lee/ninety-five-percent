@@ -19,5 +19,5 @@ export function tag(g: Ctx, p: Prey, reach: number, under: boolean, tap = false,
   g.fillRect(bx, y + 14, LIFE, 2)
   g.fillStyle = UI.foe
   g.fillRect(bx, y + 14, Math.ceil(LIFE * clamp(p.hp / k.hp)), 2)
-  if (own('lead') || !busy && !own('auto') && (!save.fed || p.kind !== 'fruitfly')) key(g, at, y + 3, 'A', tap)
+  if (own('auto') || !busy && (!save.fed || p.kind !== 'fruitfly')) key(g, at, y + 3, 'A', tap)
 }
