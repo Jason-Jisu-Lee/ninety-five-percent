@@ -22,7 +22,7 @@ function read() {
 const { morph: was, strain: kin, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
 export const own = (s: Stat) => STAT[s]
-export const purse = () => Math.round(save.blood)
+const purse =() => Math.round(save.blood)
 export const afford = (cost = Infinity) => purse() >= cost
 export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost), bought: save.bought + 1 })
 export const level = (name: string) => save.levels[name] ?? 0

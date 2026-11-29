@@ -1,9 +1,9 @@
-import { sound } from '../../audio/player/sound'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { W } from '../../data/look/screen'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
+import { hovered } from './hovered'
 import { box } from './panel'
 import { side } from './side'
 
@@ -13,10 +13,7 @@ export function dialog() {
   let lines: string[] = [], acts: [string, () => void][] = [], sel = 0, shown = false, since = 0, BW = MIN
   const h = () => lines.length * 12 + BH + 21, bx = (i: number) => (W - acts.length * BW - (acts.length - 1) * GAP >> 1) + i * (BW + GAP)
   const at = (x: number, y: number) => y >= TOP + h() - BH - 6 && y < TOP + h() - 6 ? acts.findIndex((_, i) => x >= bx(i) && x < bx(i) + BW) : -1
-  const light = (i: number) => {
-    if (i >= 0 && i !== sel) sound('hover')
-    return (sel = i) >= 0
-  }
+  const light = (i: number) => (sel = hovered(i, sel)) >= 0
   const run = (i: number) => {
     shown = false
     acts[i][1]()

@@ -2,7 +2,7 @@ import { mood } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { mutate } from '../../core/save/mutate'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
-import { pack, unlock } from '../../core/save/wild'
+import { unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
 import { WILD } from '../../data/shop/wild'
 import { front } from '../../ui/front/front'
@@ -52,7 +52,7 @@ export const depart = () => save.fed ? flee() : ask.open([FIRST], [["Let's go!",
 export const ui = hud(() => {
   run.paused = !run.paused
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
-  const w = WILD[pack.got]
+  const w = WILD[save.got]
   if (run.sim.away || !w?.kind || !afford(w.cost) || !tough(w.kind)) return grow()
   ui.close()
   ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]])

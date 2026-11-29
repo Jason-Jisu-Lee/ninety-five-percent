@@ -8,7 +8,7 @@ import { chevron } from '../parts/chevron'
 import { note } from '../parts/note'
 import { width } from '../text/text'
 
-const at = (p: Perch) => [Math.round(p.x), Math.round(p.y - p.h * .7)], wide = Math.max(...T.lines.map(l => width(l))) + 10
+const at = (p: Perch) => [Math.round(p.x), Math.round(p.y - p.h * .7)], wide = Math.max(...T.lines.map(width)) + 10
 
 export function tired(g: Ctx, sim: Sim, u: number) {
   const { fly, rest } = sim, x = Math.round(fly.x), y = Math.round(fly.y - fly.h * .7), up = y > 80

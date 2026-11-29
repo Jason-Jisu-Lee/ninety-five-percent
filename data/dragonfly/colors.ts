@@ -1,9 +1,4 @@
-export const COLORS = {
-  azure: ['#7fd4f2'],
-  yellow: ['#e6cc28'],
-  scarlet: ['#d8442c'],
-  amber: ['#e2a634'],
-}
+export const COLORS = { azure: '#7fd4f2', yellow: '#e6cc28', scarlet: '#d8442c', amber: '#e2a634' }
 
 export type Color = keyof typeof COLORS
 

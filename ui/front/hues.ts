@@ -30,7 +30,7 @@ export function hues() {
           g.clearRect(x - 2, Y - 2, S + 4, S + 4)
         }
         box(g, x - 1, Y - 1, S + 2, S + 2, UI.panel, UI.panel)
-        box(g, x, Y, S, S, COLORS[color][0], COLORS[color][0])
+        box(g, x, Y, S, S, COLORS[color], COLORS[color])
       })
       const h = list()[hot], lines = h?.[3] ? [h[1], h[3]] : [h?.[1] ?? '']
       if (h) note(g, lines, Math.max(4, left(hot) + S / 2 - Math.max(...lines.map(width)) / 2 - 5), Y - 6, false, true)

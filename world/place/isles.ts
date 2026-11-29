@@ -19,7 +19,7 @@ export function mats(K: Kit, list: Oval[], land: Mask, s: number) {
   }
 }
 
-export function tufts(K: Kit, o: Oval, n: number, ok = (_x: number, _y: number) => true) {
+export function tufts(K: Kit, o: Oval, n: number, ok: (x: number, y: number) => boolean) {
   for (let i = 0; i < n; i++) {
     const x = Math.round(o.x + (K.R() - .5) * o.rx * 1.6), y = Math.round(o.y + (K.R() - .5) * o.ry * 1.4)
     if (K.dry(x, y, 7) && ok(x, y)) K.tuft(x, y)
@@ -31,11 +31,11 @@ export function edge(K: Kit, x: number, y: number) {
   return y
 }
 
-export function afloat(K: Kit, n: number, hole: number, ok = (_x: number, _y: number) => true) {
+export function afloat(K: Kit, n: number, hole: number) {
   const at: number[][] = []
   for (let i = 0; i < 500 && at.length < n; i++) {
     const x = Math.round(40 + K.R() * (W - 80)), y = Math.round(44 + K.R() * (H - 88))
-    if (K.wet(x, y, 22) && ok(x, y) && K.zones.every(z => Math.abs(z.x - x) > z.rx + 14 || Math.abs(z.y - y) > z.ry + 10) && at.every(([ax, ay]) => Math.hypot(ax - x, ay - y) > 80) && Math.hypot(x - W / 2, (y - H / 2) * 1.6) > hole) at.push([x, y])
+    if (K.wet(x, y, 22) && K.zones.every(z => Math.abs(z.x - x) > z.rx + 14 || Math.abs(z.y - y) > z.ry + 10) && at.every(([ax, ay]) => Math.hypot(ax - x, ay - y) > 80) && Math.hypot(x - W / 2, (y - H / 2) * 1.6) > hole) at.push([x, y])
   }
   return at
 }

@@ -1,6 +1,6 @@
-import { sound } from '../../audio/player/sound'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
+import { hovered } from './hovered'
 import { panel } from './panel'
 import { text } from '../text/text'
 
@@ -10,10 +10,7 @@ export function menu(items: Item[], x: number, bottom: number, w = 96, h = 22, p
   let sel = -1
   const top = bottom - h - (items.length - 1) * pitch
   const at = (px: number, py: number) => px < x || px >= x + w ? -1 : items.findIndex((_, i) => py >= top + i * pitch && py < top + i * pitch + h)
-  const light = (i: number) => {
-    if (i >= 0 && i !== sel) sound('hover')
-    return (sel = i) >= 0
-  }
+  const light = (i: number) => (sel = hovered(i, sel)) >= 0
   const pick = (i: number) => {
     sel = -1
     items[i]?.run()

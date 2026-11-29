@@ -1,7 +1,6 @@
 import { WING } from '../../data/dragonfly/colors'
 import type { Bug } from './draw'
-
-type Dot = (along: number, across: number, col: string, thin?: boolean) => void
+import type { Dot } from './strokes'
 
 const LEGS = [[[-.3, .4], [-.1, .84], [-.5, .74], [-.62, 1]], [[.12, .42], [.28, .74]]]
 

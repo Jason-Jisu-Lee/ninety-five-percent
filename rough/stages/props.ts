@@ -17,7 +17,7 @@ export const STUMP = ['..effffe..', '.efggggfe.', 'efgzzzzgfe', 'efgzggzgfe', 'e
 
 const made = new Map<number, string[]>()
 
-export function rock(rx: number) {
+function rock(rx: number) {
   const ry = Math.round(rx * .68), solid = (x: number, y: number) => ((x + .5) / rx) ** 2 + ((y + .5) / ry) ** 2 <= 1
   if (!made.has(rx)) made.set(rx, Array.from({ length: ry * 2 }, (_, j) => Array.from({ length: rx * 2 }, (_, i) => {
     const x = i - rx, y = j - ry

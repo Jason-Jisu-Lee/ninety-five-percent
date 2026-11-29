@@ -1,12 +1,11 @@
 import { MUTATE, MUTATIONS, type Mutation } from '../../data/game/mutations'
 import { WILD } from '../../data/shop/wild'
 import { afford, grow, level, morph, save, spend, store, strain } from './save'
-import { pack } from './wild'
 
 const AFTER = WILD.findIndex(w => w.kind === MUTATE.after)
 
 export { morph }
-export const offered = () => save.fed && !morph.on && pack.got > AFTER
+export const offered = () => save.fed && !morph.on && save.got > AFTER
 export const need = () => MUTATE.need(morph.n)
 export const due = () => morph.on && morph.fed >= need()
 export const feed = (n: number) => void (morph.fed += +morph.on * n)

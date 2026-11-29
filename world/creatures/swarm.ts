@@ -34,7 +34,7 @@ export function swarm(kinds: Kind[]) {
     list,
     join: (kind: Kind) => bring(kind, true),
     kill: drop,
-    at(x: number, y: number, keep: Prey | null = null) {
+    at(x: number, y: number, keep: Prey | null) {
       let best: Prey | null = null, near = 0
       for (const p of list) {
         const k = PREY[p.kind], d = Math.hypot(p.x - x, p.y - p.h * .7 - y)

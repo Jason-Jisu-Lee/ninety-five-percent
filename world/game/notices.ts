@@ -12,8 +12,8 @@ import type { Prey } from '../creatures/prey'
 import { restart, run } from './run'
 import { G } from './state'
 
-const none = () => {}, LINES = ['Prepare to feed...'], LINE = [''], READ = 2.6
-let after = none
+const LINES = ['Prepare to feed...'], LINE = [''], READ = 2.6
+let after = () => {}
 
 export const ask = dialog(), card = enemyCard(), self = flyCard(), genes = mutationPick(), evos = shop()
 

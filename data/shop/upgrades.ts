@@ -1,5 +1,5 @@
 import type { Stat } from '../dragonfly/stats'
-import { SHOP } from './shop'
+import SHOP from './list.json'
 
 const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Sharp Jaws': ['power', .25],

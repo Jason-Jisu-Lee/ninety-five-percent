@@ -1,4 +1,5 @@
 import { sound } from '../../audio/player/sound'
+import { shake } from '../../core/math/shake'
 import type { Ctx } from '../../core/screen/canvas'
 import { RECALL } from '../../data/game/map'
 import { LAIR } from '../../data/look/lair'
@@ -28,10 +29,10 @@ export function feastButton(press: () => void, drop: () => void) {
       return on(x, y)
     },
     lift: drop,
-    draw(g: Ctx, dy = 0) {
+    draw(g: Ctx, dy: number) {
       const cut = G.cut < RECALL.shake, part = G.cast >= 0 ? G.cast / RECALL.time : cut ? G.part : +(G.lit < RECALL.flash)
       disc(g, CX, CY + dy, R, hot ? UI.gold : UI.line)
-      if (part) sweep(g, CX + (cut ? Math.round(Math.sin(G.cut / RECALL.shake * Math.PI * 6) * 2) : 0), CY + dy, R - 1, part, cut ? UI.foe : G.cast < 0 ? '#fff' : UI.text)
+      if (part) sweep(g, CX + shake(G.cut, RECALL.shake), CY + dy, R - 1, part, cut ? UI.foe : G.cast < 0 ? '#fff' : UI.text)
       LAIR.forEach((row, j) => [...row].forEach((ch, i) => {
         if (ch === '.') return
         g.fillStyle = INK[ch][+hot]

@@ -1,6 +1,5 @@
 import { sound } from '../../audio/player/sound'
 import { afford, save } from '../../core/save/save'
-import { pack } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
 import { WILD, type Wild } from '../../data/shop/wild'
@@ -11,11 +10,12 @@ import { card, GAP, PEEK, RISE, tall } from './card'
 
 const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280
 
-export const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10))), X = W - 8 - CW * 2 - GAP
+export const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
+const X = W - 8 - CW * 2 - GAP
 export const SLOTS = [X, H - PEEK, CW * 2 + GAP, PEEK - 4]
-const now = () => save.fed ? WILD[pack.got] : undefined
-const after = () => now()?.kind ? WILD[pack.got + 1] : undefined
-export const spot = () => X + +!after() * (CW + GAP)
+const now = () => save.fed ? WILD[save.got] : undefined
+const after = () => now()?.kind ? WILD[save.got + 1] : undefined
+const spot = () => X + +!after() * (CW + GAP)
 export const beside = () => now() ? spot() - CW - GAP : spot()
 
 export function nextWild(buy: () => void) {

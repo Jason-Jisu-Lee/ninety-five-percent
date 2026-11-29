@@ -25,12 +25,12 @@ export function water({ R, b, k, S, sprite, queue, wet, sites, rafts, perches, f
       })
       zone('pads', x, y + S(2), S(46), S(34))
     },
-    reeds(x: number, y: number, n: number, pond = true) {
+    reeds(x: number, y: number, n: number) {
       ;[0, -22, 20, -40, 38, -58, 56].slice(0, n).forEach((dx, i) => {
         const set = STAND[i ? 1 + (i + (R() * 2 | 0)) % 2 : 0], flip = R() < .5, bx = x + S(dx), by = y + (i % 2 ? 3 : 0), tops = heads(set, bx, by, flip, scale)
         if (i % 3 === 0 && tops.length) perches.push(tops.reduce((p, q) => q.h > p.h ? q : p))
         queue(by + 4, () => {
-          if (pond) pool(b, bx, by, S(i ? 10 : 15))
+          pool(b, bx, by, S(i ? 10 : 15))
           blades(b, set, bx, by, k, flip, scale)
         })
       })

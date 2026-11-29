@@ -1,6 +1,5 @@
 import { shed } from '../../core/save/mutate'
-import { claim, own } from '../../core/save/save'
-import { pack } from '../../core/save/wild'
+import { claim, own, save } from '../../core/save/save'
 import { hunt } from '../hunt/hunt'
 import { rotate, settle } from '../place/place'
 import { G } from './state'
@@ -8,7 +7,7 @@ import { G } from './state'
 export const run = { sim: hunt(), rate: 1, paused: false }
 
 export function restart(edge = false, keep = false) {
-  if (!keep) pack.got = 0, settle(), shed()
+  if (!keep) save.got = 0, settle(), shed()
   rotate()
   run.sim = hunt()
   for (let i = 1; i <= own('mates'); i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })

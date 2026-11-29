@@ -1,3 +1,4 @@
+import { shake } from '../../core/math/shake'
 import type { Ctx } from '../../core/screen/canvas'
 import { own, save } from '../../core/save/save'
 import { AMBUSH, FIGHT, LUNGE } from '../../data/dragonfly/fight'
@@ -26,8 +27,8 @@ function pose(m: Member) {
   return { m, spr, sh, half: spr.width >> 1, x: Math.round(fly.x) + (m.hurt > 0 ? m.hurt * 40 & 1 || -1 : 0), y: Math.round(fly.y - fly.h * .7) }
 }
 
-export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach = false, weary = -1, alone = false, drill = false) {
-  const { prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = sim.miss < LUNGE.shake ? Math.round(Math.sin(sim.miss / LUNGE.shake * Math.PI * 6) * 2) : 0
+export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach: boolean, weary: number, alone: boolean, drill: boolean) {
+  const { prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = shake(sim.miss, LUNGE.shake)
   const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = own('autolunge') ? null : sim.mark
   g.drawImage(place().art, 0, 0)
   glints(g, clock)

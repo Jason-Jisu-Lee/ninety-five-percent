@@ -12,9 +12,9 @@ export function spot(mark = true) {
   store()
 }
 
-export const novel = (name = '') => save.fresh.includes(name)
+export const novel = (name: string) => save.fresh.includes(name)
 
-export function noted(name = '') {
+export function noted(name: string) {
   if (!novel(name)) return
   save.fresh = save.fresh.filter(n => n !== name)
   store()

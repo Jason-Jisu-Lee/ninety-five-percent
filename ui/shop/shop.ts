@@ -1,10 +1,11 @@
 import { sound } from '../../audio/player/sound'
+import { shake } from '../../core/math/shake'
 import { afford, buy, level, price, progress } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { FIRST, FREE, GOALS, LESSON, REQUIRES } from '../../data/shop/open'
-import { brackets } from '../parts/brackets'
+import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
@@ -15,15 +16,15 @@ import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head } from './head'
 import { CH, CW, row } from './row'
-import { early as fresh, listed, seen, sold, veiled as hid } from './rules'
+import { early as fresh, listed, seen, veiled as hid } from './rules'
 import { skill } from './skill'
 import { stats } from './stats'
 
 const L = 32, R = W - L, PX = CW + 12, PY = 20, TOP = 98, ROWS = 10, SIDE = L + PX * 2 + 8, GAP = 26, BW = 96, BH = 20, BY = H - 40
-const DEV = import.meta.env.DEV, SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution']
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution']
 const TIER = (i: number) => 'Tier ' + (i + 1), STEP = width(TIER(0)) + GAP, PIN = 14, LOOK = .4
 
-export function shop(peek = DEV) {
+export function shop(peek = import.meta.env.DEV) {
   let shown = false, held = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, tier = 0, hot = -1, over = -1, rung = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
@@ -36,10 +37,10 @@ export function shop(peek = DEV) {
   const items = kept(() => [...all().filter(it => known(it.name)), ...all().filter(it => peek && !known(it.name))])
   const cell = (i: number, d = +(tiers() > 0)) => [L + (i / (ROWS - d) | 0) * PX, TOP + (i % (ROWS - d) + d) * PY]
   const short = (name = '') => (REQUIRES[name] ?? []).filter(n => !level(n))
-  const closed = (i: number) => !known(items()[i]?.name) || !sold(tabs()[tab].name, items()[i]?.name) || short(items()[i]?.name).length > 0
+  const closed = (i: number) => !known(items()[i]?.name) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
-  const clock = () => performance.now() / 1000, shake = (at: number) => clock() - at < .24 ? Math.round(Math.sin((clock() - at) / .24 * Math.PI * 6) * 2) : 0, slot = (i: number) => [spots()[i] - 6, 54, width(tabs()[i].name) + 12, 22]
+  const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [spots()[i] - 6, 54, width(tabs()[i].name) + 12, 22]
   const must = () => {
     if (early()) for (const [where, name] of LESSON) if (!level(name) && afford(price(name)))
       return tabs()[tab].name === where ? [...cell(items().findIndex(it => it.name === name)), CW, CH] : slot(tabs().findIndex(t => t.name === where))
@@ -119,14 +120,14 @@ export function shop(peek = DEV) {
       if (early()) for (let i = FREE; i < tiers(); i++) icon(g, 'lock', L + (i - FREE) * PIN + +split() * tiers() * STEP, TOP + 5, UI.faint)
       items().forEach((it, i) => {
         const shut = known(it.name) && short(it.name).length > 0
-        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut, i === nudged ? shake(nudge) : 0)
+        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + 12 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (pick) about(g, short(pick.name).length ? { ...pick, text: `${pick.text}. Needs ${short(pick.name).join(' and ')}` } : pick, SIDE, R - SIDE)
       if (body()) table.tip(g)
       if (tabs().some(t => veiled(t.name))) text(g, SECRET, L, BY + 14, FOREST.pink)
-      const m = must(), t = clock(), near = 2 + Math.round(7 * (1 - Math.min(1, t % 1.2 / .4)) ** 2), back = [R - BW, BY, BW, BH]
-      if (m) brackets(g, m, near, shake(miss))
+      const m = must(), t = clock(), near = pulse(t), back = [R - BW, BY, BW, BH]
+      if (m) brackets(g, m, near, jig(miss))
       else if (led) freed = t
       led = !!m
       if (spent()) brackets(g, back, near)

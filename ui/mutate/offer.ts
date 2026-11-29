@@ -10,7 +10,7 @@ import { beside, CW } from '../wild/next'
 
 export function offer(buy: () => void) {
   let hot = false
-  const left = beside, on = (x: number, y: number) => offered() && x >= left() && x < left() + CW && y >= H - PEEK - RISE, can = () => afford(M.cost)
+  const on = (x: number, y: number) => offered() && x >= beside() && x < beside() + CW && y >= H - PEEK - RISE, can = () => afford(M.cost)
   return {
     hover(x: number, y: number) {
       const was = hot
@@ -25,8 +25,8 @@ export function offer(buy: () => void) {
     },
     draw(g: Ctx) {
       if (!offered()) return
-      const y = card(g, left(), CW, [M.name], M.cost, can(), hot)
-      if (hot) note(g, [M.say], left(), y - 4, false, true)
+      const y = card(g, beside(), CW, [M.name], M.cost, can(), hot)
+      if (hot) note(g, [M.say], beside(), y - 4, false, true)
     },
   }
 }

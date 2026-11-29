@@ -1,6 +1,5 @@
 import { morph, shed } from '../../core/save/mutate'
 import { adopt, own, save, strain } from '../../core/save/save'
-import { pack } from '../../core/save/wild'
 import { view } from '../../core/screen/display'
 import type { Tool } from '../../ui/dev/console'
 import { PLACES } from '../../data/game/map'
@@ -35,7 +34,7 @@ export const tools: Tool[] = import.meta.env.DEV ? [
   }],
   [view.name, view.next],
   [label('Save', ['Saved']), () => {
-    localStorage.setItem(SLOT, JSON.stringify({ ...save, got: pack.got, morph, strain }))
+    localStorage.setItem(SLOT, JSON.stringify({ ...save, morph, strain }))
     say('Saved')
   }],
   [label('Load', ['Loaded', 'Empty']), () => {
@@ -45,7 +44,7 @@ export const tools: Tool[] = import.meta.env.DEV ? [
     Object.assign(morph, grown)
     Object.assign(strain, adds)
     adopt(kept)
-    pack.got = got
+    save.got = got
     settle()
     restart(false, true)
     say('Loaded')

@@ -12,7 +12,7 @@ export function gauge(g: Ctx, x: number, y: number, w: number, v: number, col: s
   g.fillRect(x, y, Math.round(w * Math.min(1, v)), 4)
 }
 
-export function bar(g: Ctx, x: number, y: number, v: number, w = 16, col = UI.text) {
+export function bar(g: Ctx, x: number, y: number, v: number, w: number, col: string) {
   g.fillStyle = UI.panel
   g.fillRect(x - w / 2 - 1, y - 1, w + 2, 4)
   g.fillStyle = col

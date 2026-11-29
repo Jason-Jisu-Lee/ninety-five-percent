@@ -20,7 +20,7 @@ function plan(page: Page, fixed?: number) {
   return { lines, end: fixed ?? t + HOLD + EDGE }
 }
 
-export function story(pages: Page[], done: () => void, lead = .6, back = .6, fixed?: number, cue?: () => void, ahead = 0) {
+export function story(pages: Page[], done: () => void, lead: number, back: number, fixed?: number, cue?: () => void, ahead = 0) {
   const layer = ctx(mk(W, H))
   let t = -1, due = false, told = false, plans: ReturnType<typeof plan>[] = [], starts: number[] = [], END = 0
   const at = () => {

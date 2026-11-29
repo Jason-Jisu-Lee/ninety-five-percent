@@ -1,9 +1,9 @@
-import { sound } from '../../audio/player/sound'
 import { deal, take } from '../../core/save/mutate'
 import type { Ctx } from '../../core/screen/canvas'
 import type { Mutation } from '../../data/game/mutations'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import { hovered } from '../parts/hovered'
 import { panel } from '../parts/panel'
 import { side } from '../parts/side'
 import { text } from '../text/text'
@@ -15,10 +15,7 @@ export function mutationPick() {
   let cards: Mutation[] = [], sel = -1, since = 0
   const left = (i: number) => (W - cards.length * (CW + GAP) + GAP >> 1) + i * (CW + GAP)
   const at = (x: number, y: number) => y >= Y && y < Y + CH ? cards.findIndex((_, i) => x >= left(i) && x < left(i) + CW) : -1
-  const light = (i: number) => {
-    if (i >= 0 && i !== sel) sound('hover')
-    return (sel = i) >= 0
-  }
+  const light = (i: number) => (sel = hovered(i, sel)) >= 0
   const pick = (i: number) => {
     if (!cards[i] || performance.now() - since < GUARD) return
     take(cards[i])

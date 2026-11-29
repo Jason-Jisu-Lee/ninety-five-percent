@@ -40,7 +40,7 @@ export function owed() {
 export const since = () => (sync(), now() - at - HOLD - SLIDE * 2)
 export const lit = () => !!done && landed() > 0 && now() - at - WAIT - FLY - (landed() - 1) * GAP < GLOW
 
-function track(g: Ctx, q: Quest, got: number, col: string, dx: number, tick = false, dy = 0) {
+function track(g: Ctx, q: Quest, got: number, col: string, dx: number, tick: boolean, dy = 0) {
   const r = R + dx, p = pay(q), y = dy + low(q), x = r - BAR, py = y + under(q)
   text(g, q.text, r, 41 + dy, col, 'r', UI.panel)
   if (q.hint) text(g, q.hint, r, 41 + LINE + dy, UI.text, 'r', UI.panel)
@@ -50,7 +50,7 @@ function track(g: Ctx, q: Quest, got: number, col: string, dx: number, tick = fa
   if (tick) icon(g, 'tick', r - width(q.text) - 11, 35, UI.accent, UI.panel)
 }
 
-export function quest(g: Ctx, born = 9) {
+export function quest(g: Ctx, born: number) {
   sync()
   const q = QUESTS[save.quest], t = now() - at
   if (done && t < HOLD + SLIDE) {

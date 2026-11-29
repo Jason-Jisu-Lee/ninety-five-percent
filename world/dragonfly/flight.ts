@@ -34,7 +34,6 @@ export function flight(x: number, y: number) {
     top,
     veer,
     seek,
-    reach,
     aim,
     chase(p: { x: number; y: number; vx: number; vy: number; h: number }, max: number, dt: number) {
       const [x, y] = aim(p)

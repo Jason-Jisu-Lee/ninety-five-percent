@@ -8,7 +8,7 @@ const FACE = 5, FOAM = '#####..###.#######...####.##...######.#..', FRINGE = '#.
 const RIPPLE = [['######', '..###'], ['####'], ['###.....', '....####'], ['#####', '.##'], ['###']]
 const BLADE = [['#.#', '.#.'], ['#.#.#', '.#.#.'], ['#', '#'], ['.#', '#.'], ['#.', '.#']]
 
-export function ground(b: Board, land: Mask, L: Look, deep: Mask | null, sun: Mask | null, seed: number, calm = 1, rim = 7) {
+export function ground(b: Board, land: Mask, L: Look, deep: Mask | null, sun: Mask | null, seed: number, calm: number, rim: number) {
   const far = reach(land, 14), dry = reach(land.map(v => 1 - v), 14), { water: w, grass: g, earth: e } = L
   const is = (m: Mask | null, x: number, y: number) => !!m?.[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))]
   const soil = (x: number, y: number) => is(land, x, y)

@@ -8,7 +8,7 @@ import { text, width } from '../text/text'
 
 export const CW = 184, CH = 17
 
-export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: number, hot: boolean, known: boolean, c: number | undefined, ok: boolean, shut = false, jig = 0) {
+export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: number, hot: boolean, known: boolean, c: number | undefined, ok: boolean, shut: boolean, jig: number) {
   const p = String(c), n = level(it.name), of = UPGRADES[it.name]?.[2].length ?? 0
   frame(g, x, y, CW, CH, hot)
   g.fillStyle = FOREST.pink
