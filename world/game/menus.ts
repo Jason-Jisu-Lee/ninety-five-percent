@@ -45,7 +45,8 @@ export const opts = settings(leave, () => {
   G.fade = 1
   run.paused = false
 })
-export const layers = [ask, evos, card, self, genes, opts], top = () => layers.find(l => l.shown())
+export const layers = [ask, evos, genes, card, self, opts], top = () => layers.find(l => l.shown())
+export const halt = () => layers.some(l => l !== card && l !== self && l.shown())
 const flee = () => run.sim.away || (sound('feast'), progress('feast'), run.sim.flock())
 const FIRST = 'This will reset the run. Continue?'
 export const depart = () => save.fed ? flee() : ask.open([FIRST], [["Let's go!", flee], ["I'll stay a bit longer", () => {}]])

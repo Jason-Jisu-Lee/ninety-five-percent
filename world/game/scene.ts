@@ -17,8 +17,8 @@ import { since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
 import { input } from './input'
-import { depart, layers, story, title, top, ui } from './menus'
-import { evos, fate, genes, herald, mourn, omen } from './notices'
+import { depart, halt, layers, story, title, top, ui } from './menus'
+import { card, evos, fate, genes, herald, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
@@ -31,6 +31,7 @@ export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),
   update(dt) {
     tick(dt)
+    if (halt()) card.close(), self.close()
     story.update(dt)
     fate.update(dt)
     omen.update(dt)
@@ -39,7 +40,7 @@ export const stage1: Scene = {
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
     if (fate.on() || omen.on()) return sim.idle(dt, G.clock += dt)
-    if (run.paused || top() || (G.halt -= dt) > 0) return
+    if (run.paused || halt() || (G.halt -= dt) > 0) return
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(dt, G.clock += dt)
     const want = QUESTS[save.quest]?.kind ?? ''

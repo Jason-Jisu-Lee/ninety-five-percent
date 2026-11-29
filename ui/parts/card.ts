@@ -13,6 +13,7 @@ export function card<T>(make: (item: T) => Details) {
   return {
     shown: () => item !== undefined,
     open: (v: T) => void (item = v),
+    close: () => void (item = undefined),
     hover: (x: number, y: number) => ([mx, my] = [x, y], hot = onX(x, y)),
     click(x: number, y: number) {
       if (onX(x, y) || x < X || x >= X + DW || y < top || y >= top + tall) item = undefined
