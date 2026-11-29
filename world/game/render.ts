@@ -17,6 +17,7 @@ import { drawPrey } from '../creatures/draw'
 import type { Prey } from '../creatures/prey'
 import { span } from '../creatures/span'
 import { wear } from '../dragonfly/sprite/sheet'
+import { cut } from '../hunt/cut'
 import type { hunt } from '../hunt/hunt'
 import type { Member } from '../hunt/sim'
 import { glints } from '../place/glints'
@@ -48,7 +49,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   const m = sim.mark
   if (live && own('ambush') && m && !held && m.free <= 0 && sim.span() <= AMBUSH.near && sim.behind(m)) rear(g, Math.round(m.x), Math.round(m.y - m.h * .7), sim.toward(m), UI.foe)
   if (live && me) marks(g, x, y, 13, UI.accent)
-  if (live && drill && own('lunge') && !own('autolunge') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= LUNGE.far) key(g, x - 5, y - 42, 'S', !!ready)
+  if (live && drill && own('lunge') && !own('autolunge') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= LUNGE.far * cut()) key(g, x - 5, y - 42, 'S', !!ready)
   if (live && teach) hint(g, sim, hot, clock)
   if (live && weary >= 0) tired(g, sim, weary)
   fx.numbers(g)

@@ -19,7 +19,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Auto Target': ['auto', 1],
   'Auto Lunge': ['autolunge', 1],
   'Feeding Rest': ['fuel', 1],
-  'Second Dragonfly': ['mates', 1],
+  'Dragonfly': ['mates', 1],
   'Bounty': ['bounty', 1],
   'Bigger Bounty': ['bounty', 2],
   'Killing Streak': ['streak', 1],

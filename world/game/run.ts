@@ -1,3 +1,4 @@
+import { reshuffle } from '../../audio/player/music'
 import { shed } from '../../core/save/molt'
 import { claim, own, save, store } from '../../core/save/save'
 import { hunt } from '../hunt/hunt'
@@ -8,6 +9,7 @@ export const run = { sim: hunt(), rate: 1, paused: false }
 
 export function restart(edge = false, keep = false) {
   if (!keep) Object.assign(save, { got: 0, haul: 0, runs: save.runs + +edge }), settle(), shed()
+  if (edge && !keep) reshuffle()
   rotate()
   run.sim = hunt()
   for (let i = 1; i <= own('mates'); i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })

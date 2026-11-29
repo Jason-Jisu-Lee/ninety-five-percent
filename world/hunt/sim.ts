@@ -7,6 +7,7 @@ import { FLY } from '../../data/dragonfly/flight'
 import { HOME } from '../../data/game/map'
 import type { Prey } from '../creatures/prey'
 import { swarm } from '../creatures/swarm'
+import { cut } from './cut'
 import { brain } from '../dragonfly/brain'
 import { flight, type Flight } from '../dragonfly/flight'
 import { effects } from '../game/effects'
@@ -30,10 +31,10 @@ export function sim(lead?: Base) {
   const span = () => s.mark ? Math.hypot(s.mark.x - ahead(DF.headAt)[0], s.mark.y - ahead(DF.headAt)[1]) : 0
   const fit = () => {
     const p = s.mark
-    if (!p || span() > LUNGE.far) return false
+    if (!p || span() > LUNGE.far * cut()) return false
     const v = fly.top() * LUNGE.speed, w = fly.veer(), head = DF.headAt * DF.scale, near = FLY.catch * own('reach') * (s.ready ? 1 : LUNGE.sure)
     let { x, y, ang } = fly
-    for (let t = 0; t < LUNGE.time; t += STEP) {
+    for (let t = 0, end = LUNGE.reach * cut() / LUNGE.speed; t < end; t += STEP) {
       const px = p.x + p.vx * t, py = p.y + p.vy * t, lead = Math.min(FLY.lead, Math.hypot(px - x, py - y) / fly.top())
       ang = turn(ang, Math.atan2(py + p.vy * lead - y, px + p.vx * lead - x), w * STEP)
       ;[x, y] = [x + Math.cos(ang) * v * STEP, y + Math.sin(ang) * v * STEP]

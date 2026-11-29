@@ -74,6 +74,12 @@ export function mood(game: boolean) {
   }, game ? FADE + GAP : FADE + 50)
 }
 
+export function reshuffle() {
+  bag = shuffle(list.map((_, i) => i))
+  const i = after()
+  ac ? play(i) : (at = i)
+}
+
 export function hush(on: boolean) {
   quiet = on
   if (!ac) return

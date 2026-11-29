@@ -10,7 +10,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto'
   { kind: 'buy moth', n: 1, blood: 15, text: 'Buy a Moth' },
   { kind: 'moth', n: 3, blood: 20, text: 'Kill 3 moths' },
   { kind: 'buy mayfly', n: 1, blood: 50, text: 'Buy Mayfly' },
-  { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', text: 'Kill 3 mayflies' },
+  { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', arms: true, text: 'Kill 3 mayflies' },
   { kind: 'auto', n: 1, blood: 50, text: 'Learn Auto-Target from the Lair', hint: '(Costs 50 lifeblood)' },
   { kind: 'ladybug', n: 5, blood: 75, text: 'Kill 5 Ladybugs' },
   { kind: 'hatch', n: 1, blood: 100, text: 'Hatch a second dragonfly' },
