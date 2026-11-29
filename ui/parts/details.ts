@@ -3,7 +3,7 @@ import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
-import { box, panel } from './panel'
+import { panel } from './panel'
 
 export type Details = { name: string; col: string; about: string; rows: [string, string, string?, string?][]; skills: [string, string][] }
 
@@ -12,7 +12,7 @@ const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H)), lines = (s: string, 
 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
   const w = Math.max(...lines.map(width)) + 10, left = Math.round(Math.min(x, W - w - 2)), top = Math.round(y)
-  box(g, left, top, w, lines.length * 11 + 7, UI.border, UI.panel)
+  panel(g, left, top, w, lines.length * 11 + 7, UI.faint, UI.panel)
   lines.forEach((l, i) => text(g, l, left + 5, top + 12 + i * 11, UI.text))
 }
 
