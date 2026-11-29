@@ -3,6 +3,7 @@ import { save } from '../../core/save/save'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { PREY } from '../../data/enemies/enemies'
 import { BIRD as B, WING } from '../../data/game/bird'
+import { QUESTS } from '../../data/game/quests'
 import { H, W } from '../../data/look/screen'
 import type { hunt } from '../hunt/hunt'
 import { G } from './state'
@@ -15,7 +16,7 @@ const at = (t: number) => {
 }
 
 export function watch(sim: ReturnType<typeof hunt>, dt: number) {
-  if (!save.bird && G.bird < -9 && save.caught.ladybug) G.bird = -B.wait
+  if (!save.bird && G.bird < -9 && QUESTS[save.quest]?.kind === B.after && save.count >= B.kills) G.bird = -B.wait
   if (sim.away) return void (G.bird = -99)
   if (G.bird <= -9) return
   if (G.bird < 0 && G.bird + dt >= 0) save.bird = true, sound('cry')

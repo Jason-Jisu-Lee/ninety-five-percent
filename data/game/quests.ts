@@ -12,7 +12,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto'
   { kind: 'buy mayfly', n: 1, blood: 50, text: 'Buy Mayfly' },
   { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', arms: true, text: 'Kill 3 mayflies' },
   { kind: 'auto', n: 1, blood: 50, text: 'Learn Auto-Target from the Lair', hint: '(Costs 50 lifeblood)' },
-  { kind: 'ladybug', n: 5, blood: 75, text: 'Kill 5 Ladybugs' },
+  { kind: 'buy ladybug', n: 1, blood: 75, text: 'Unlock Ladybug' },
   { kind: 'hatch', n: 1, blood: 100, text: 'Hatch a second dragonfly' },
   { kind: 'butterfly', n: 5, blood: 120, text: 'Kill 5 Butterflies' },
   { kind: 'junebeetle', n: 5, blood: 150, text: 'Kill 5 June beetles' },

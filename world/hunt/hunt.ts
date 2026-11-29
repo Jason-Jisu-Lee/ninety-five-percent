@@ -28,6 +28,7 @@ export function hunt(lead?: Sim) {
     s.bite -= dt
     s.hurt -= dt
     s.boost -= dt
+    s.cool -= dt
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= LUNGE.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
@@ -41,7 +42,7 @@ export function hunt(lead?: Sim) {
     if (auto && !s.held && !s.mark && s.stamina < 100 && scout(s, true)) s.rest = s.near()
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
     const wait = !!s.mark && s.gripped(s.mark)
-    s.ready = !s.held && !s.rest && !s.away && !wait && s.fit()
+    s.ready = !s.held && !s.rest && !s.away && !wait && s.cool <= 0 && s.fit()
     if (own('autolunge') && !s.used && s.ready) s.dart()
     if (s.away) {
       fly.ang = turn(fly.ang, Math.PI, FLY.swing * dt)
