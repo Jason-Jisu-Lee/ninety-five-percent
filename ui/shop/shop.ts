@@ -3,7 +3,7 @@ import { afford, buy, level, price, progress } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { FIRST, FREE, LESSON, REQUIRES } from '../../data/shop/open'
+import { FIRST, FREE, GOALS, LESSON, REQUIRES } from '../../data/shop/open'
 import { brackets } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -79,7 +79,7 @@ export function shop(peek = DEV) {
       else if (rung >= 0) [tier, hot] = [rung, -1]
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(false), sound('buy'), progress(items()[hot].name === 'Auto Target' ? 'auto' : '', true)
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(false), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true)
       else if (go) shut()
       else if (must()) miss = clock()
     },

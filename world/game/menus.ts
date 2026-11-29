@@ -55,7 +55,7 @@ export const ui = hud(() => {
   const w = WILD[pack.got]
   if (run.sim.away || !w?.kind || !afford(w.cost) || !tough(w.kind)) return grow()
   ui.close()
-  ask.open([`A ${PREY[w.kind].name} may be too much for your dragonfly right now.`, 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]])
+  ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]])
 }, () => void (run.sim.away || mutate() && sound('buy')), tools)
 
 function grow() {

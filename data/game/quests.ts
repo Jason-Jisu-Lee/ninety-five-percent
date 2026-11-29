@@ -1,7 +1,7 @@
 import type { Kind } from '../enemies/enemies'
 
-export const REVEAL = 2, ARMED: Kind = 'junebeetle'
-export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string }[] = [
+export const REVEAL = 2, ARMED = 'armed'
+export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto' | 'hatch' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 fruit flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View fruit fly details by clicking it' },
   { kind: 'self', n: 1, blood: 8, text: 'View dragonfly details' },
@@ -11,6 +11,10 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'lunge' | 'auto'
   { kind: 'moth', n: 3, blood: 20, text: 'Kill 3 moths' },
   { kind: 'buy mayfly', n: 1, blood: 50, text: 'Buy Mayfly' },
   { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', text: 'Kill 3 mayflies' },
-  { kind: 'auto', n: 1, blood: 50, text: 'Purchase Auto-Target from the Lair', hint: '(Costs 50 lifeblood)' },
+  { kind: 'auto', n: 1, blood: 50, text: 'Learn Auto-Target from the Lair', hint: '(Costs 50 lifeblood)' },
   { kind: 'ladybug', n: 5, blood: 75, text: 'Kill 5 Ladybugs' },
+  { kind: 'hatch', n: 1, blood: 100, text: 'Hatch a second dragonfly' },
+  { kind: 'butterfly', n: 5, blood: 120, text: 'Kill 5 Butterflies' },
+  { kind: 'junebeetle', n: 5, blood: 150, text: 'Kill 5 June beetles' },
+  { kind: 'bumblebee', n: 5, blood: 200, text: 'Kill 5 Bumblebees' },
 ]

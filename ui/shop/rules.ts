@@ -1,12 +1,12 @@
 import { level, save } from '../../core/save/save'
-import { QUESTS } from '../../data/game/quests'
+import { ARMED, QUESTS } from '../../data/game/quests'
 import { AFTER, BEFORE, FIRST, FREE, GROWN, HIDDEN, LATER, NEEDS, ONLY, OPEN, RIPE } from '../../data/shop/open'
 import { SHOP } from '../../data/shop/shop'
 
 const SHOPS = ['Blood shop', 'Evolution shop'].map(n => SHOP.filter(t => t.shop === n))
 const gate = (tab: string, name: string) => AFTER[name] ?? (BEFORE[tab]?.includes(name) === false ? GROWN : '')
 const before = (kind = '') => {
-  const i = QUESTS.findIndex(q => q.kind === kind)
+  const i = QUESTS.findIndex(q => kind === ARMED ? q.arms : q.kind === kind)
   return !!kind && (i < 0 || save.quest <= i)
 }
 
