@@ -26,7 +26,7 @@ type Act = {
   bites?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void
 }
 
-const BW = 176, BH = 112, MID = 60, X = 432, Y = 100, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, stage = ctx(mk(BW, BH))
+const BW = 176, BH = 112, MID = 60, X = 410, Y = 44, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, stage = ctx(mk(BW, BH))
 const near = (t: number, at: number) => [100 + 10 * Math.min(1, t / at), 0]
 const ACTS: Record<string, Act> = {
   'Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, foe: () => [126, -1.2] },

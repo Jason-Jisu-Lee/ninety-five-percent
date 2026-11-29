@@ -8,22 +8,22 @@ import { run } from './run'
 import { G } from './state'
 
 const DEV = import.meta.env.DEV
-const onFly = (x: number, y: number) => Math.hypot(x - run.sim.fly.x, y - run.sim.fly.y + run.sim.fly.h * .7) < 13
+const onFly = (x: number, y: number) => [run.sim, ...run.sim.crew].find(m => Math.hypot(x - m.fly.x, y - m.fly.y + m.fly.h * .7) < 13) ?? null
 
 export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   lift: () => ui.lift(),
   roll: d => top() === evos && evos.roll(d),
   hover(x, y) {
     const was = G.hot
-    G.me = false
+    G.me = null
     if (story.on() || fate.on() || omen.on() || bound()) return false
     if (top()) return top()!.hover(x, y)
     if (G.fade > 0) return title.hover(x, y)
     G.hot = null
     if (ui.hover(x, y)) return true
     G.hot = run.sim.prey.at(x, y, was)
-    G.me = !G.hot && onFly(x, y)
-    return !!G.hot || G.me
+    G.me = G.hot ? null : onFly(x, y)
+    return !!G.hot || !!G.me
   },
   click(x, y) {
     if (story.on()) return void (DEV && story.next())

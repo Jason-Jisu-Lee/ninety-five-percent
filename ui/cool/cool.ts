@@ -5,16 +5,16 @@ import { DART, WIND } from '../../data/dragonfly/fight'
 import type { Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import type { Sim } from '../../world/hunt/sim'
+import { badge } from '../parts/badge'
 import { sweep } from '../parts/disc'
-import { icon } from '../parts/icons'
 import { note } from '../parts/note'
 import { box } from '../parts/panel'
 import { width } from '../text/text'
 
-const Y = 9, SIZE = 13, STEP = 15, ROOM = width('+99') + 10
-const LIST: [art: 'dart' | 'wind', stat: Stat, name: string, left: (s: Sim) => number][] = [
-  ['dart', 'dart', 'Dart', s => s.cool / DART.cool],
-  ['wind', 'wind', 'Second Wind', s => s.wind / WIND.cool],
+const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10
+const LIST: [name: string, stat: Stat, left: (s: Sim) => number][] = [
+  ['Dart', 'dart', s => s.cool / DART.cool],
+  ['Second Wind', 'wind', s => s.wind / WIND.cool],
 ]
 
 export function cools() {
@@ -30,16 +30,18 @@ export function cools() {
     on: () => over >= 0,
     draw(g: Ctx, sim: Sim, edge: number) {
       x0 = edge + ROOM
-      owned().forEach(([art, , , left], i) => {
+      owned().forEach(([name, , left], i) => {
         const x = x0 + i * STEP, part = clamp(left(sim))
         box(g, x, Y, SIZE, SIZE, UI.line, UI.panel)
-        icon(g, art, x + 2, Y + 2, part ? UI.dim : UI.text)
-        if (part) sweep(g, x + 6, Y + 6, 5, 1, UI.text, 1 - part, false)
+        g.globalAlpha = part ? .45 : 1
+        badge(g, name, x + 2, Y + 2)
+        g.globalAlpha = 1
+        if (part) sweep(g, x + 8, Y + 8, 7, 1, UI.text, 1 - part, false)
       })
     },
     tip(g: Ctx) {
       const it = owned()[over]
-      if (it) note(g, [it[2]], x0 + over * STEP, Y + SIZE + 3)
+      if (it) note(g, [it[0]], x0 + over * STEP, Y + SIZE + 3)
     },
   }
 }

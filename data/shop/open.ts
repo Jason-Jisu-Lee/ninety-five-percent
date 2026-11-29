@@ -2,8 +2,8 @@ import { ARMED, BIG } from '../game/quests'
 
 export const HIDDEN: string[] = [], COUNT = ['Dragonfly']
 export const AFTER: Record<string, string> = {
-  ...Object.fromEntries(['Fast Recovery', 'Feeding Rest', 'Auto Dart', 'Double Bite', 'Death Grip', 'Swarm', 'Appetite'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED,
-  ...Object.fromEntries(['Wildlife', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'Slow Mend', 'Second Wind', 'Marked Prey', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood'].map(n => [n, BIG])),
+  ...Object.fromEntries(['Fast Recovery', 'Feeding Rest', 'Auto Dart', 'Double Bite', 'Death Grip', 'Marked Prey', 'Swarm', 'Appetite'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED,
+  ...Object.fromEntries(['Wildlife', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'Slow Mend', 'Second Wind', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood'].map(n => [n, BIG])),
 }, GROWN = 'mayfly'
 export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Ambush'] }
 export const OPEN: Record<string, string[]> = {
@@ -16,7 +16,7 @@ export const KEEP = 4, TIERS: Record<string, string[]> = { 'Low Tier Prey': ['mo
 export const REQUIRES: Record<string, string[]> = {
   Dragonfly: ['Auto Target', 'Auto Dart'], 'Sharper Jaws': ['Sharp Jaws'], 'Stronger Heart': ['Strong Heart'], 'Longer Wings': ['Long Wings'], 'More Efficient Lungs': ['Efficient Lungs'],
   Drain: ['Siphon'], 'Mid Tier Prey': ['Low Tier Prey'], 'High Tier Prey': ['Mid Tier Prey'], 'Strong Heart': ['Sharp Jaws'],
-}, DEEP: Record<string, number> = { 'Strong Heart': 3 }
+}, DEEP: Record<string, number> = { 'Strong Heart': 6 }
 export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Dragonfly: 'hatch' }
 export const LESSON = [['Anatomy', 'Sharp Jaws'], ['Instinct', 'Dart']]
 export const FIRST: Record<string, string[]> = { Anatomy: ['Sharp Jaws', 'Long Wings', 'Efficient Lungs'], Instinct: ['Dart', 'Ambush'] }

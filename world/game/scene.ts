@@ -77,9 +77,10 @@ export const stage1: Scene = {
     store()
   },
   draw(g) {
-    if (!evos.shown()) render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, G.me && !top(), !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting())
+    const lair = evos.shown()
+    render(g, run.sim, G.clock, G.fade <= 0 && !asleep() && !lair, top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting())
     if (G.fade > 0) title.draw(g, G.fade)
-    else {
+    else if (!lair) {
       if (G.bird > 0) shadow(g, G.bird)
       ui.draw(g, run.paused, run.sim, run.sim.chain, 1 - run.sim.since / STREAK.time, darting() && !save.fed ? -1 : Math.min(born(), G.back))
       if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)

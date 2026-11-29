@@ -16,13 +16,13 @@ import { about } from './about'
 import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head } from './head'
-import { CH, CW, row } from './row'
+import { CH, CW, NAME, row } from './row'
 import { early as fresh, listed, seen, veiled as hid } from './rules'
 import { skill } from './skill'
 import { stats } from './stats'
 
-const L = 32, R = W - L, PX = CW + 12, PY = 20, TOP = 98, ROWS = 10, SIDE = L + PX * 2 + 8, GAP = 26, BW = 96, BH = 20, BY = H - 40
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .32, BAR = L + PX + CW + 5
+const L = 32, R = W - L, LX = 158, PY = 24, TOP = 64, ROWS = 11, SIDE = 388, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 4
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2
 
 export function shop(peek = import.meta.env.DEV) {
@@ -31,17 +31,16 @@ export function shop(peek = import.meta.env.DEV) {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
   }
-  const table = stats(432, 110), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
+  const table = stats(SIDE, 44), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (name = '') => seen(side, tabs()[tab].name, name)
-  const spots = kept(() => tabs().map((_, i) => tabs().slice(0, i).reduce((x, c) => x + width(c.name) + GAP, L)))
   const items = kept(() => [...tabs()[tab].items.filter(it => known(it.name)), ...tabs()[tab].items.filter(it => peek && !known(it.name))])
-  const tall = () => Math.max(ROWS, Math.ceil(items().length / 2)), room = () => tall() - ROWS
-  const cell = (i: number) => [L + (i / tall() | 0) * PX, TOP + (i % tall() - top) * PY], shows = (i: number) => i % tall() >= top && i % tall() < top + ROWS
+  const room = () => Math.max(0, items().length - ROWS)
+  const cell = (i: number) => [LX, TOP + (i - top) * PY], shows = (i: number) => i >= top && i < top + ROWS
   const short = (name = '') => (REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), needs = (name: string) => `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
   const closed = (i: number) => !known(items()[i]?.name) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
-  const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [spots()[i] - 6, 54, width(tabs()[i].name) + 12, 22]
+  const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, 102, 20]
   const pick = (t: number) => [tab, top, hot] = [t, 0, -1]
   const must = () => {
     if (early()) for (const [where, name] of LESSON) if (!level(name) && afford(price(name)))
@@ -76,7 +75,7 @@ export function shop(peek = import.meta.env.DEV) {
       if (hot >= 0 && !side && clock() - eyed >= LOOK) noted(items()[hot].name)
       pin = hot >= 0 && inside(x, y, cell(hot)[0] + CW - 15, cell(hot)[1] + 3, 11, 11)
       const [tabbed, gone] = [over, go]
-      over = tabs().findIndex((_, i) => inside(x, y, slot(i)[0], 54, slot(i)[2], 22))
+      over = tabs().findIndex((_, i) => inside(x, y, ...slot(i) as [number, number, number, number]))
       go = inside(x, y, R - BW, BY, BW, BH)
       if (over >= 0 && over !== tabbed || go && !gone) sound('hover')
       table.hover(body() ? x : -1, y)
@@ -95,7 +94,7 @@ export function shop(peek = import.meta.env.DEV) {
     key(k: string) {
       pass++
       if (must()) return true
-      const d = turn(k)
+      const d = turn(k) || +(k === 'ArrowDown') - +(k === 'ArrowUp')
       if (d) pick((tab + d + tabs().length) % tabs().length)
       else if (k === 'Escape' || k === 'Enter' || k === ' ') shut()
       return true
@@ -104,28 +103,31 @@ export function shop(peek = import.meta.env.DEV) {
       if (!shown) return
       pass++
       const it = items()[hot], mark = emblem()
+      g.globalAlpha = SEE
       g.fillStyle = UI.night
       g.fillRect(0, 0, W, H)
+      g.globalAlpha = 1
       if (born()) skill(g, it?.name)
       else if (body()) table.draw(g, it?.name)
-      else g.drawImage(mark, SIDE + (R - SIDE - mark.width >> 1), 40)
-      head(g, TITLES[side], side, L, R)
+      else g.drawImage(mark, SIDE + (R - SIDE - mark.width >> 1), -20)
+      head(g, TITLES[side], side)
       tabs().forEach((c, i) => {
-        text(g, c.name, spots()[i], 68, veiled(c.name) ? FOREST.pink : i === tab ? UI.text : i === over ? UI.border : UI.dim)
+        const y = TY + i * TP
+        text(g, c.name, TX, y, veiled(c.name) ? FOREST.pink : i === tab ? UI.text : i === over ? UI.border : UI.dim)
         g.fillStyle = UI.gold
-        if (i === tab) g.fillRect(spots()[i], 72, width(c.name), 1)
-        if (!side && i !== tab && c.items.some(it => novel(it.name))) dot(g, spots()[i] + width(c.name) + 2, 58)
+        if (i === tab) g.fillRect(L, y - 10, 2, 14)
+        if (!side && i !== tab && c.items.some(it => novel(it.name))) dot(g, TX + width(c.name) + 2, y - 10)
       })
-      if (!side) icon(g, 'lock', spots()[tabs().length - 1] + width(tabs()[tabs().length - 1].name) + GAP, 61, UI.faint)
-      text(g, tabs()[tab].note, L, 88, UI.dim)
+      if (!side) icon(g, 'lock', TX, TY + tabs().length * TP - 8, UI.faint)
+      text(g, tabs()[tab].note, LX, 48, UI.dim)
       items().forEach((it, i) => {
         if (!shows(i)) return
         const shut = known(it.name) && short(it.name).length > 0
         row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
-        if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + 12 + width(it.name), cell(i)[1] + 12, UI.gold)
+        if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (room()) {
-        const span = ROWS * PY - PY + CH, size = Math.round(span * ROWS / tall())
+        const span = ROWS * PY - PY + CH, size = Math.round(span * ROWS / items().length)
         g.fillStyle = UI.line
         g.fillRect(BAR, TOP, 2, span)
         g.fillStyle = UI.dim
@@ -134,7 +136,7 @@ export function shop(peek = import.meta.env.DEV) {
       if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '')
       if (pin && it && short(it.name).length) note(g, [needs(it.name)], cell(hot)[0] + CW, cell(hot)[1] + CH + 2, true)
       if (body()) table.tip(g)
-      if (tabs().some(t => veiled(t.name))) text(g, SECRET, L, BY + 14, FOREST.pink)
+      if (tabs().some(t => veiled(t.name))) text(g, SECRET, LX, H - 14, FOREST.pink)
       const m = must(), t = clock(), near = pulse(t), back = [R - BW, BY, BW, BH]
       if (m) brackets(g, m, near, jig(miss))
       else if (led) freed = t
@@ -146,7 +148,7 @@ export function shop(peek = import.meta.env.DEV) {
       const fade = 1 - Math.max(0, t - warned - STAY) / (FADE - STAY)
       if (fade <= 0) return
       g.globalAlpha = fade
-      text(g, WARN[+(tries > PATIENCE)], W / 2, BY + 14, UI.foe, 'c', UI.panel)
+      text(g, WARN[+(tries > PATIENCE)], W / 2, H - 12, UI.foe, 'c', UI.panel)
       g.globalAlpha = 1
     },
   }

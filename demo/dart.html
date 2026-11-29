@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dart sounds</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#1b2422;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
+h1{font-size:18px;font-weight:normal;margin:14px 20px 4px}
+h2{font-size:15px;font-weight:normal;color:#c9a45c;margin:22px 20px 8px}
+p{margin:0 20px 6px;color:#8f877b}
+div{display:flex;flex-wrap:wrap;gap:10px;margin:0 20px}
+button{border:2px solid #c9c0b2;background:#100d0b;color:#e9e2d4;font:inherit;padding:10px 16px;cursor:pointer;text-align:left;min-width:230px}
+button small{display:block;color:#8f877b}
+button.on{border-color:#c9a45c;color:#c9a45c}
+</style>
+<h1>Dart sounds</h1>
+<p>Today a Dart makes one sound, the thump when it bites. Click a button to hear it. Nothing here changes the game.</p>
+<h2>The bite at the end of the Dart</h2>
+<div id="hit"></div>
+<h2>The dash itself (new: the game has no sound here today)</h2>
+<div id="dash"></div>
+<h2>Together</h2>
+<p>Plays the last dash you clicked, then the last bite you clicked, timed like a real Dart.</p>
+<div><button id="both">Play the whole Dart</button></div>
+<script>
+const HITS = [['1 Thump', 'what the game plays now'], ['2 Snap', 'dry jaw snap'], ['3 Crunch', 'three quick cracks of shell'], ['4 Heavy thud', 'deeper, weightier hit'], ['5 Whip crack', 'air rushes in, then a sharp crack'], ['6 Slap', 'short knock with a bright tick'], ['7 Chomp', 'thud and crack together']]
+const DASHES = [['1 None', 'silent, as now'], ['2 Swish', 'quick rush of air'], ['3 Wing burst', 'wings buzzing harder for a moment'], ['4 Low rush', 'softer, deeper air'], ['5 Flick', 'very short air flick']]
+const pick = { hit: 1, dash: 1 }, play = (kind, n) => n > 1 || kind === 'hit' ? new Audio(`sounds/${kind}${n}.wav`).play() : 0
+for (const [kind, list] of [['hit', HITS], ['dash', DASHES]]) list.forEach(([name, note], i) => {
+  const b = document.getElementById(kind).appendChild(document.createElement('button'))
+  b.innerHTML = `${name}<small>${note}</small>`
+  b.classList.toggle('on', !i)
+  b.onclick = () => {
+    pick[kind] = i + 1
+    for (const o of b.parentElement.children) o.classList.toggle('on', o === b)
+    play(kind, i + 1)
+  }
+})
+document.getElementById('both').onclick = () => {
+  play('dash', pick.dash)
+  setTimeout(() => play('hit', pick.hit), 330)
+}
+</script>

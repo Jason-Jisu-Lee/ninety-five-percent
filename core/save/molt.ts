@@ -1,12 +1,10 @@
 import { MOLT, MOLTS, type Molt } from '../../data/game/molts'
-import { WILD } from '../../data/shop/wild'
-import { armed } from './armed'
+import { BIG } from '../../data/game/quests'
+import { armed, past } from './armed'
 import { afford, grow, level, morph, save, spend, store, strain } from './save'
 
-const AFTER = WILD.findIndex(w => w.kind === MOLT.after)
-
 export { morph }
-export const offered = () => save.fed && !morph.on && save.got > AFTER
+export const offered = () => save.fed && !morph.on && past(BIG)
 export const need = () => MOLT.need(morph.n)
 export const due = () => morph.on && morph.fed >= need()
 export const feed = (n: number) => void (morph.fed += +morph.on * n)

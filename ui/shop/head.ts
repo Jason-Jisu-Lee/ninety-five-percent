@@ -1,20 +1,18 @@
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
-import { H } from '../../data/look/screen'
 import { gain } from '../blood/gain'
 import { gem, orb } from '../parts/icons'
 import { text, width } from '../text/text'
 
-const change = gain()
+const change = gain(), L = 32, PURSE = 118, LOW = 322
 
-export function head(g: Ctx, name: string, side: number, L: number, R: number) {
-  const n = String(Math.round(side ? save.points : save.blood))
-  text(g, name, L, 38, UI.text, undefined, undefined, 2)
-  text(g, n, R, 38, side ? UI.gold : UI.text, 'r', undefined, 2)
-  if (side) gem(g, R - width(n) * 2 - 9, 31, UI.gold)
-  else orb(g, R - width(n) * 2 - 8, 31), change(g, save.blood, R - width(n) * 2 - 16, 36, 'r')
+export function head(g: Ctx, name: string, side: number) {
+  const n = String(Math.round(side ? save.points : save.blood)), x = PURSE - width(n) * 2
+  text(g, name, L, 48, UI.text, undefined, undefined, 2)
+  text(g, n, PURSE, LOW, side ? UI.gold : UI.text, 'r', undefined, 2)
+  if (side) gem(g, x - 9, LOW - 7, UI.gold)
+  else orb(g, x - 8, LOW - 7), change(g, save.blood, PURSE, LOW - 18, 'r')
   g.fillStyle = UI.line
-  g.fillRect(L, 48, R - L, 1)
-  g.fillRect(L, H - 52, R - L, 1)
+  for (const at of [136, 364]) g.fillRect(at, 28, 1, 304)
 }
