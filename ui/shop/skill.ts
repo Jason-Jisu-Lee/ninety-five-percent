@@ -4,7 +4,7 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve } from '../../core/draw/dissolve'
 import { own, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { LUNGE } from '../../data/dragonfly/fight'
+import { DART } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { cast, PREY } from '../../data/enemies/enemies'
 import { FOREST, UI } from '../../data/look/palette'
@@ -49,7 +49,7 @@ let playing = '', from = 0, heard = -1
 
 function frame(act: Act, t: number) {
   const kind = cast(where.stage).find(k => PREY[k].zone !== 'swarm')!, k = PREY[kind], bit = t >= act.hit, n = DF.flapFrames, mouth = DF.mouth * DF.scale + k.len / 2, u = Math.min(1, t / act.hit), cue = act.cue ?? 2
-  const pre = cue / (cue + LUNGE.speed * (1 - cue)), pace = u < cue ? u * pre / cue : pre + (u - cue) / (1 - cue) * (1 - pre), glide = act.slide * (1 - (1 - Math.min(1, Math.max(0, t - act.hit) / GLIDE)) ** 2)
+  const pre = cue / (cue + DART.speed * (1 - cue)), pace = u < cue ? u * pre / cue : pre + (u - cue) / (1 - cue) * (1 - pre), glide = act.slide * (1 - (1 - Math.min(1, Math.max(0, t - act.hit) / GLIDE)) ** 2)
   const stop = act.foe(0)[0], e = Math.min(1, t / STOP), turned = Math.min(1, Math.max(0, (t - STOP) / TURN))
   const fx = act.pivot ? stop - (stop + 14) * (1 - e) ** 2 : -14 + (act.foe(act.hit)[0] - mouth + 14) * (act.cue ? pace : u) + glide
   const [ex, ang] = act.pivot ? [stop, bit ? -Math.PI / 2 : Math.PI] : bit ? [fx + mouth, act.foe(act.hit)[1]] : act.foe(t)
@@ -67,7 +67,7 @@ function frame(act: Act, t: number) {
   drawPrey(stage, foe, t)
   if (act.cue && !bit) marks(stage, Math.round(ex), Math.round(ey), squeeze(span(foe), far), act.quiet ? UI.aim : UI.foe)
   if (act.spot !== undefined && !bit && t >= act.spot) marks(stage, Math.round(ex), Math.round(ey), span(foe), UI.aim)
-  if (act.cue && !act.quiet && !bit && far <= LUNGE.far) key(stage, Math.round(fx) - 5, MID - 30, 'S', u >= cue)
+  if (act.cue && !act.quiet && !bit && far <= DART.far) key(stage, Math.round(fx) - 5, MID - 30, 'S', u >= cue)
   act.mark?.(stage, ex, ey, ang, t - act.hit)
   stage.drawImage(fly, Math.round(fx) - half, MID - half)
   if (act.bar) {
@@ -85,7 +85,7 @@ function frame(act: Act, t: number) {
 export function skill(g: Ctx, name = '') {
   const now = performance.now() / 1000
   if (ACTS[name] && name !== playing) [playing, from] = [name, now]
-  const act = ACTS[playing], run = act?.run ?? RUN, t = (now - from) % (run + FADE + WAIT), turn = (now - from) / (run + FADE + WAIT) | 0, stop = act?.jolt ? LUNGE.freeze : 0
+  const act = ACTS[playing], run = act?.run ?? RUN, t = (now - from) % (run + FADE + WAIT), turn = (now - from) / (run + FADE + WAIT) | 0, stop = act?.jolt ? DART.freeze : 0
   if (!act || t > run + FADE) return
   if (stop && t >= act.hit && heard !== from + turn) {
     heard = from + turn

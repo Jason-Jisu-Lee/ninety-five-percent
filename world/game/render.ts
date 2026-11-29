@@ -1,7 +1,7 @@
 import { shake } from '../../core/math/shake'
 import type { Ctx } from '../../core/screen/canvas'
 import { own, save } from '../../core/save/save'
-import { AMBUSH, FIGHT, LUNGE } from '../../data/dragonfly/fight'
+import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { FOREST as C, UI } from '../../data/look/palette'
@@ -29,7 +29,7 @@ function pose(m: Member) {
 }
 
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: boolean, teach: boolean, weary: number, alone: boolean, drill: boolean) {
-  const { prey, fx, held } = sim, ready = own('lunge') && !held && !sim.rest && !sim.used && sim.ready, jig = shake(sim.miss, LUNGE.shake)
+  const { prey, fx, held } = sim, ready = own('dart') && !held && !sim.rest && !sim.used && sim.ready, jig = shake(sim.miss, DART.shake)
   const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = sim.hand || !sim.herd.mark ? sim.mark : null
   g.drawImage(place().art, 0, 0)
   glints(g, clock)
@@ -51,7 +51,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   const m = sim.mark
   if (live && own('ambush') && m && !held && m.free <= 0 && sim.span() <= AMBUSH.near && sim.behind(m)) rear(g, Math.round(m.x), Math.round(m.y - m.h * .7), sim.toward(m), UI.foe)
   if (live && me) marks(g, x, y, 13, UI.accent)
-  if (live && drill && own('lunge') && !own('autolunge') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= LUNGE.far * cut()) key(g, x - 5, y - 42, 'S', !!ready)
+  if (live && drill && own('dart') && !own('autodart') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= DART.far * cut()) key(g, x - 5, y - 42, 'S', !!ready)
   if (live && teach) hint(g, sim, hot, clock)
   if (live && weary >= 0) tired(g, sim, weary)
   fx.numbers(g)

@@ -7,7 +7,7 @@ import { level, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/shop/open'
-import { LUNGE, STREAK } from '../../data/dragonfly/fight'
+import { DART, STREAK } from '../../data/dragonfly/fight'
 import { NEWS } from '../../data/game/hints'
 import { narrate } from '../../ui/hint/narrate'
 import { DUSK, RECALL } from '../../data/game/map'
@@ -25,7 +25,7 @@ import { onward, restart, run } from './run'
 import { settle } from '../place/place'
 import { G } from './state'
 
-const lunging = () => QUESTS[save.quest]?.kind === 'lunge'
+const darting = () => QUESTS[save.quest]?.kind === 'dart'
 
 export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),
@@ -53,7 +53,7 @@ export const stage1: Scene = {
     else if (G.cast >= 0 && (G.cast += dt * run.rate) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
-    if (sim.jolt) [sim.jolt, G.halt] = [false, LUNGE.freeze], sound('thump')
+    if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze], sound('thump')
     if (sim.spent) {
       sim.spent = false
       sound('tired')
@@ -69,7 +69,7 @@ export const stage1: Scene = {
     else if ((G.dusk += dt / DUSK) >= 1) sim.onward ? onward() : (shed(), evos.open(0, () => (save.fed = true, herald(() => {
       restart(true)
       if (!save.told) [save.told, G.news] = [true, 0]
-      if (lunging()) G.back = -DUSK
+      if (darting()) G.back = -DUSK
     }))))
     save.time += dt * run.rate
     if ((G.kept += dt) < 5) return
@@ -77,11 +77,11 @@ export const stage1: Scene = {
     store()
   },
   draw(g) {
-    if (!evos.shown()) render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, G.me && !top(), !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, lunging())
+    if (!evos.shown()) render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, G.me && !top(), !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting())
     if (G.fade > 0) title.draw(g, G.fade)
     else {
       if (G.bird > 0) shadow(g, G.bird)
-      ui.draw(g, run.paused, run.sim, run.sim.chain, 1 - run.sim.since / STREAK.time, lunging() && !save.fed ? -1 : Math.min(born(), G.back))
+      ui.draw(g, run.paused, run.sim, run.sim.chain, 1 - run.sim.since / STREAK.time, darting() && !save.fed ? -1 : Math.min(born(), G.back))
       if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
       if (G.bird > 0) narrate(g, G.bird)
       if (G.dusk > 0) veil(g, Math.min(1, G.dusk))

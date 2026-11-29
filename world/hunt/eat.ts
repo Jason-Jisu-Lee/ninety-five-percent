@@ -65,7 +65,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   save.caught[h.kind] = (save.caught[h.kind] ?? 0) + 1
   fx.hit(mx, my - fly.h * .7 - 20, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)
-  if (s.lunged) progress('lunge')
+  if (s.darted) progress('dart')
   s.prey.kill(h, t)
   loose()
   crew.forEach(m => m.mark === h && (m.mark = null))

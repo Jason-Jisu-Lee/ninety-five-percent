@@ -3,7 +3,7 @@ import { between } from '../../core/math/between'
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { EXTRA, FIGHT, LUNGE, WIND } from '../../data/dragonfly/fight'
+import { EXTRA, FIGHT, DART, WIND } from '../../data/dragonfly/fight'
 import { CM, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { HOME } from '../../data/game/map'
@@ -18,9 +18,9 @@ export function hunt(lead?: Sim) {
     const [hx, hy] = s.ahead(DF.headAt), p = s.mark
     if (!p || p.free > 0 || s.gripped(p) || Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
-    ;[s.held, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), Math.max(+fast * own('dive') + +s.primed * LUNGE.bonus, +behind * own('ambush')), +behind * own('prowl') + +s.primed * own('lash')]
-    fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * LUNGE.skid : Infinity)
-    ;[s.jolt, s.lunged, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
+    ;[s.held, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), Math.max(+fast * own('dive') + +s.primed * DART.bonus, +behind * own('ambush')), +behind * own('prowl') + +s.primed * own('lash')]
+    fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
+    ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
     if (s.jolt) eat(s, p, 0, t)
   }
   function act(dt: number, t: number) {
@@ -31,7 +31,7 @@ export function hunt(lead?: Sim) {
     s.cool -= dt
     s.wind -= dt
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
-    if (s.used && !s.primed && s.miss >= LUNGE.lock) s.used = false
+    if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
     s.miss += dt
     s.since += dt
@@ -47,14 +47,14 @@ export function hunt(lead?: Sim) {
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
     const wait = !!s.mark && s.gripped(s.mark)
     s.ready = !s.held && !s.rest && !s.away && !wait && s.cool <= 0 && s.fit()
-    if (own('autolunge') && !s.used && s.ready) s.dart()
+    if (own('autodart') && !s.used && s.ready) s.dart()
     if (s.away) {
       fly.ang = turn(fly.ang, Math.PI, FLY.swing * dt)
       fly.seek(-99, fly.y, Math.min(top * FLY.dash, FLY.flee), dt)
     }
     else if (s.held) eat(s, s.held, dt, t)
     else if (s.rest) perch(s, s.rest, dt)
-    else if (s.mark && !wait) fly.chase(s.mark, top * (s.boost > 0 ? LUNGE.speed : 1), dt)
+    else if (s.mark && !wait) fly.chase(s.mark, top * (s.boost > 0 ? DART.speed : 1), dt)
     else s.roam(dt)
     fly.step(dt, t)
     if (fly.perched || s.away) return

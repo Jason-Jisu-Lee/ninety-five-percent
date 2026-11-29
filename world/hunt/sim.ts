@@ -2,7 +2,7 @@ import { turn } from '../../core/math/angle'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
-import { AMBUSH, FIGHT, LUNGE } from '../../data/dragonfly/fight'
+import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { FLY } from '../../data/dragonfly/flight'
 import { HOME } from '../../data/game/map'
 import type { Prey } from '../creatures/prey'
@@ -24,17 +24,17 @@ export function sim(lead?: Base) {
   const s = {
     fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0 }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, fell: false, away: false, onward: false,
-    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, lunged: false, ready: false, spent: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99,
+    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99,
   }
   const others = () => crew.filter(m => m.fly !== fly)
   const gap = (o: Perch) => Math.hypot(o.x - fly.x, o.y - fly.y), ahead = (d: number) => [fly.x + Math.cos(fly.ang) * d * DF.scale, fly.y + Math.sin(fly.ang) * d * DF.scale]
   const span = () => s.mark ? Math.hypot(s.mark.x - ahead(DF.headAt)[0], s.mark.y - ahead(DF.headAt)[1]) : 0
   const fit = () => {
     const p = s.mark
-    if (!p || span() > LUNGE.far * cut()) return false
-    const v = fly.top() * LUNGE.speed, w = fly.veer(), head = DF.headAt * DF.scale, near = FLY.catch * own('reach') * (s.ready ? 1 : LUNGE.sure)
+    if (!p || span() > DART.far * cut()) return false
+    const v = fly.top() * DART.speed, w = fly.veer(), head = DF.headAt * DF.scale, near = FLY.catch * own('reach') * (s.ready ? 1 : DART.sure)
     let { x, y, ang } = fly
-    for (let t = 0, end = LUNGE.reach * cut() / LUNGE.speed; t < end; t += STEP) {
+    for (let t = 0, end = DART.reach * cut() / DART.speed; t < end; t += STEP) {
       const px = p.x + p.vx * t, py = p.y + p.vy * t, lead = Math.min(FLY.lead, Math.hypot(px - x, py - y) / fly.top())
       ang = turn(ang, Math.atan2(py + p.vy * lead - y, px + p.vx * lead - x), w * STEP)
       ;[x, y] = [x + Math.cos(ang) * v * STEP, y + Math.sin(ang) * v * STEP]
@@ -62,10 +62,10 @@ export function sim(lead?: Base) {
       fly.perched = false
     },
     dart() {
-      if (!own('lunge') || !s.mark || s.held || s.rest || s.primed) return
+      if (!own('dart') || !s.mark || s.held || s.rest || s.primed) return
       if (s.used || !s.ready) return void ([s.used, s.miss] = [true, 0])
-      ;[s.used, s.primed, s.boost, s.cool, s.tight] = [true, true, LUNGE.time, LUNGE.cool, span()]
-      fly.speed = fly.top() * LUNGE.speed
+      ;[s.used, s.primed, s.boost, s.cool, s.tight] = [true, true, DART.time, DART.cool, span()]
+      fly.speed = fly.top() * DART.speed
     },
     drop() {
       const p = s.held

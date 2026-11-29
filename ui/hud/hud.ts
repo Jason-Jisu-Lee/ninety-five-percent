@@ -19,7 +19,7 @@ import { soundBox } from '../nav/sound'
 import { pop } from '../quest/pop'
 import { flash, life, owing } from '../hint/life'
 import { lit, owed, quest, since } from '../quest/quest'
-import { text } from '../text/text'
+import { text, width } from '../text/text'
 import { picker } from '../track/picker'
 import { nextWild } from '../wild/next'
 import { now } from '../track/track'
@@ -27,7 +27,7 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, molt: () => void, tools: Tool[], peek: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), parts = [levels, songs, bar, meal, wild, gene, fill], change = gain()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), cd = cools(), parts = [levels, songs, bar, meal, wild, gene, fill, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p !== meal || age() >= 0
   return {
@@ -35,8 +35,8 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
-      exact = !held && x < 72 && y < 28
       const on = parts.map(p => live(p) && p.hover(x, y)).some(Boolean)
+      exact = !held && !cd.on() && x < 72 && y < 28
       if (levels.open()) songs.shut()
       return on || held
     },
@@ -47,19 +47,20 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       if (u >= 0 && u < .3 && !out) sound('cork')
       out = u >= 0
       const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, bonus, left, lit() || flash())
+      if (sim) cd.draw(g, sim, 24 + width(String(Math.round(shown))))
       change(g, shown, edge + 6, 19)
       life(g, edge)
       quest(g, born)
       wild.draw(g)
       gene.draw(g)
       fill.draw(g)
-      if (sim) cools(g, sim)
       bar.draw(g, paused, silent())
       now(g, W - 73)
       if (out) pop(g, u, meal.draw, SPOT)
       songs.draw(g)
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
+      cd.tip(g)
       dev.draw(g)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)
     },

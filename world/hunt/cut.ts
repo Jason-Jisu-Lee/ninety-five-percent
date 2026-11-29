@@ -1,4 +1,4 @@
 import { own } from '../../core/save/save'
-import { LUNGE } from '../../data/dragonfly/fight'
+import { DART } from '../../data/dragonfly/fight'
 
-export const cut = () => own('auto') ? LUNGE.auto : 1
+export const cut = () => own('auto') ? DART.auto : 1
