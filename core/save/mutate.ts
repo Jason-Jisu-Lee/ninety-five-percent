@@ -1,5 +1,6 @@
 import { MUTATE, MUTATIONS, type Mutation } from '../../data/game/mutations'
 import { WILD } from '../../data/shop/wild'
+import { armed } from './armed'
 import { afford, grow, level, morph, save, spend, store, strain } from './save'
 
 const AFTER = WILD.findIndex(w => w.kind === MUTATE.after)
@@ -19,7 +20,7 @@ export function mutate() {
 }
 
 export function deal() {
-  const pool = MUTATIONS.filter(m => !m.needs || level(m.needs))
+  const pool = MUTATIONS.filter(m => (!m.needs || level(m.needs)) && (m.stat !== 'health' || armed()))
   return Array.from({ length: MUTATE.picks }, () => pool.splice(Math.random() * pool.length | 0, 1)[0])
 }
 

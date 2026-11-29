@@ -2,11 +2,17 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve, veil } from '../../core/draw/dissolve'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { text } from '../text/text'
+import { text, width } from '../text/text'
 
-const EDGE = .7, HOLD = 1, READ = (s: string) => .6 + s.length * .045
+const EDGE = .7, HOLD = 1, FIT = (W - 48) / 2, READ = (s: string) => .6 + s.length * .045
 
 export type Page = (string | number)[]
+
+function halves(s: string) {
+  if (width(s) <= FIT) return [s]
+  const words = s.split(' ')
+  return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).reduce((a, b) => Math.max(...b.map(width)) < Math.max(...a.map(width)) ? b : a)
+}
 
 function plan(page: Page, fixed?: number) {
   const lines: [string, number][] = []
@@ -20,7 +26,7 @@ function plan(page: Page, fixed?: number) {
   return { lines, end: fixed ?? t + HOLD + EDGE }
 }
 
-export function story(pages: Page[], done: () => void, lead: number, back: number, fixed?: number, cue?: () => void, ahead = 0) {
+export function story(pages: Page[], done: () => void, lead: number, back: number, fixed?: number | (() => number), cue?: () => void, ahead = 0) {
   const layer = ctx(mk(W, H))
   let t = -1, due = false, told = false, plans: ReturnType<typeof plan>[] = [], starts: number[] = [], END = 0
   const at = () => {
@@ -31,7 +37,7 @@ export function story(pages: Page[], done: () => void, lead: number, back: numbe
   return {
     on: () => t >= 0,
     begin() {
-      ;[t, due, told, plans, starts] = [0, true, false, pages.map(p => plan(p, fixed)), []]
+      ;[t, due, told, plans, starts] = [0, true, false, pages.map(p => plan(p, typeof fixed === 'function' ? fixed() : fixed)), []]
       END = plans.reduce((s, p) => (starts.push(s), s + p.end), lead)
     },
     next() {
@@ -61,7 +67,8 @@ export function story(pages: Page[], done: () => void, lead: number, back: numbe
       lines.forEach(([line, a], j) => {
         if (u < a) return
         layer.clearRect(0, 0, W, H)
-        text(layer, line, W / 2, H / 2 + 14 + (j - lines.length / 2) * 22, UI.text, 'c', undefined, 2)
+        const rows = halves(line)
+        rows.forEach((row, k) => text(layer, row, W / 2, H / 2 + 14 + (j - lines.length / 2 + k - (rows.length - 1) / 2) * 22, UI.text, 'c', undefined, 2))
         dissolve(g, layer.canvas, 0, 0, Math.min(1, (u - a) / EDGE, (end - u) / EDGE))
       })
     },

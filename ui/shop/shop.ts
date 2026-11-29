@@ -1,6 +1,6 @@
 import { sound } from '../../audio/player/sound'
 import { shake } from '../../core/math/shake'
-import { afford, buy, level, price, progress } from '../../core/save/save'
+import { afford, buy, level, price, progress, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
@@ -80,7 +80,7 @@ export function shop(peek = import.meta.env.DEV) {
       else if (rung >= 0) [tier, hot] = [rung, -1]
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(false), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true)
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(false), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store()
       else if (go) shut()
       else if (must()) miss = clock()
     },

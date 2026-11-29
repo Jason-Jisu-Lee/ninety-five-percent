@@ -7,7 +7,7 @@ import { hovered } from './hovered'
 import { box } from './panel'
 import { side } from './side'
 
-const MIN = 54, BH = 15, GAP = 8, TOP = 240, WIDE = 230, GUARD = 300
+const MIN = 54, BH = 15, GAP = 8, TOP = 240, WIDE = 290, GUARD = 300
 
 export function dialog() {
   let lines: string[] = [], acts: [string, () => void][] = [], sel = 0, shown = false, since = 0, BW = MIN

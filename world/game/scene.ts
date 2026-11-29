@@ -3,9 +3,10 @@ import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
 import { due, shed } from '../../core/save/mutate'
-import { progress, save, store } from '../../core/save/save'
+import { level, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
-import { QUESTS } from '../../data/game/quests'
+import { LINGER, QUESTS } from '../../data/game/quests'
+import { GOALS } from '../../data/shop/open'
 import { LUNGE, STREAK } from '../../data/dragonfly/fight'
 import { NEWS } from '../../data/game/hints'
 import { narrate } from '../../ui/hint/narrate'
@@ -44,7 +45,7 @@ export const stage1: Scene = {
     const want = QUESTS[save.quest]?.kind ?? ''
     watch(sim, dt * run.rate)
     if (due()) genes.open()
-    if (want.startsWith('buy ') && since() > 1 && owns(want.slice(4))) progress(want)
+    if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]

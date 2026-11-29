@@ -53,6 +53,8 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   save.blood += pay
   feed(pay)
   save.earned += pay
+  save.haul += pay
+  save.best = Math.max(save.best, save.haul)
   save.caught[h.kind] = (save.caught[h.kind] ?? 0) + 1
   fx.hit(mx, my - fly.h * .7 - 20, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)

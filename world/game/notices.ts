@@ -1,7 +1,8 @@
 import { hush } from '../../audio/player/music'
 import { shed } from '../../core/save/mutate'
-import { progress } from '../../core/save/save'
+import { progress, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { START } from '../../data/game/start'
 import { enemyCard } from '../../ui/enemy/card'
 import { flyCard } from '../../ui/fly/card'
 import { mutationPick } from '../../ui/mutate/pick'
@@ -12,7 +13,9 @@ import type { Prey } from '../creatures/prey'
 import { restart, run } from './run'
 import { G } from './state'
 
-const LINES = ['Prepare to feed...'], LINE = [''], READ = 2.6
+const LINE = [''], READ = () => START.base + LINE[0].length * START.each
+const caught = () => Object.values(save.caught).reduce((a, b) => a + b, 0)
+const pool = (run: number) => [...START.lines, ...save.best > 0 ? [`Best run so far: ${Math.round(save.best).toLocaleString('en-US')} lifeblood`] : [], ...caught() ? [`${caught().toLocaleString('en-US')} prey caught, all time`] : [], ...run > 1 ? [`Run ${run}`] : []]
 let after = () => {}
 
 export const ask = dialog(), card = enemyCard(), self = flyCard(), genes = mutationPick(), evos = shop()
@@ -21,8 +24,8 @@ const calls = [0, .6].map(edge => story([LINE], () => after(), edge, edge, READ)
 export const omen = { on: () => calls.some(c => c.on()), next: () => calls.forEach(c => c.next()), update: (dt: number) => calls.forEach(c => c.update(dt)), draw: (g: Ctx) => calls.forEach(c => c.draw(g)) }
 
 export function herald(then: () => void, soft = false) {
-  const rest = LINES.filter(l => l !== LINE[0])
-  LINE[0] = (rest.length ? rest : LINES)[Math.random() * (rest.length || LINES.length) | 0]
+  const all = pool(save.runs + (soft ? 1 : 2)), rest = all.filter(l => l !== LINE[0])
+  LINE[0] = rest[Math.random() * rest.length | 0] ?? all[0]
   after = then
   calls[+soft].begin()
 }

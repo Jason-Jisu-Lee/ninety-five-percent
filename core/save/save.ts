@@ -8,7 +8,7 @@ const KEY = 'ninety-five-percent'
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, levels: {} as Record<string, number>,
-  known: [] as string[], fresh: [] as string[], grew: 0,
+  known: [] as string[], fresh: [] as string[], grew: 0, runs: 0, haul: 0, best: 0,
 })
 
 function read() {
@@ -22,7 +22,7 @@ function read() {
 const { morph: was, strain: kin, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
 export const own = (s: Stat) => STAT[s]
-const purse =() => Math.round(save.blood)
+const purse = () => Math.round(save.blood)
 export const afford = (cost = Infinity) => purse() >= cost
 export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost), bought: save.bought + 1 })
 export const level = (name: string) => save.levels[name] ?? 0
