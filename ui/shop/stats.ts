@@ -8,10 +8,9 @@ import { BASE, QUIET, STAT, type Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import { ALSO, UPGRADES } from '../../data/shop/upgrades'
 import { note } from '../parts/note'
-import { box } from '../parts/panel'
 import { text, width } from '../text/text'
 
-const WIDE = 176, Q = 11, ADDS = 'The Lair upgrades are additive', up = (v: number) => Math.ceil(v - 1e-9)
+const WIDE = 176, up = (v: number) => Math.ceil(v - 1e-9)
 const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => number, unit: string, hint: string][] = [
   ['Damage', 'power', v => v, '', 'Damage per attack'],
   ['Attack speed', 'bite', v => v / FIGHT.bite, '/s', 'Attacks per second'],
@@ -27,14 +26,13 @@ export const rows = () => ALL.filter(r => !QUIET.includes(r[1]) && (r[1] !== 'he
 export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
 
 export function stats(x: number, y: number) {
-  let over = -1, on = false, ask = false
-  const plain = (i: number) => shown(i, STAT[rows()[i][1]], STAT.speed), qx = x + WIDE - Q, qy = y - Q + 1
+  let over = -1, on = false
+  const plain = (i: number) => shown(i, STAT[rows()[i][1]], STAT.speed)
   return {
     hover(mx: number, my: number) {
       const i = mx >= x && mx < x + WIDE ? Math.floor((my - y - 4) / 10) : -1
       over = rows()[i] ? i : -1
       on = over >= 0 && mx >= x + WIDE - width(plain(over)) - 2
-      ask = mx >= qx && mx < qx + Q && my >= qy && my < qy + Q
     },
     draw(g: Ctx, hot = '') {
       const [stat, , cost] = UPGRADES[hot] ?? [], next = level(hot) < (cost?.length ?? 0), also = ALSO[hot]
@@ -45,12 +43,9 @@ export function stats(x: number, y: number) {
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)
         text(g, split, x + WIDE, ry, lit && next ? UI.gold : i === over && on ? UI.accent : UI.text, 'r')
       })
-      box(g, qx, qy, Q, Q, ask ? UI.accent : UI.border, UI.panel)
-      text(g, '?', qx + (Q >> 1) + 1, qy + 9, ask ? UI.accent : UI.text, 'c')
     },
     tip(g: Ctx) {
       if (over >= 0 && !on) note(g, [rows()[over][4]], x - 8, y + over * 10 + 1, true)
-      if (ask) note(g, [ADDS], qx + Q, qy + Q + 2, true)
     },
   }
 }
