@@ -1,4 +1,5 @@
 import { sound } from '../../audio/player/sound'
+import { past } from '../../core/save/armed'
 import { save } from '../../core/save/save'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { PREY } from '../../data/enemies/enemies'
@@ -16,7 +17,7 @@ const at = (t: number) => {
 }
 
 export function watch(sim: ReturnType<typeof hunt>, dt: number) {
-  if (!save.bird && G.bird < -9 && QUESTS[save.quest]?.kind === B.after && save.count >= B.kills) G.bird = -B.wait
+  if (!save.bird && G.bird < -9 && (QUESTS[save.quest]?.kind === B.after ? save.count >= B.kills : past(B.after))) G.bird = -B.wait
   if (sim.away) return void (G.bird = -99)
   if (G.bird <= -9) return
   if (G.bird < 0 && G.bird + dt >= 0) save.bird = true, sound('cry')
