@@ -5,3 +5,4 @@ export type Stat = keyof typeof BASE
 
 export const SHARE: Stat[] = ['power', 'health', 'speed', 'stamina', 'rest']
 export const QUIET: Stat[] = ['armor']
+export const CAP: Partial<Record<Stat, number>> = { speed: 4, turn: 4.8 }
