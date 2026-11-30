@@ -32,12 +32,12 @@ export function shop(peek = import.meta.env.DEV) {
     return () => at === pass ? v : (at = pass, v = make())
   }
   const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
-  const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (name = '') => seen(side, tabs()[tab].name, name)
-  const items = kept(() => [...tabs()[tab].items.filter(it => known(it.name)), ...tabs()[tab].items.filter(it => peek && !known(it.name))])
+  const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
+  const items = kept(() => [...tabs()[tab].items.filter(it => known(it)), ...tabs()[tab].items.filter(it => peek && !known(it))])
   const room = () => Math.max(0, items().length - ROWS)
   const cell = (i: number) => [LX, TOP + (i - top) * PY], shows = (i: number) => i >= top && i < top + ROWS
   const short = (name = '') => (REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), needs = (name: string) => `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
-  const closed = (i: number) => !known(items()[i]?.name) || short(items()[i]?.name).length > 0
+  const closed = (i: number) => !known(items()[i]) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
   const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
@@ -86,7 +86,7 @@ export function shop(peek = import.meta.env.DEV) {
       if (over >= 0) pick(over)
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
-      else if (hot >= 0 && !held && !can(hot)) cost(hot) === undefined || sound('tired')
+      else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && sound('tired')
       else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? (body() ? 'anatomy' : ''), true), store()
       else if (go) shut()
       else if (must()) miss = clock()
@@ -122,8 +122,8 @@ export function shop(peek = import.meta.env.DEV) {
       text(g, tabs()[tab].note, LX, 48, UI.dim)
       items().forEach((it, i) => {
         if (!shows(i)) return
-        const shut = known(it.name) && short(it.name).length > 0
-        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it.name), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
+        const shut = known(it) && short(it.name).length > 0
+        row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (room()) {

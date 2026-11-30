@@ -7,6 +7,7 @@ import { EXTRA, FIGHT, DART, WIND } from '../../data/dragonfly/fight'
 import { CM, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { HOME } from '../../data/game/map'
+import { W } from '../../data/look/screen'
 import { scout } from './auto'
 import { eat } from './eat'
 import { perch } from './perch'
@@ -49,8 +50,8 @@ export function hunt(lead?: Sim) {
     s.ready = !s.held && !s.rest && !s.away && !wait && s.cool <= 0 && s.fit()
     if (own('autodart') && !s.used && s.ready) s.dart()
     if (s.away) {
-      fly.ang = turn(fly.ang, Math.PI, FLY.swing * dt)
-      fly.seek(-99, fly.y, Math.min(top * FLY.dash, FLY.flee), dt)
+      fly.ang = turn(fly.ang, s.herd.onward ? 0 : Math.PI, FLY.swing * dt)
+      fly.seek(s.herd.onward ? W + 99 : -99, fly.y, Math.min(top * FLY.dash, FLY.flee), dt)
     }
     else if (s.held) eat(s, s.held, dt, t)
     else if (s.rest) perch(s, s.rest, dt)
@@ -91,7 +92,7 @@ export function hunt(lead?: Sim) {
       fx.step(dt)
     },
     flock: () => s.crew.forEach(m => m.feast()),
-    gone: () => s.crew.every(m => m.fly.x <= -FLY.gone),
+    gone: () => s.crew.every(m => s.herd.onward ? m.fly.x >= W + FLY.gone : m.fly.x <= -FLY.gone),
   })
   s.crew.push(h)
   return h

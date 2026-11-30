@@ -1,6 +1,7 @@
 import { silent, toggle } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import type { Ctx } from '../../core/screen/canvas'
+import { past } from '../../core/save/armed'
 import { save } from '../../core/save/save'
 import { QUESTS, REVEAL } from '../../data/game/quests'
 import { UI } from '../../data/look/palette'
@@ -10,6 +11,7 @@ import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
 import { cools } from '../cool/cool'
 import { devConsole, type Tool } from '../dev/console'
+import { evolveButton } from '../evolve/button'
 import { feastButton, SPOT } from '../feast/button'
 import { meter } from '../molt/meter'
 import { offer } from '../molt/offer'
@@ -27,11 +29,12 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, molt: () => void, tools: Tool[], peek: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), cd = cools(), parts = [levels, songs, bar, meal, wild, gene, fill, cd], change = gain()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), cd = cools(), evo = evolveButton(), parts = [levels, songs, bar, meal, evo, wild, gene, fill, cd], change = gain()
   let exact = false, out = false
-  const live = (p: typeof parts[number]) => p !== meal || age() >= 0
+  const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || past('marsh')
   return {
     close: wild.close,
+    balk: wild.balk,
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
@@ -57,6 +60,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       bar.draw(g, paused, silent())
       now(g, W - 73)
       if (out) pop(g, u, meal.draw, SPOT)
+      if (past('marsh')) evo.draw(g)
       songs.draw(g)
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)

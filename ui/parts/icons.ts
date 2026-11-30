@@ -43,7 +43,7 @@ export const icon = (g: Ctx, name: keyof typeof ART, x: number, y: number, col: 
 
 export const orb = (g: Ctx, x: number, y: number, flat = '', edge = '') => stamp(g, `orb ${flat} ${edge}`, x, y, [flat, edge, ...Object.values(ORB)], (c, x, y) => bead(c, x, y, flat, edge))
 
-export function gem(g: Ctx, x: number, y: number, col: string) {
+export function gem(g: Ctx, x: number, y: number, col: string, r = 2) {
   g.fillStyle = col
-  for (let i = -2; i <= 2; i++) g.fillRect(x - 2 + Math.abs(i), y + i, 5 - 2 * Math.abs(i), 1)
+  for (let i = -r; i <= r; i++) g.fillRect(x - r + Math.abs(i), y + i, 2 * (r - Math.abs(i)) + 1, 1)
 }

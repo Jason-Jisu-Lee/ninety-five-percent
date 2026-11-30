@@ -16,7 +16,7 @@ export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: n
   g.fillStyle = FOREST.pink
   if (!known) g.fillRect(x, y, 2, CH)
   badge(g, it.name, x + 5, y + 2)
-  text(g, it.name, x + NAME, y + 12, !known ? FOREST.pink : shut ? UI.text : it.off || UPGRADES[it.name] && !c ? UI.dim : hot ? UI.gold : UI.text)
+  text(g, it.name, x + NAME, y + 12, it.off ? UI.soon : !known ? FOREST.pink : shut ? UI.text : UPGRADES[it.name] && !c ? UI.dim : hot ? UI.gold : UI.text)
   if (shut) icon(g, 'lock', x + CW - 13 + jig, y + 5, jig ? UI.text : UI.faint)
   if (n && COUNT.includes(it.name)) text(g, String(n + 1), x + NAME + 5 + width(it.name), y + 12, UI.dim)
   else if (n && of > 1) text(g, `${n}/${of}`, x + NAME + 5 + width(it.name), y + 12, UI.dim)

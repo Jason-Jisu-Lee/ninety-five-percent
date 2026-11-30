@@ -12,6 +12,7 @@ export const UI = {
   night: '#0a1312',
   line: '#33403c',
   vigor: '#d9c76c',
+  soon: '#a58cf0',
 }
 
 export const ORB: Record<string, string> = { '#': '#c2442c', o: '#ddb09c', d: '#8c2a22' }

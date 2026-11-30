@@ -1,7 +1,7 @@
 import { save, store } from '../../core/save/save'
 import { listed, seen } from './rules'
 
-const shown = () => listed(0, false).flatMap(t => t.items.filter(it => seen(0, t.name, it.name)).map(it => it.name))
+const shown = () => listed(0, false).flatMap(t => t.items.filter(it => seen(0, t.name, it)).map(it => it.name))
 
 export function spot() {
   const now = shown()

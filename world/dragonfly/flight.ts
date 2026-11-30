@@ -44,7 +44,7 @@ export function flight(x: number, y: number) {
       else {
         const pace = f.speed / top(), calm = Math.abs(spin) < VARY.spin
         const x = f.x + Math.cos(f.ang) * f.speed * dt, y = f.y + Math.sin(f.ang) * f.speed * dt
-        f.x = clamp(x, f.out ? -99 : 0, W)
+        f.x = clamp(x, f.out ? -99 : 0, f.out ? W + 99 : W)
         f.y = clamp(y, f.h * .7, H + f.h * .7)
         wall = f.x !== x || f.y !== y
         f.flap += dt * FLY.beat * n * (VARY.hover - (VARY.hover - 1) * Math.min(1, pace * 2))

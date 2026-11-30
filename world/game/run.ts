@@ -7,12 +7,12 @@ import { G } from './state'
 
 export const run = { sim: hunt(), rate: 1, paused: false }
 
-export function restart(edge = false, keep = false) {
+export function restart(edge = false, keep = false, crew = own('mates') + 1) {
   if (!keep) Object.assign(save, { got: own('wild'), haul: 0, lap: 0, runs: save.runs + +edge }), settle(), shed()
   if (edge && !keep) reshuffle()
   rotate()
   run.sim = hunt()
-  for (let i = 1; i <= own('mates'); i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })
+  for (let i = 1; i < crew; i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })
   claim()
   Object.assign(G, { cast: -1, hale: run.sim.health, bird: -99 })
   if (edge) run.sim.crew.forEach((m, i) => Object.assign(m.fly, { x: 10, ang: 0, y: run.sim.fly.y + 22 * i * (i % 2 ? 1 : -1) }))
@@ -20,9 +20,9 @@ export function restart(edge = false, keep = false) {
 }
 
 export function onward() {
-  const { health, stamina, herd } = run.sim
+  const alive = run.sim.crew.map(({ health, stamina }) => ({ health, stamina })), { kills } = run.sim.herd
   settle()
-  restart(true, true)
-  Object.assign(run.sim, { health, stamina })
-  run.sim.herd.kills = herd.kills
+  restart(true, true, alive.length)
+  run.sim.crew.forEach((m, i) => Object.assign(m, alive[i]))
+  run.sim.herd.kills = kills
 }

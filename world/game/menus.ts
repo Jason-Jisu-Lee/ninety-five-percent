@@ -2,7 +2,7 @@ import { mood } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { molt } from '../../core/save/molt'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
-import { barred, unlock } from '../../core/save/wild'
+import { barred, lacks, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
 import { RECALL } from '../../data/game/map'
 import { WILD } from '../../data/shop/wild'
@@ -57,6 +57,7 @@ export const ui = hud(() => {
   const w = WILD[save.got]
   const kind = w?.kind
   if (barred(w)) return void sound('tired')
+  if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
   if (run.sim.away || !kind || !afford(w.cost) || !PREY[kind].power && !tough(kind)) return grow()
   const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
@@ -68,5 +69,5 @@ function grow() {
   if (w) sound('buy')
   if (w?.kind) progress('buy ' + w.kind)
   if (w?.kind && PREY[w.kind].stage === where.stage) run.sim.prey.join(w.kind)
-  else if (w && !w.kind) progress('marsh'), flee(), run.sim.onward = true
+  else if (w && !w.kind) progress('marsh'), run.sim.herd.onward = true, flee()
 }
