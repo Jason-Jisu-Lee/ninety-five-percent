@@ -49,7 +49,7 @@ export const stage1: Scene = {
     const want = QUESTS[save.quest]?.kind ?? ''
     watch(sim, dt * run.rate)
     if (due()) genes.open()
-    if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'molt' ? morph.on : want === 'marsh' ? where.stage > 1 : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+    if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'molt' ? morph.on : want === 'marsh' ? where.stage > 1 : want === 'evolve' ? save.evolved : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
