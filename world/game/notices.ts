@@ -30,12 +30,12 @@ export function herald(then: () => void, soft = false) {
   calls[+soft].begin()
 }
 
-export const fate = story([["You've lost 95% of lifeblood"]], () => {
+export const fate = story([['All of your dragonflies have fallen', .8, 'You have lost 95% of your lifeblood']], () => {
   run.sim.away = true
   G.dusk = 1
   shed()
   evos.open(0, () => herald(() => restart(true)))
-}, 0, 0, 4.4)
+}, 0, 0, 5)
 
 export function mourn() {
   hush(true)

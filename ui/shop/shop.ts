@@ -15,14 +15,14 @@ import { text, width } from '../text/text'
 import { about } from './about'
 import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
-import { head } from './head'
+import { head, RULES } from './head'
 import { CH, CW, NAME, row } from './row'
 import { early as fresh, listed, seen, veiled as hid } from './rules'
 import { skill } from './skill'
-import { stats } from './stats'
+import { stats, WIDE } from './stats'
 
-const L = 32, R = W - L, LX = 158, PY = 24, TOP = 64, ROWS = 11, SIDE = 388, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 4
+const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE = RULES[1] + 16, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 6
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2
 
 export function shop(peek = import.meta.env.DEV) {
@@ -31,7 +31,7 @@ export function shop(peek = import.meta.env.DEV) {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
   }
-  const table = stats(SIDE, 44), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
+  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (name = '') => seen(side, tabs()[tab].name, name)
   const items = kept(() => [...tabs()[tab].items.filter(it => known(it.name)), ...tabs()[tab].items.filter(it => peek && !known(it.name))])
   const room = () => Math.max(0, items().length - ROWS)
@@ -40,7 +40,7 @@ export function shop(peek = import.meta.env.DEV) {
   const closed = (i: number) => !known(items()[i]?.name) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
-  const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, 102, 20]
+  const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
   const pick = (t: number) => [tab, top, hot] = [t, 0, -1]
   const must = () => {
     if (early()) for (const [where, name] of LESSON) if (!level(name) && afford(price(name)))

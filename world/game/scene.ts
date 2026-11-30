@@ -9,6 +9,7 @@ import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/shop/open'
 import { DART, STREAK } from '../../data/dragonfly/fight'
 import { NEWS } from '../../data/game/hints'
+import { timer } from '../../ui/dev/timer'
 import { narrate } from '../../ui/hint/narrate'
 import { DUSK, RECALL } from '../../data/game/map'
 import { age, teach } from '../../ui/hint/life'
@@ -35,12 +36,14 @@ export const stage1: Scene = {
     story.update(dt)
     fate.update(dt)
     omen.update(dt)
+    if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
     const { sim } = run, still = sim.away || evos.shown() && !evos.viewing()
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
-    if (fate.on() || omen.on()) return sim.idle(dt, G.clock += dt)
-    if (run.paused || halt() || (G.halt -= dt) > 0) return
+    if (fate.on() || omen.on()) return save.time += dt, sim.idle(dt, G.clock += dt)
+    if (run.paused) return
+    if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(dt, G.clock += dt)
     const want = QUESTS[save.quest]?.kind ?? ''
@@ -63,8 +66,8 @@ export const stage1: Scene = {
     if (G.back < 0 && G.back + dt >= 0) sound('cork')
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
-    if (sim.fell) mourn()
-    sim.fell = false
+    if (sim.herd.fell) mourn()
+    sim.herd.fell = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
     else if ((G.dusk += dt / DUSK) >= 1) sim.onward ? onward() : (shed(), evos.open(0, () => (save.fed = true, herald(() => {
       restart(true)
@@ -72,6 +75,7 @@ export const stage1: Scene = {
       if (darting()) G.back = -DUSK
     }))))
     save.time += dt * run.rate
+    save.lap += dt * run.rate
     if ((G.kept += dt) < 5) return
     G.kept = 0
     store()
@@ -92,6 +96,7 @@ export const stage1: Scene = {
     for (let i = layers.length; i--;) layers[i].draw(g)
     fate.draw(g)
     omen.draw(g)
+    if (import.meta.env.DEV && G.fade <= 0) timer(g)
   },
   over(g, k) {
     const dark = shade.n

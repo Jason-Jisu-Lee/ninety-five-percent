@@ -17,13 +17,13 @@ import { place, where } from '../place/place'
 const STEP = 1 / 60
 
 export type Member = { fly: Flight; cool: number; wind: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void }
-type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number } }
+type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; fell: boolean } }
 
 export function sim(lead?: Base) {
   const fly = flight(HOME.x, HOME.y), crew = lead?.crew ?? []
   const s = {
-    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0 }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
-    health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, fell: false, away: false, onward: false,
+    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, fell: false }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
+    health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, away: false, onward: false,
     aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99,
   }
   const others = () => crew.filter(m => m.fly !== fly), full = (p: Prey) => others().filter(m => m.held === p).length >= (own('pack') ? EXTRA.pack : 1)
@@ -79,8 +79,9 @@ export function sim(lead?: Base) {
     },
     die() {
       h.drop()
-      Object.assign(s, { mark: null, fell: !s.mate })
-      if (s.mate) return void crew.splice(crew.findIndex(m => m.fly === fly), 1)
+      s.mark = null
+      if (crew.length > 1) return void crew.splice(crew.findIndex(m => m.fly === fly), 1)
+      s.herd.fell = true
       fall()
     },
   })

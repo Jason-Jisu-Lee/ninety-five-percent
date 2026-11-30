@@ -1,6 +1,7 @@
 import type { Stat } from '../dragonfly/stats'
 import { PREY, type Kind } from '../enemies/enemies'
-import { KEEP, TIERS } from './open'
+import { DEG } from '../dragonfly/flight'
+import { KEEP, MORE, TIERS } from './open'
 import SHOP from './list.json'
 
 const GIVES: Record<string, [stat: Stat, each: number]> = {
@@ -29,6 +30,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Pack Hunt': ['pack', 1],
   'Second Helping': ['tenth', 1],
   'Fruit Fly Swarm': ['nest', 1],
+  ...Object.fromEntries(Object.values(MORE).map(name => [name, ['flock', 1] as [Stat, number]])),
   'Low Tier Prey': ['wild', 2],
   'Mid Tier Prey': ['wild', 2],
   'High Tier Prey': ['wild', 2],
@@ -43,5 +45,5 @@ const COST: Record<string, number[]> = {
   ...Object.fromEntries(Object.entries(TIERS).map(([name, kinds]) => [name, [kinds.reduce((n, k) => n + PREY[k as Kind].unlock, 0) * KEEP]])),
 }
 
-export const ALSO: Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / 75], 'Longer Wings': ['turn', 25 / 75] }
+export const ALSO: Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG] }
 export const UPGRADES: Record<string, [stat: Stat, each: number, cost: number[]]> = Object.fromEntries(Object.entries(GIVES).map(([name, give]) => [name, [...give, COST[name] ?? []]]))

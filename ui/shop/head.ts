@@ -3,16 +3,16 @@ import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { gain } from '../blood/gain'
 import { gem, orb } from '../parts/icons'
-import { text, width } from '../text/text'
+import { text } from '../text/text'
 
-const change = gain(), L = 32, PURSE = 118, LOW = 322
+const change = gain(), L = 32, LOW = 322
+export const RULES = [110, 340]
 
 export function head(g: Ctx, name: string, side: number) {
-  const n = String(Math.round(side ? save.points : save.blood)), x = PURSE - width(n) * 2
-  text(g, name, L, 48, UI.text, undefined, undefined, 2)
-  text(g, n, PURSE, LOW, side ? UI.gold : UI.text, 'r', undefined, 2)
-  if (side) gem(g, x - 9, LOW - 7, UI.gold)
-  else orb(g, x - 8, LOW - 7), change(g, save.blood, PURSE, LOW - 18, 'r')
+  text(g, name, L, 52, UI.gold, undefined, undefined, side ? 2 : 3)
+  text(g, String(Math.round(side ? save.points : save.blood)), L + 11, LOW, side ? UI.gold : UI.text, undefined, undefined, 2)
+  if (side) gem(g, L + 1, LOW - 7, UI.gold)
+  else orb(g, L + 3, LOW - 7), change(g, save.blood, L + 11, LOW - 18)
   g.fillStyle = UI.line
-  for (const at of [136, 364]) g.fillRect(at, 28, 1, 304)
+  for (const at of RULES) g.fillRect(at, 28, 1, 304)
 }

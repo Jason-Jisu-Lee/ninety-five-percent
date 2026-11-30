@@ -11,7 +11,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'dart' | 'anatom
   { kind: 'moth', n: 3, blood: 30, text: 'Kill 3 moths' },
   { kind: 'buy mayfly', n: 1, blood: 40, text: 'Buy Mayfly' },
   { kind: 'mayfly', n: 3, blood: 0, gives: 'Lair Expansion', arms: true, text: 'Kill 3 mayflies' },
-  { kind: 'anatomy', n: 4, blood: 50, text: 'Learn 4 more Anatomy upgrades' },
+  { kind: 'anatomy', n: 4, blood: 50, text: 'Learn 4 more Anatomy upgrades at the Lair' },
   { kind: 'auto', n: 1, blood: 50, text: 'Learn Auto-Target from the Lair', hint: '(Costs 25 lifeblood)' },
   { kind: 'buy ladybug', n: 1, blood: 75, text: 'Unlock Ladybug' },
   { kind: 'hatch', n: 1, blood: 100, text: 'Hatch a second dragonfly', hint: '(Costs 100 lifeblood)' },

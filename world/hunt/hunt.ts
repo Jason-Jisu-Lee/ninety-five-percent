@@ -68,7 +68,7 @@ export function hunt(lead?: Sim) {
     }
     s.health = Math.min(cap, s.health + own('mend') * dt)
     if (s.rest) return
-    if (s.stamina <= 0) [s.mark, s.rest, s.spent] = [null, s.near(), true]
+    if (s.stamina <= 0) [s.mark, s.hand, s.rest, s.spent] = own('auto') || s.mate ? [null, false, s.near(), true] : [s.mark, !!s.mark, s.near(), true]
     else grab(t)
   }
   const h = Object.assign(s, {

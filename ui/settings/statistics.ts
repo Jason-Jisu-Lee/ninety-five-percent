@@ -1,3 +1,4 @@
+import { clock } from '../../core/math/clock'
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
@@ -5,8 +6,6 @@ import { cast, PREY } from '../../data/enemies/enemies'
 import { text } from '../text/text'
 
 export const ROWS = 5 + cast(1).length
-
-const clock = (s: number) => `${s / 3600 | 0}:${String(s / 60 % 60 | 0).padStart(2, '0')}:${String(s % 60 | 0).padStart(2, '0')}`
 
 export function statistics(g: Ctx, left: number, right: number, top: number) {
   const rows: [string, string | number][] = [
