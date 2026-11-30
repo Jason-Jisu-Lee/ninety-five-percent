@@ -11,6 +11,7 @@ import { gain } from '../blood/gain'
 import { cools } from '../cool/cool'
 import { devConsole, type Tool } from '../dev/console'
 import { evolveButton } from '../evolve/button'
+import { ribbon } from '../evolve/ribbon'
 import { feastButton, SPOT } from '../feast/button'
 import { meter } from '../molt/meter'
 import { offer } from '../molt/offer'
@@ -28,7 +29,7 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, molt: () => void, tools: Tool[], peek: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), cd = cools(), evo = evolveButton(), parts = [levels, songs, bar, meal, evo, wild, gene, fill, cd], change = gain()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, gene, fill, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || evo.on()
   return {
@@ -64,6 +65,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
       cd.tip(g)
+      end.draw(g, paused)
       dev.draw(g)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)
     },

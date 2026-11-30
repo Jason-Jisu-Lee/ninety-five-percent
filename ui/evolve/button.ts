@@ -13,7 +13,7 @@ import { text, width } from '../text/text'
 
 const TIP = ['Complete Demo', ''], BOX = width(TIP[0]) + 10 | 1, R = 16, CX = SPOT[0] + R * 2 + 4, CY = SPOT[1], LEFT = CX - (BOX >> 1), LOW = CY - R - 10
 
-export function evolveButton() {
+export function evolveButton(done: () => void) {
   let hot = false, no = -9
   const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1, now = () => performance.now() / 1000
   return {
@@ -31,6 +31,7 @@ export function evolveButton() {
       sound('buy')
       progress('evolve')
       store()
+      done()
       return true
     },
     draw(g: Ctx) {
