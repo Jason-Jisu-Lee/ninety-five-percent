@@ -18,6 +18,6 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'feast' | 'dart' | 'anatom
   { kind: 'butterfly', n: 3, blood: 120, text: 'Kill 3 Butterflies' },
   { kind: 'junebeetle', n: 3, blood: 0, gives: 'Lair Expansion', text: 'Kill 3 June beetles' },
   { kind: 'molt', n: 1, blood: 200, text: 'Buy Molts' },
-  { kind: 'bumblebee', n: 3, blood: 200, text: 'Kill 3 Bumblebees' },
-  { kind: 'marsh', n: 1, blood: 300, text: 'Expand to Marsh' },
+  { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
+  { kind: 'marsh', n: 1, blood: 1000, text: 'Reach Marsh for the first time' },
 ]

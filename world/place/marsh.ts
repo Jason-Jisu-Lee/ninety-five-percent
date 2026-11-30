@@ -1,5 +1,6 @@
 import { vnoise } from '../../core/math/noise'
 import { rng } from '../../core/math/rng'
+import { HUD } from '../../data/game/map'
 import { H, W } from '../../data/look/screen'
 import { MARSH } from '../../data/place/looks'
 import { mud, puddle } from './cover'
@@ -7,6 +8,8 @@ import { afloat, CH, CW, edge, fine, mats, ovals, tufts } from './isles'
 import { kit } from './kit'
 import { tidy } from './land'
 import { STONE } from './rocks'
+
+const BEDS = 7
 
 export function marsh(seed: number) {
   const K = kit(seed, MARSH, .55), { R } = K, Q = rng(seed + 77), s = seed % 997, low = R() < .5 ? 1 : -1
@@ -33,6 +36,12 @@ export function marsh(seed: number) {
     if (wade < H - 10 && !(x > 380 && wade < 90)) K.reeds(x, wade + 6, i < 2 ? 7 : 3)
   })
   afloat(K, 8, 66).forEach(([x, y], i) => i === 1 ? K.snag(x, y + 8) : i === 4 ? K.log(x - 20, y, 44, K.pick([4, -5])) : i === 6 ? K.reeds(x, y + 12, 3) : K.pads(x, y, 5 + (R() * 3 | 0), i % 2 === 0))
+  const beds: number[][] = []
+  for (let n = 0; n < 600 && beds.length < BEDS; n++) {
+    const x = 30 + Q() * (W - 60), y = 70 + Q() * (H - 130)
+    if (K.dry(x, y, 14) && flats.every(m => Math.hypot(m.x - x, (m.y - y) * 1.3) > m.rx + 12) && [...beds, ...K.flowers].every(([bx, by]) => Math.hypot(bx - x, by - y) > 60) && !HUD.some(([l, t, r, d]) => x >= l - 20 && x < r + 20 && y >= t - 20 && y < d + 20)) beds.push([Math.round(x), Math.round(y)])
+  }
+  beds.forEach(([x, y], i) => K.blooms(x, y, 4, [[1, 3, 0, 2], [2, 1, 5, 3], [0, 5, 1, 3]][i % 3]))
   K.zone('open', W / 2, H / 2, 80, 40)
   return K.done()
 }

@@ -19,7 +19,7 @@ import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
 import { input } from './input'
 import { depart, halt, layers, story, title, top, ui } from './menus'
-import { card, evos, fate, genes, herald, mourn, omen, self } from './notices'
+import { ask, card, evos, fate, genes, herald, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
@@ -66,8 +66,10 @@ export const stage1: Scene = {
     if (G.back < 0 && G.back + dt >= 0) sound('cork')
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
+    if (sim.herd.lost) sound('fall')
+    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(['A dragonfly has fallen', '', 'It will come back next run', 'If all of your dragonflies fall, you will lose 95% of your lifeblood'], [['Got it', () => {}]])
     if (sim.herd.fell) mourn()
-    sim.herd.fell = false
+    sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
     else if ((G.dusk += dt / DUSK) >= 1) sim.onward ? onward() : (shed(), evos.open(0, () => (save.fed = true, herald(() => {
       restart(true)

@@ -18,7 +18,7 @@ export const REQUIRES: Record<string, string[]> = {
   Drain: ['Siphon'], 'Mid Tier Prey': ['Low Tier Prey'], 'High Tier Prey': ['Mid Tier Prey'], 'Strong Heart': ['Sharp Jaws'], 'Marked Prey': ['Auto Target'],
 }, DEEP: Record<string, number> = { 'Strong Heart': 6, 'Sharper Jaws': 7, 'Stronger Heart': 7, 'Longer Wings': 7, 'More Efficient Lungs': 7 }
 export const MORE: Record<string, string> = { moth: 'More Moths', mayfly: 'More Mayflies', ladybug: 'More Ladybugs', butterfly: 'More Butterflies', junebeetle: 'More June Beetles', bumblebee: 'More Bumblebees' }
-export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Dragonfly: 'hatch' }
+export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Dragonfly: 'hatch' }, BARRED: Record<string, string> = { bumblebee: 'Dragonfly' }
 export const LESSON = [['Anatomy', 'Sharp Jaws'], ['Anatomy', 'Long Wings'], ['Instinct', 'Dart']]
 export const FIRST: Record<string, string[]> = { Anatomy: ['Sharp Jaws', 'Long Wings', 'Efficient Lungs'], Instinct: ['Dart', 'Ambush'] }
 export const LATER = ['Hard Shell', 'Dive Strike']

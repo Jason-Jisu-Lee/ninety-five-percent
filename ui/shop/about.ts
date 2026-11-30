@@ -1,6 +1,6 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
-import { box } from '../parts/panel'
+import { demand } from '../parts/demand'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 import { fill } from './fill'
@@ -13,8 +13,5 @@ export function about(g: Ctx, pick: { name: string; text: string }, x: number, w
   if (owned) text(g, '(Owned)', x + width(pick.name) + 4, 178, UI.accent)
   if (manual) text(g, 'Manual', x, 190, UI.ally)
   lines.forEach((line, i) => text(g, line, x, top + i * 11, UI.text))
-  if (!needs) return
-  const y = top + lines.length * 11 - 3
-  box(g, x, y, width(needs) + 10, 18, UI.foe, UI.panel)
-  text(g, needs, x + 5, y + 12, UI.foe)
+  if (needs) demand(g, needs, x, top + lines.length * 11 - 3)
 }

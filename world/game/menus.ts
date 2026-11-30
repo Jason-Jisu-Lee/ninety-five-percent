@@ -2,7 +2,7 @@ import { mood } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { molt } from '../../core/save/molt'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
-import { unlock } from '../../core/save/wild'
+import { barred, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
 import { RECALL } from '../../data/game/map'
 import { WILD } from '../../data/shop/wild'
@@ -56,6 +56,7 @@ export const ui = hud(() => {
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
   const kind = w?.kind
+  if (barred(w)) return void sound('tired')
   if (run.sim.away || !kind || !afford(w.cost) || !PREY[kind].power && !tough(kind)) return grow()
   const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
