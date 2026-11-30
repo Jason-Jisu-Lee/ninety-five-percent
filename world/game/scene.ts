@@ -37,7 +37,7 @@ export const stage1: Scene = {
     fate.update(dt)
     omen.update(dt)
     if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
-    const { sim } = run, still = sim.away || evos.shown() && !evos.viewing()
+    const { sim } = run, peek = evos.viewing(), still = sim.away || evos.shown() && !peek
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
@@ -47,9 +47,12 @@ export const stage1: Scene = {
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(dt, G.clock += dt)
     const want = QUESTS[save.quest]?.kind ?? ''
-    watch(sim, dt * run.rate)
-    if (due()) genes.open()
-    if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'molt' ? morph.on : want === 'marsh' ? where.stage > 1 : want === 'evolve' ? save.evolved : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+    if (!peek) {
+      watch(sim, dt * run.rate)
+      if (due()) genes.open()
+      if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
+      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'molt' ? morph.on : want === 'marsh' ? where.stage > 1 : want === 'evolve' ? save.evolved : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+    }
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
@@ -62,7 +65,6 @@ export const stage1: Scene = {
       sound('tired')
       if (!save.tired) [save.tired, G.weary] = [true, 0]
     }
-    if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
     if (G.back < 0 && G.back + dt >= 0) sound('cork')
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
