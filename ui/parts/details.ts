@@ -4,11 +4,12 @@ import { H, W } from '../../data/look/screen'
 import { keyed } from '../text/keyed'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
+import { orb } from './icons'
 import { panel } from './panel'
 
 export type Details = { name: string; col: string; about: string; rows: [string, string, string?, string?][]; skills: [string, string][] }
 
-export const DW = 200
+export const DW = 200, ORB_ROW = '*'
 const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
@@ -44,7 +45,8 @@ export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: 
   d.rows.forEach(([n, v, say, split], i) => {
     const ry = y + i * 12, on = mx >= x + IN && mx < x + DW - IN && my >= ry - 9 && my < ry + 3, sum = !!split && on && mx >= x + DW - IN - width(v) - 2, hot = !!say && on && !sum
     if (hot) hover = [[say], mx + 6, my + 8]
-    text(g, n, x + IN, ry, hot ? UI.accent : UI.text)
+    if (n === ORB_ROW) orb(g, x + IN + 2, ry - 4)
+    else text(g, n, x + IN, ry, hot ? UI.accent : UI.text)
     text(g, sum ? split : v, x + DW - IN, ry, sum ? UI.accent : UI.text, 'r')
   })
   y += d.rows.length * 12 + 2
