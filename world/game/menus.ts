@@ -1,6 +1,5 @@
 import { mood } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
-import { molt } from '../../core/save/molt'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { barred, lacks, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
@@ -62,7 +61,7 @@ export const ui = hud(() => {
   const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
   PREY[kind].power ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
-}, () => void (run.sim.away || molt() && (sound('buy'), progress('molt'), save.molted || (save.molted = true, ask.open(['Molts', '', 'Fill the molt bar to choose 1 of 3 body changes', 'Molts last until this run ends'], [['Got it', () => {}]])))), tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)))
+}, tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)))
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

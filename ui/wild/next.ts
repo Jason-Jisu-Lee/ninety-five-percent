@@ -5,6 +5,7 @@ import { barred } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import { NEEDS } from '../../data/shop/open'
 import { WILD, type Wild } from '../../data/shop/wild'
 import { foe } from '../enemy/card'
 import { demand } from '../parts/demand'
@@ -12,7 +13,8 @@ import { details, DW } from '../parts/details'
 import { text, width } from '../text/text'
 import { card, GAP, PEEK, RISE, tall } from './card'
 
-const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280, NEEDS = 'Requires a second dragonfly', LACKS = 'Requires Strong Heart', STAY = 1.5, FADE = 3
+const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280, BAR = 'Requires a second dragonfly', STAY = 1.5, FADE = 3
+const lacking = (w: Wild) => `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
 
 export const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
 const X = W - 8 - CW * 2 - GAP
@@ -20,7 +22,6 @@ export const SLOTS = [X, H - PEEK, CW * 2 + GAP, PEEK - 4]
 const now = () => save.fed ? WILD[save.got] : undefined
 const after = () => now()?.kind ? WILD[save.got + 1] : undefined
 const spot = () => X + +!after() * (CW + GAP)
-export const beside = () => now() ? spot() - CW - GAP : spot()
 
 export function nextWild(buy: () => void) {
   let hot = false, open = false, left = 0, mx = -1, my = -1, box = [0, 0, 0], no = -9
@@ -50,10 +51,10 @@ export function nextWild(buy: () => void) {
       if (next) card(g, X + CW + GAP, CW, [], next.cost, false, false)
       const y = card(g, spot() + shake(since, .24), CW, label(w), w.cost, can(), hot || open)
       if (open && w.kind) box = details(g, foe(w.kind), t => [W - 8 - DW, y - 6 - t], mx, my)
-      if (open && barred(w)) demand(g, NEEDS, box[0], box[1] - 21)
-      if (!open || since >= FADE) return
+      if (open && barred(w)) demand(g, BAR, box[0], box[1] - 21)
+      if (!open || since >= FADE || !NEEDS[w.kind ?? '']) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
-      text(g, LACKS, box[0] + 5, box[1] - 9, UI.foe, undefined, UI.panel)
+      text(g, lacking(w), box[0] + 5, box[1] - 9, UI.foe, undefined, UI.panel)
       g.globalAlpha = 1
     },
   }

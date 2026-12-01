@@ -14,12 +14,12 @@ import { evolveButton } from '../evolve/button'
 import { ribbon } from '../evolve/ribbon'
 import { feastButton, SPOT } from '../feast/button'
 import { meter } from '../molt/meter'
-import { offer } from '../molt/offer'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
 import { soundBox } from '../nav/sound'
 import { pop } from '../quest/pop'
 import { flash, life, owing } from '../hint/life'
+import { look } from '../hint/look'
 import { lit, owed, quest, since } from '../quest/quest'
 import { text, width } from '../text/text'
 import { picker } from '../track/picker'
@@ -28,8 +28,8 @@ import { now } from '../track/track'
 
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, molt: () => void, tools: Tool[], peek: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), gene = offer(molt), fill = meter(), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, gene, fill, cd], change = gain()
+export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void) {
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || evo.on()
   return {
@@ -55,8 +55,8 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       life(g, edge)
       quest(g, born)
       wild.draw(g)
-      gene.draw(g)
       fill.draw(g)
+      look(g)
       bar.draw(g, paused, silent())
       now(g, W - 73)
       if (out) pop(g, u, meal.draw, SPOT)

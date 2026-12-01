@@ -1,7 +1,7 @@
 import { ctx, exact, mk, type Ctx } from '../../core/screen/canvas'
 import { ORB } from '../../data/look/palette'
 
-const BEAD = ['.###.', '#o###', '#####', '###d#', '.###.']
+const BEAD = ['.###.', '#o###', '#####', '###d#', '.###.'], PEARL = ['..###..', '.#o###.', '#o#####', '#######', '#####d#', '.###d#.', '..###..']
 
 const ART = {
   pause: ['', '.##...##.', '.##...##.', '.##...##.', '.##...##.', '.##...##.', '.##...##.', '.##...##.'],
@@ -29,12 +29,12 @@ function figure(g: Ctx, name: keyof typeof ART, x: number, y: number, col: strin
   })
 }
 
-function bead(g: Ctx, x: number, y: number, flat = '', edge = '') {
+function bead(g: Ctx, x: number, y: number, flat = '', edge = '', art = BEAD) {
   if (edge) for (let n = 0; n < 9; n++) bead(g, x + n % 3 - 1, y + (n / 3 | 0) - 1, edge)
-  BEAD.forEach((row, j) => {
+  art.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) if (row[i] !== '.') {
       g.fillStyle = flat || ORB[row[i]]
-      g.fillRect(x - 2 + i, y - 2 + j, 1, 1)
+      g.fillRect(x - (art.length >> 1) + i, y - (art.length >> 1) + j, 1, 1)
     }
   })
 }
@@ -42,6 +42,8 @@ function bead(g: Ctx, x: number, y: number, flat = '', edge = '') {
 export const icon = (g: Ctx, name: keyof typeof ART, x: number, y: number, col: string, edge = '') => stamp(g, `${name} ${col} ${edge}`, x, y, [col, edge], (c, x, y) => figure(c, name, x, y, col, edge))
 
 export const orb = (g: Ctx, x: number, y: number, flat = '', edge = '') => stamp(g, `orb ${flat} ${edge}`, x, y, [flat, edge, ...Object.values(ORB)], (c, x, y) => bead(c, x, y, flat, edge))
+
+export const pearl = (g: Ctx, x: number, y: number) => stamp(g, 'pearl', x, y, Object.values(ORB), (c, x, y) => bead(c, x, y, '', '', PEARL))
 
 export function gem(g: Ctx, x: number, y: number, col: string, r = 2) {
   g.fillStyle = col

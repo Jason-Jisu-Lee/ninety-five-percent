@@ -2,7 +2,7 @@ import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { text, width } from './text'
 
-export const KEY = 'additive', HELP = 'Adds to other abilities instead of multiplying'
+export const KEY = 'additive', HELP = 'Added, not multiplied, to the total number before calculation'
 
 export function keyAt(line: string) {
   const i = line.indexOf(`(${KEY})`)

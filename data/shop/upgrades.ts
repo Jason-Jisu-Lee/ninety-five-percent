@@ -1,7 +1,7 @@
 import type { Stat } from '../dragonfly/stats'
 import { PREY, type Kind } from '../enemies/enemies'
 import { DEG } from '../dragonfly/flight'
-import { KEEP, MORE, TIERS } from './open'
+import { KEEP, TIERS } from './open'
 import SHOP from './list.json'
 
 const GIVES: Record<string, [stat: Stat, each: number]> = {
@@ -16,12 +16,14 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'More Efficient Lungs': ['stamina', .25],
   'Fast Recovery': ['rest', .1],
   'Slow Mend': ['mend', 1],
+  'Molts': ['molt', 1],
   'Dart': ['dart', 1],
   'Ambush': ['ambush', 1],
   'Dive Strike': ['dive', 1],
   'Auto Target': ['auto', 1],
   'Auto Dart': ['autodart', 1],
   'Perch Hunter': ['perch', 1],
+  'Chain Dart': ['again', 1],
   'Refuel': ['fuel', 1],
   'Second Wind': ['wind', 1],
   'Double Bite': ['twice', .1],
@@ -32,7 +34,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Pack Hunt': ['pack', 1],
   'Second Helping': ['tenth', 1],
   'Fruit Fly Swarm': ['nest', 1],
-  ...Object.fromEntries(Object.values(MORE).map(name => [name, ['flock', 1] as [Stat, number]])),
+  'Abundance': ['flock', 1],
   'Low Tier Prey': ['wild', 2],
   'Mid Tier Prey': ['wild', 2],
   'High Tier Prey': ['wild', 2],

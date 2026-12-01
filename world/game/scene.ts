@@ -2,9 +2,10 @@ import { hush } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
-import { due, morph, shed } from '../../core/save/molt'
+import { due, molting, shed } from '../../core/save/molt'
 import { level, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
+import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/shop/open'
 import { DART, STREAK } from '../../data/dragonfly/fight'
@@ -49,9 +50,10 @@ export const stage1: Scene = {
     const want = QUESTS[save.quest]?.kind ?? ''
     if (!peek) {
       watch(sim, dt * run.rate)
+      if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (due()) genes.open()
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
-      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'molt' ? morph.on : want === 'marsh' ? where.stage > 1 : want === 'evolve' ? save.evolved : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'evolve' ? save.evolved : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     }
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })

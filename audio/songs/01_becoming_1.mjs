@@ -37,7 +37,7 @@ const dusk = `
 const low = '| o2 e e >e <e f+ f+ >f+ <f+'
 
 export default {
-  title: 'Becoming II',
+  title: 'Becoming I',
   bpm: 118,
   beats: 4,
   tail: 14,

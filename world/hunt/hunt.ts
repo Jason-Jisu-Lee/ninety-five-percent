@@ -24,6 +24,7 @@ export function hunt(lead?: Sim) {
     fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
     ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
     if (s.jolt) eat(s, p, 0, t)
+    if (s.jolt && !s.held && own('again')) s.cool = 0
   }
   function act(dt: number, t: number) {
     const top = fly.top(), cap = own('health')

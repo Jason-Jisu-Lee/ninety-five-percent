@@ -8,7 +8,7 @@ const KEY = 'ninety-five-percent'
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, levels: {} as Record<string, number>,
-  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, evolved: false,
+  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, evolved: false, looked: false,
 })
 
 function read() {
@@ -30,7 +30,7 @@ export const price = (name = '') => UPGRADES[name]?.[2][level(name)]
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * (SHARE.includes(UPGRADES[name][0]) ? BASE[UPGRADES[name][0]] : 1) : 0
 
 export const strain: Partial<Record<Stat, number>> = { ...kin }
-export const morph = { on: false, fed: 0, n: 0, ...was }
+export const morph = { fed: 0, n: 0, ...was }
 
 export function grow() {
   Object.assign(STAT, BASE)

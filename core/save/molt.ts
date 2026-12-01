@@ -1,21 +1,12 @@
 import { MOLT, MOLTS, type Molt } from '../../data/game/molts'
-import { BIG } from '../../data/game/quests'
-import { armed, past } from './armed'
-import { afford, grow, level, morph, save, spend, store, strain } from './save'
+import { armed } from './armed'
+import { grow, level, morph, own, strain } from './save'
 
 export { morph }
-export const offered = () => save.fed && !morph.on && past(BIG)
+export const molting = () => own('molt') > 0
 export const need = () => MOLT.need(morph.n)
-export const due = () => morph.on && morph.fed >= need()
-export const feed = (n: number) => void (morph.fed += +morph.on * n)
-
-export function molt() {
-  if (!offered() || !afford(MOLT.cost)) return false
-  morph.on = true
-  spend(MOLT.cost)
-  store()
-  return true
-}
+export const due = () => molting() && morph.fed >= need()
+export const feed = (n: number) => void (morph.fed += +molting() * n)
 
 export function deal() {
   const pool = MOLTS.filter(m => (!m.needs || level(m.needs)) && (m.stat !== 'health' || armed()))
@@ -30,7 +21,7 @@ export function take(m: Molt) {
 }
 
 export function shed() {
-  Object.assign(morph, { on: false, fed: 0, n: 0 })
+  Object.assign(morph, { fed: 0, n: 0 })
   for (const s of Object.keys(strain)) delete strain[s as keyof typeof strain]
   grow()
 }
