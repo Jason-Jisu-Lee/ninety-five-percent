@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Lair music</title>
+<style>
+body{margin:0;padding:28px 40px;background:#0a1312;color:#e9e2d4;font:18px/1.5 ui-monospace,Consolas,monospace}
+h1{font-size:22px;margin:0 0 4px;color:#c9a45c}
+p{margin:0;color:#8f877b}
+section{display:grid;grid-template-columns:64px 1fr 140px;gap:0 20px;align-items:center;margin-top:22px;padding:18px 22px;border:2px solid #33403c;background:#100d0b;cursor:pointer}
+section:hover{border-color:#8f877b}
+section.on{border-color:#c9a45c}
+b{font-size:44px;color:#c9a45c;text-align:center}
+h2{font-size:20px;margin:0}
+time{text-align:right;color:#8f877b}
+i{grid-column:2/4;height:6px;margin-top:12px;background:#33403c}
+u{display:block;height:100%;width:0;background:#c9a45c}
+section.ref{margin-top:40px}
+section.ref b{font-size:20px;color:#8f877b}
+</style>
+<h1>Lair music</h1>
+<p>Click a row to play. Click it again to stop.</p>
+<p>Each one loops, at the game's music volume.</p>
+<p>Nothing is in the game yet.</p>
+<main></main>
+<script>
+const LIST = [
+  ['1', 'Electric piano and guitar', 'Electric piano, nylon guitar, vibraphone, bass, soft drums', 'sounds/lair1.ogg'],
+  ['2', 'Harp and flute', 'Harp, flute, vibraphone, bass. No drums', 'sounds/lair2.ogg'],
+  ['3', 'The main theme, slowed down', 'Becoming II on nylon guitar and piano, with vibraphone and bass', 'sounds/lair3.ogg'],
+  ['4', 'Game Boy lead over a band', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
+  ['Now', 'Hover, from the game', 'The sound the game has today, to compare against', '/assets/audio/soundtrack/06_hover.ogg'],
+]
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main')
+const rows = LIST.map(([key, name, what, src]) => {
+  const el = main.appendChild(document.createElement('section')), audio = new Audio(src)
+  el.className = key === 'Now' ? 'ref' : ''
+  el.innerHTML = `<b>${key}</b><div><h2>${name}</h2><p>${what}</p></div><time></time><i><u></u></i>`
+  audio.loop = true
+  audio.volume = .6
+  audio.preload = 'auto'
+  const show = () => {
+    el.querySelector('time').textContent = audio.duration ? clock(audio.currentTime) + ' / ' + clock(audio.duration) : ''
+    el.querySelector('u').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%'
+  }
+  audio.onloadedmetadata = audio.ontimeupdate = show
+  const row = { key, el, audio, stop: () => (audio.pause(), audio.currentTime = 0, el.classList.remove('on'), show()) }
+  el.onclick = e => {
+    const on = !el.classList.contains('on'), bar = el.querySelector('i').getBoundingClientRect()
+    if (e.target.closest('i') && !on) return void (audio.currentTime = (e.clientX - bar.left) / bar.width * audio.duration)
+    rows.forEach(r => r.stop())
+    if (on) el.classList.add('on'), audio.play()
+  }
+  return row
+})
+addEventListener('keydown', e => rows.find(r => r.key === e.key)?.el.click())
+</script>
