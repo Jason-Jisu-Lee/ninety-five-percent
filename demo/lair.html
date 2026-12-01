@@ -32,7 +32,6 @@ const LIST = [
   ['5', 'Royal Road', 'New', 'The Ninety-Five chords. Everything stops for a moment before the last chorus, then the whole band comes back a step higher', 'sounds/lair5.ogg'],
   ['6', 'Slow build', 'New', 'One long build to a quiet peak. A piano pattern that never stops, with guitar, flute and vibraphone', 'sounds/lair6.ogg'],
   ['7', 'Passed Down', 'New', 'Guitar, vibraphone and flute hand one tune to each other. Near the end the Game Boy lead plays it whole', 'sounds/lair7.ogg'],
-  ['Now', 'Hover, from the game', '', 'The sound the game has today, to compare against', '/assets/audio/soundtrack/06_hover.ogg'],
 ]
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main')
 const rows = LIST.map(([key, name, tag, what, src], at) => {
@@ -47,7 +46,7 @@ const rows = LIST.map(([key, name, tag, what, src], at) => {
   }
   audio.onloadedmetadata = audio.ontimeupdate = show
   const row = { key, el, audio, stop: () => (audio.pause(), audio.currentTime = 0, el.classList.remove('on'), show()), play: () => (el.classList.add('on'), audio.play()) }
-  audio.onended = () => (row.stop(), key !== 'Now' && rows[(at + 1) % (LIST.length - 1)].play())
+  audio.onended = () => (row.stop(), rows[(at + 1) % LIST.length].play())
   el.onclick = e => {
     const on = !el.classList.contains('on'), bar = el.querySelector('i').getBoundingClientRect()
     if (e.target.closest('i') && !on) return void (audio.currentTime = (e.clientX - bar.left) / bar.width * audio.duration)
