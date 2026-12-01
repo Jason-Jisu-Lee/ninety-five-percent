@@ -25,13 +25,13 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     G.me = G.hot ? null : onFly(x, y)
     return !!G.hot || !!G.me
   },
-  click(x, y) {
+  click(x, y, b) {
     if (story.on()) return void (DEV && story.next())
     if (omen.on()) return void (DEV && omen.next())
     if (fate.on() || bound()) return
     if (top()) return top()!.click(x, y)
     if (G.fade > 0) return void title.click(x, y)
-    if (ui.click(x, y) || inspect(run.sim.prey.at(x, y, G.hot))) return
+    if (ui.click(x, y, b) || inspect(run.sim.prey.at(x, y, G.hot))) return
     if (onFly(x, y)) progress('self'), self.open()
     else if (!run.paused) run.sim.mark = null
   },
@@ -45,7 +45,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (G.fade > 0) return title.key(k)
     if (k === 'a') return attack(G.hot), false
     if (k === 's') return run.sim.dart(), false
-    if (k === 'Escape') opts.open(true)
+    if (k === 'Escape') ui.cancel() || opts.open(true)
     else if (k === 'p' || k === ' ') run.paused = !run.paused
     else return false
     return true

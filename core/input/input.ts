@@ -16,8 +16,9 @@ export function listen() {
   })
   canvas.addEventListener('pointerdown', e => {
     wake()
-    current().click(...toWorld(e))
+    current().click(...toWorld(e), e.button)
   })
+  canvas.addEventListener('contextmenu', e => e.preventDefault())
   canvas.addEventListener('wheel', e => {
     if (!current().roll(Math.sign(e.deltaY))) return
     e.preventDefault()

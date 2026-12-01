@@ -7,7 +7,7 @@ export type Scene = {
   over(g: Ctx, k: number): void
   key(k: string): boolean
   hover(x: number, y: number): boolean
-  click(x: number, y: number): void
+  click(x: number, y: number, b?: number): void
   lift(): void
   roll(d: number): boolean
 }

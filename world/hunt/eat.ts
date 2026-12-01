@@ -6,6 +6,7 @@ import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
+import { MIST } from '../../data/game/mist'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
 import { cells } from '../creatures/draw'
 import type { Prey } from '../creatures/prey'
@@ -21,7 +22,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
     s.stamina = Math.min(100, s.stamina + own('fuel') * STAMINA.drain / own('stamina'))
   }
   const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0
-  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty')) * (tenth ? 2 : 1)).toFixed(2)
+  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty')) * (tenth ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
   save.blood += pay
   feed(pay)
   save.earned += pay

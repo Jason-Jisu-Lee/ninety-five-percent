@@ -1,6 +1,7 @@
+import { MIST } from '../game/mist'
 import { ORB, UI } from './palette'
 
-export const INK: Record<string, string> = { '#': UI.text, o: UI.dim, r: ORB['#'], p: ORB.o, d: ORB.d, g: UI.gold, k: '#8f7642', b: UI.aim, c: '#7fd4f2', t: '#4f9bb8', y: UI.vigor }
+export const INK: Record<string, string> = { '#': UI.text, o: UI.dim, r: ORB['#'], p: ORB.o, d: ORB.d, g: UI.gold, k: '#8f7642', b: UI.aim, c: '#7fd4f2', t: '#4f9bb8', y: UI.vigor, m: MIST.ink[1], w: MIST.ink[2] }
 
 const JAWS = ['', '.##.......##.', '###.......###', '##.........##', '##.........##', '##.........##', '###.......###', '.###.....###.', '..###...###..', '...##...##...', '....#...#....']
 const HEART = ['', '..rrr...rrr..', '.rrrrr.rrrrr.', '.rprrrrrrrrr.', '.rprrrrrrrrr.', '.rrrrrrrrrrr.', '..rrrrrrrrr..', '...rrrrrrr...', '....rrrrr....', '.....rrr.....', '......r......']
@@ -42,6 +43,7 @@ export const BADGES: Record<string, string[]> = {
   'Golden Luck': ['', '...gg...gg...', '..gggg.gggg..', '..gggg.gggg..', '...ggg.ggg...', '.....ggg.....', '...ggg.ggg...', '..gggg.gggg..', '..gggg.gggg..', '...gg.g.gg...', '......gg.....', '.......gg....'],
   'Golden Blood': gold(BEAD),
   'Fruit Fly Swarm': ['', '..o#o........', '...#....o#o..', '.........#...', '.....o#o.....', '......#......', '.o#o.....o#o.', '..#.......#..', '.....o#o.....', '......#......'],
+  'Nectar Mist': ['', '....w..g.....', '..g....m..w..', '.....g...g...', '.m..w.g.w..m.', '...g.m.m.g...', '.w.g.wgw.g.w.', '...g.m.m.g...', '.m..w.g.w..m.', '.....g...g...', '..w....m..g..', '.....g..w....'],
   Abundance: ['..........g..', '.........ggg.', '..#.#.....g..', '...o.........', '##.o.##......', '###o###......', '.##o##...#.#.', '..#.#.....o..', '........##o##', '........##o##', '.........#.#.'],
   'Low Tier Prey': ['', '', '', '', '......#......', '.....###.....', '....##.##....', '...##...##...', '..##.....##..'],
   'Mid Tier Prey': ['', '', '......#......', '.....###.....', '....##.##....', '...##.#.##...', '..##.###.##..', '....##.##....', '...##...##...', '..##.....##..'],

@@ -13,6 +13,7 @@ import { devConsole, type Tool } from '../dev/console'
 import { evolveButton } from '../evolve/button'
 import { ribbon } from '../evolve/ribbon'
 import { feastButton, SPOT } from '../feast/button'
+import { mistCard } from '../mist/card'
 import { meter } from '../molt/meter'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
@@ -29,21 +30,22 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || evo.on()
   return {
     close: wild.close,
     balk: wild.balk,
+    cancel: () => mist.cancel(),
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
-      const on = parts.map(p => live(p) && p.hover(x, y)).some(Boolean)
+      const on = [...parts.map(p => live(p) && p.hover(x, y)), mist.hover(x, y)].some(Boolean)
       exact = !held && !cd.on() && x < 72 && y < 28
       if (levels.open()) songs.shut()
       return on || held
     },
-    click: (x: number, y: number) => dev.click(x, y) || parts.some(p => live(p) && p.click(x, y)),
+    click: (x: number, y: number, b = 0) => dev.click(x, y) || parts.some(p => live(p) && p.click(x, y)) || mist.click(x, y, b),
     lift: () => (dev.lift(), meal.lift()),
     draw(g: Ctx, paused: boolean, sim?: Sim, bonus = 0, left = 0, born = 9) {
       const u = age()
@@ -55,6 +57,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       life(g, edge)
       quest(g, born)
       wild.draw(g)
+      if (sim) mist.draw(g, sim)
       fill.draw(g)
       look(g)
       bar.draw(g, paused, silent())

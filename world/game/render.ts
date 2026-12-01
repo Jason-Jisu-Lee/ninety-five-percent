@@ -4,6 +4,7 @@ import { own, save } from '../../core/save/save'
 import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
+import { MIST } from '../../data/game/mist'
 import { FOREST as C, UI } from '../../data/look/palette'
 import { tag } from '../../ui/enemy/tag'
 import { hint } from '../../ui/hint/hint'
@@ -14,6 +15,7 @@ import { rear } from '../../ui/parts/rear'
 import { marks } from '../../ui/parts/marks'
 import { squeeze } from '../../ui/parts/squeeze'
 import { drawPrey } from '../creatures/draw'
+import { specks } from '../creatures/mist'
 import type { Prey } from '../creatures/prey'
 import { span } from '../creatures/span'
 import { wear } from '../dragonfly/sprite/sheet'
@@ -36,6 +38,8 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   fx.litter(g)
   const seen = alone ? [] : prey.list
   for (const p of seen) drawPrey(g, p, clock, true)
+  const fog = prey.mist
+  if (fog && !alone) specks(g, fog.x, fog.y, clock, Math.min(1, (clock - fog.from) / MIST.show, (fog.until - clock) / MIST.hide))
   for (const c of crew) g.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
   for (const p of seen) drawPrey(g, p, clock)
   const drawn = new Set<Prey>()
