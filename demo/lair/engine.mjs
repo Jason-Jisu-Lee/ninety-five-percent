@@ -105,6 +105,20 @@ function flute({ f, vel, dur }) {
   return out
 }
 
+function shaku({ f, vel, dur }) {
+  const n = Math.ceil((dur + .2) * SR), out = new Float32Array(n), air = biquad('bp', Math.min(f * 2.2, 6500), .9), hiss = biquad('bp', 2600, .7)
+  let ph = 0, vp = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / SR, up = Math.min(1, t / .11), env = (.5 - .5 * Math.cos(Math.PI * up)) * (t > dur ? Math.max(0, 1 - (t - dur) / .18) ** 2 : 1)
+    const depth = Math.min(1, Math.max(0, (t - .35) / .6)), w = white()
+    vp += TAU * 4.6 / SR
+    ph += TAU * f * (1 + .006 * depth * Math.sin(vp)) * (1 - .03 * Math.exp(-t / .07)) / SR
+    const tone = Math.sin(ph) + .32 * Math.sin(2 * ph + .4) + .14 * Math.sin(3 * ph) + .05 * Math.sin(4 * ph)
+    out[i] = vel * env * (tone * (1 + .1 * depth * Math.sin(vp)) + air(w) * (.16 + .5 * Math.exp(-t / .08)) + hiss(w) * .03)
+  }
+  return out
+}
+
 function bass({ f, vel, dur }) {
   const n = Math.ceil((dur + .15) * SR), out = new Float32Array(n)
   let ph = 0
@@ -185,6 +199,22 @@ function kit({ m, vel }) {
     const a = biquad('bp', 5200, 1)
     return make(.2, t => a(white()) * (t < .03 ? (t / .03) ** 2 : Math.exp(-(t - .03) / .028)) * 2)
   }
+  if (m === 'K') {
+    let ph = 0
+    const tick = lp1(1400)
+    return make(.55, t => {
+      ph += TAU * (44 + 95 * Math.exp(-t / .028)) / SR
+      return Math.tanh(1.6 * Math.sin(ph) * Math.min(1, t / .0015) * Math.exp(-t / .16)) * .8 + .35 * tick(white()) * Math.exp(-t / .006)
+    })
+  }
+  if (m === 'S') {
+    const a = biquad('bp', 1100, .8), b = biquad('hp', 350), c = biquad('lp', 2600)
+    return make(.5, t => c(b(a(white()))) * Math.min(1, t / .002) * (Math.exp(-t / .11) + .5 * Math.exp(-t / .03)) * 1.9 +(.5 * Math.sin(TAU * 192 * t) + .25 * Math.sin(TAU * 331 * t)) * Math.exp(-t / .07))
+  }
+  if (m === 'H' || m === 'O') {
+    const a = biquad('bp', 4000, 1), b = biquad('hp', 2500), c = biquad('lp', 5000), tau = m === 'H' ? .02 : .12
+    return make(m === 'H' ? .15 : .6, t => c(b(a(white()))) * Math.min(1, t / .0015) * Math.exp(-t / tau) * 1.8)
+  }
   if (m === 't' || m === 'u') {
     const low = m === 't' ? 78 : 112
     let ph = 0
@@ -202,7 +232,9 @@ export const INST = {
   harp: n => pluck(n, { sustain: 4.5, bright: .62, ring: 2.4, pos: .36 }),
   vibes: (n, o) => modal(n, [[1, 1, 2.4], [4, .15, .7, 1], [10, .04, .14, 1]], o),
   marimba: n => modal(n, [[1, 1, .5], [3.98, .28, .11, 1], [9.7, .09, .03, 1]], { click: .2 }),
-  flute, bass, pulse, piano, kit,
+  flute, bass, pulse, piano, kit, shaku,
+  guitar: (n, o) => pluck(n, o),
+  koto: n => pluck(n, { sustain: 1.9, bright: .6, ring: .5, pos: .13 }),
 }
 
 function reverb(inL, inR, rt, damp) {
@@ -259,6 +291,12 @@ export function render(song, only) {
     if (song.own) seed = [...name].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, song.bpm * 7919 | 0)
     const bus = [new Float32Array(n), new Float32Array(n)], { human = [.006, .08], strum = 0, pan = 0, spread = 0, gain = 1 } = p
     const notes = parse(p.mml, p.inst === 'kit').notes, all = notes.flatMap(n => [n.m].flat()), mean = all.reduce((a, m) => a + m, 0) / all.length
+    const sw = p.straight ? .5 : song.swing ?? .5, bend = t => t - t % 24 + (t % 24 < 12 ? t % 24 * 2 * sw : 24 * sw + (t % 24 - 12) * 2 * (1 - sw))
+    if (song.swing) for (const note of notes) {
+      const end = bend(note.t + note.d * note.q / 8)
+      note.t = bend(note.t)
+      note.d = (end - note.t) * 8 / note.q
+    }
     for (const note of notes) {
       const ms = [note.m].flat().sort((a, b) => a - b), dur = note.d * note.q / 8 * tick, late = (rand() - .5) * 2 * human[0]
       const ghost = song.cut != null && !p.keep && note.t >= song.cut, at = note.t % 192

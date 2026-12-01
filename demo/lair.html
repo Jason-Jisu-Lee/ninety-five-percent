@@ -3,41 +3,50 @@
 <meta charset="utf-8">
 <title>Lair music</title>
 <style>
-body{margin:0;padding:22px 40px;background:#0a1312;color:#e9e2d4;font:18px/1.45 ui-monospace,Consolas,monospace}
-h1{font-size:22px;margin:0 0 4px;color:#c9a45c}
+body{margin:0;padding:16px 40px 30px;background:#0a1312;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
+h1{font-size:21px;margin:0 0 2px;color:#c9a45c}
+h3{font-size:16px;margin:20px 0 0;color:#c9a45c;font-weight:normal}
 p{margin:0;color:#8f877b}
-section{display:grid;grid-template-columns:64px 1fr 140px;gap:0 20px;align-items:center;margin-top:14px;padding:12px 22px;border:2px solid #33403c;background:#100d0b;cursor:pointer}
+section{display:grid;grid-template-columns:56px 1fr 130px;gap:0 18px;align-items:center;margin-top:9px;padding:8px 20px;border:2px solid #33403c;background:#100d0b;cursor:pointer}
 section:hover{border-color:#8f877b}
 section.on{border-color:#c9a45c}
-b{font-size:40px;color:#c9a45c;text-align:center}
-h2{font-size:20px;margin:0}
-em{font-style:normal;color:#c9a45c;font-size:14px;margin-left:12px}
+b{font-size:34px;color:#c9a45c;text-align:center}
+h2{font-size:18px;margin:0}
+em{font-style:normal;color:#c9a45c;font-size:14px;margin-right:8px}
+h2 span{margin-right:26px}
 time{text-align:right;color:#8f877b}
-i{grid-column:2/4;height:6px;margin-top:10px;background:#33403c}
+i{grid-column:2/4;height:5px;margin-top:7px;background:#33403c}
 u{display:block;height:100%;width:0;background:#c9a45c}
-section.ref{margin-top:30px}
-section.ref b{font-size:20px;color:#8f877b}
 </style>
 <h1>Lair music</h1>
 <p>Click a row to play. Click it again to stop.</p>
 <p>When a piece ends, the next one starts, as in the game.</p>
+<p>Every piece has two titles to choose from, A and B.</p>
 <p>Nothing is in the game yet.</p>
 <main></main>
 <script>
 const LIST = [
-  ['1', 'Electric piano and guitar', '', 'Electric piano, nylon guitar, vibraphone, bass, soft drums', 'sounds/lair1.ogg'],
-  ['2', 'Harp and flute', '', 'Harp, flute, vibraphone, bass. No drums', 'sounds/lair2.ogg'],
-  ['3', 'The main theme, slowed down', 'New ending', 'Becoming II on nylon guitar and piano. It now goes around once more and fades out', 'sounds/lair3.ogg'],
-  ['4', 'Game Boy lead over a band', '', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
-  ['5', 'Royal Road', 'New', 'The Ninety-Five chords. Everything stops for a moment before the last chorus, then the whole band comes back a step higher', 'sounds/lair5.ogg'],
-  ['6', 'Slow build', 'New', 'One long build to a quiet peak. A piano pattern that never stops, with guitar, flute and vibraphone', 'sounds/lair6.ogg'],
-  ['7', 'Passed Down', 'New', 'Guitar, vibraphone and flute hand one tune to each other. Near the end the Game Boy lead plays it whole', 'sounds/lair7.ogg'],
+  ['1', 'Home Before Dark', 'Soft Landing', 'Electric piano, nylon guitar, vibraphone, bass, soft drums', 'sounds/lair1.ogg'],
+  ['2', 'Clear Water', 'Morning Reeds', 'Harp, flute, vibraphone, bass. No drums', 'sounds/lair2.ogg'],
+  ['3', 'Still Becoming', 'Becoming, at Rest', 'The main theme slowed down, on nylon guitar and piano', 'sounds/lair3.ogg'],
+  ['4', 'Pocket Song', 'Old Friend', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
+  ['5', 'Hold Your Breath', 'Skip a Beat', 'The Ninety-Five chords. Everything stops for a moment before the last chorus', 'sounds/lair5.ogg'],
+  ['6', 'Emerge', 'Out of the Water', 'One long build to a quiet peak, over a piano pattern that never stops', 'sounds/lair6.ogg'],
+  ['7', 'Passed Down', 'Heirloom', 'Guitar, vibraphone and flute hand one tune to each other, then the Game Boy lead plays it whole', 'sounds/lair7.ogg'],
+  ['', 'New: Samurai Champloo style'],
+  ['8', 'Dragonfly Dance', 'Dusk Dance', 'A nylon guitar loop over a soft boom-bap beat, in the manner of Aruarian Dance', 'sounds/lair8.ogg'],
+  ['9', 'Light Rain', 'Summer\'s End', 'The Royal Road chords on electric piano, a flute on top, boom-bap beat', 'sounds/lair9.ogg'],
+  ['10', 'Old Record', 'Last Train Home', 'A two-bar piano loop with a blue note in it, flute and vibraphone over it', 'sounds/lair10.ogg'],
+  ['11', 'Red Dragonfly', 'Wanderer', 'A koto riff and a shakuhachi over two chords and a boom-bap beat', 'sounds/lair11.ogg'],
 ]
-const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main')
-const rows = LIST.map(([key, name, tag, what, src], at) => {
-  const el = main.appendChild(document.createElement('section')), audio = new Audio(src + '?' + Date.now())
-  el.className = key === 'Now' ? 'ref' : ''
-  el.innerHTML = `<b>${key}</b><div><h2>${name}${tag && `<em>${tag}</em>`}</h2><p>${what}</p></div><time></time><i><u></u></i>`
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main'), rows = []
+for (const [key, a, b, what, src] of LIST) {
+  if (!key) {
+    main.appendChild(document.createElement('h3')).textContent = a
+    continue
+  }
+  const el = main.appendChild(document.createElement('section')), audio = new Audio(src + '?' + Date.now()), at = rows.length
+  el.innerHTML = `<b>${key}</b><div><h2><span><em>A</em>${a}</span><span><em>B</em>${b}</span></h2><p>${what}</p></div><time></time><i><u></u></i>`
   audio.volume = .6
   audio.preload = 'auto'
   const show = () => {
@@ -46,14 +55,13 @@ const rows = LIST.map(([key, name, tag, what, src], at) => {
   }
   audio.onloadedmetadata = audio.ontimeupdate = show
   const row = { key, el, audio, stop: () => (audio.pause(), audio.currentTime = 0, el.classList.remove('on'), show()), play: () => (el.classList.add('on'), audio.play()) }
-  audio.onended = () => (row.stop(), rows[(at + 1) % LIST.length].play())
+  audio.onended = () => (row.stop(), rows[(at + 1) % rows.length].play())
   el.onclick = e => {
     const on = !el.classList.contains('on'), bar = el.querySelector('i').getBoundingClientRect()
     if (e.target.closest('i') && !on) return void (audio.currentTime = (e.clientX - bar.left) / bar.width * audio.duration)
     rows.forEach(r => r.stop())
     if (on) row.play()
   }
-  return row
-})
-addEventListener('keydown', e => rows.find(r => r.key === e.key)?.el.click())
+  rows.push(row)
+}
 </script>

@@ -39,7 +39,7 @@ function lint(song) {
   return ok !== undefined || ok
 }
 
-for (const id of which) {
+for (const id of which.includes(',') ? which.split(',').filter(Boolean) : which) {
   const song = (await import(`./songs/${id}.mjs`)).default
   console.log(id, song.title)
   lint(song)
