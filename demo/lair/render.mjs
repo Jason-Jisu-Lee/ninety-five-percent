@@ -2,8 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { render, SR } from '../../audio/band/engine.mjs'
 import { parse } from '../../audio/chip/mml.mjs'
-import { render, wav } from './engine.mjs'
+import { wav } from '../../audio/chip/wav.mjs'
 
 const here = import.meta.dirname, out = join(tmpdir(), 'lair'), demo = join(here, '../sounds')
 const which = process.argv[2] ?? '1234', mode = process.argv[3] ?? 'all', NAMES = 'c c+ d d+ e f f+ g g+ a a+ b'.split(' ')
@@ -46,6 +47,6 @@ for (const id of which.includes(',') ? which.split(',').filter(Boolean) : which)
   if (mode === 'lint') continue
   const mix = render(song), gain = Math.min(.89 / mix.peak, .07 / mix.rms, (song.top ?? 9) / mix.loud), file = join(out, `lair${id}.wav`)
   console.log('  stems dB', JSON.stringify(mix.stems), 'peak', mix.peak.toFixed(2), 'rms', mix.rms.toFixed(3), 'gain', gain.toFixed(2), 'loudest 3 s', (mix.loud * gain).toFixed(3), 'seconds', Math.round(mix.l.length / 44100))
-  writeFileSync(file, wav([mix.l, mix.r], gain))
+  writeFileSync(file, wav([mix.l, mix.r], gain, SR))
   if (mode !== 'wav') execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-c:a', 'libvorbis', '-q:a', '5', join(demo, `lair${id}.ogg`)])
 }

@@ -1,5 +1,4 @@
-import { beat, crash, oct, roll, soft } from '../chip/kit.mjs'
-
+const guitarEq = [['pk', 110, 1.2, 3], ['pk', 220, 1.5, 2], ['pk', 1800, .9, -4], ['pk', 2800, 1, -3], ['lp', 3300, .7], ['hp', 70, .7]]
 const hook = `
 | o5 f+4. e4. d4
 | o5 e4. c+4. <a b
@@ -24,102 +23,98 @@ const rise = `
 | o5 f+4 a >c+4 <b a f+
 | o5 g4 b >d4 c+ <b g
 | o5 a2 r8 <a b >d`
-const box = `@0 v9 x5 q8 l8
-| o6 f+4. e4. d4
-| o6 e4. c+4. <a b
-| o6 c+4. f+4. e4
-| o6 d2. r4`
-const climb = `@1 v6 x0 q6 l16
-| o4 [e g b g]4
-| [f+ a >c+ <a]4
-| [g b >d <b]4
-| [e a >c+ <a]4`
-const wide = `
-| o4 [d g b g]4
-| [e a >c+ <a]4
-| [f+ a >c+ <a]4
-| [f+ b >d <b]4
-| [d g b g]4
-| [e a >c+ <a]4
-| [e g b g]2 [e g >c+ <g]2
-| [f+ a >d <a]4`
-const walk = `
-| o2 d4. d a4 d4
-| o2 c+4. c+ a4 c+4
-| o1 b4. b >f+4 <b4
-| o1 a4. a >f+4 <a4
-| o2 g4. g >d4 <g4
-| o2 f+4. f+ >d4 <f+4
-| o2 e4. e b4 e4
-| o2 a4. a >e4 <a4`
-const steps = `
-| o2 ${oct('e')}
-| o2 ${oct('f+')}
-| o2 ${oct('g')}
-| o2 ${oct('a')}`
-const pulse = '| o2 g4. g4. >g4 | o2 a4. a4. >a4 | o2 f+4. f+4. >f+4 | o1 b4. b4. >b4'
-const drive = `${pulse}
-| o2 ${oct('g')}
-| o2 ${oct('a')}
-| o2 e e >e <e a a >a <a
-| o2 d d >d <d d a f+ a`
-const push = '| k h h h s h k h h h k h s h h h'
-const build = `[${beat}]3 | k h s h s16 s16 s16 s16 s16 s16 s16 s16`
-const full = `l16 ${crash} [${push}]6 ${roll} l8`
+const low = x => x.replaceAll('o5', 'o4')
+const hold = x => `| ${x}2 ^8 ${x}8 ^4`, D = '{f+ab>e}', A = '{eab>c+}', Fm = '{a>c+e}', Bm = '{a>df+}', G = '{gb>de}', GM = '{gb>df+}', Em = '{gb>d}', A7 = '{g>c+e}'
+const four = `${hold(GM)} ${hold(A)} ${hold(Fm)} ${hold(Bm)}`
+const under = `${hold(D)} ${hold(A)} ${hold(Bm)} ${hold('{ef+a>c+}')} ${hold(G)} ${hold('{f+a>de}')} ${hold(G)} ${hold(G)}`
+const lift = `${hold(Em)} ${hold(Fm)} ${hold(G)} ${hold(G)}`
+const top = `${four} ${hold(G)} ${hold(A7)}
+| ${Em}2 ${A7}2 ${hold(D)}`
+const b = (x, y = x) => `| ${x}4 ^8. ${x}16 r8 ${x}4 ${y}8`
+const bFour = `${b('o2 g')} ${b('o2 a')} ${b('o2 f+')} ${b('o1 b')}`
+const bVerse = `${b('o2 d')} ${b('o2 c+')} ${b('o1 b')} ${b('o1 a')} ${b('o2 g')} ${b('o2 f+')} ${b('o2 e')} ${b('o1 a')}`
+const bTop = `${bFour} ${b('o2 g')} ${b('o2 a')}
+| o2 e4 ^8. e16 r8 o1 a4 a8 ${b('o2 d', 'o1 a')}`
+const air = `
+| o4 b1
+| o4 a1
+| o4 e1
+| o4 f+1
+| o4 d1
+| o4 e1
+| o4 d2 c+2
+| o4 a1`
+const ka = '| K r r r r r K r r r K r r r r r', kb = '| K r r r r r r K r K r r r r r K', sa = '| r4 S4 r4 S4', sc = '| r4 S4 r4 S8 S16 S16'
+const ha = '| [v5 H r v3 H r]4', hb = '| v5 H r v3 H r v5 H r v3 H v2 H v5 H r v3 H r v5 H r v3 H r', hc = '| [v5 H r v3 H r]3 v5 H r v4 O r'
 
 export default {
   title: 'Ninety-Five',
-  bpm: 120,
-  beats: 4,
-  tail: 8,
-  send: { a: .25, b: .2 },
-  intro: {
-    a: '@2 v8 x14 q8 ~1 l8 | o5 f+4. e4. d4 | o5 e4. c+4. <a b | o5 c+4. f+4. e4 | o5 d2. r4 |',
-    b: '@2 v5 x10 q8 l8 | o4 d4 g b ^4 g4 | o4 e4 a >c+ ^4 <a4 | o4 c+4 f+ a ^4 f+4 | o4 d4 f+ b ^4 f+4 |',
-    w: '@1 v3 q8 l8 | o2 g2. >d4 | o2 a2. >e4 | o2 f+2. >c+4 | o1 b2 >f+4 b4 |',
-    n: 'v6 l4 | r1 | r1 | e r e r | e r v9 h8 h8 h8 h8 |',
-  },
-  loop: {
-    a: `@2 v10 x14 q8 ~2 l8 ${verse}
-v12 x0 q7 ${rise}
-v13 ${chorus}
+  bpm: 92,
+  swing: .58,
+  own: true,
+  fade: 12,
+  curve: 2,
+  tail: .5,
+  top: .095,
+  tone: 4800,
+  rt: 2.3,
+  parts: {
+    f: {
+      inst: 'flute', gain: .4, pan: .05, rev: .48, del: .1, late: .012, eq: [['lp', 3600, .7]], human: [.008, .06], mml: `v9 q8 l8
+[| r1]4 ${verse}
+v10 ${rise} ${chorus}
+[| r1]8 ${chorus}
+[| r1]4 |`,
+    },
+    g: {
+      inst: 'guitar', opts: { ring: .9, bright: .42 }, gain: 3.2, pan: .2, rev: .32, del: .08, late: .004, eq: guitarEq, mml: `v10 q8 l8 ${low(hook)}
+[| r1]28
+v8 ${low(chorus)}
+v10 ${low(hook)} |`,
+    },
+    r: {
+      inst: 'piano', gain: 2.8, pan: .05, rev: .3, del: .08, opts: { pedal: .15 }, eq: [['pk', 1800, .9, -3], ['lp', 3400, .7]], human: [.007, .1], mml: `v9 q8 l8
+[| r1]24
+| r4 o5 f+ a b4 a f+
+| o5 e4. c+ e4 <a4
+| r o5 d f+ a b4 >d4
+| o6 c+4. <a f+4 e4
+| r4 o5 d e g4 b4
+| o5 a4. f+ d4 <a4
+| r o5 e g b a4 g4
+| o5 e2 r8 <a b >d
+[| r1]12 |`,
+    },
+    c: {
+      inst: 'vibes', gain: .55, pan: .34, rev: .45, eq: [['lp', 4000, .7]], mml: `v7 q8 l8
+[| r1]16 ${air}
+[| r1]8 ${air}
+[| r1]4 |`,
+    },
+    p: {
+      inst: 'ep', gain: .3, pan: -.16, spread: .25, rev: .3, strum: .012, trem: .14, late: .006, eq: [['lp', 3800, .7]], mml: `v6 q8 l8 o3
+${four}
+v7 ${under} ${lift} ${top} ${under} ${top} ${four} |`,
+    },
+    w: {
+      inst: 'bass', gain: .45, rev: .04, late: .004, human: [.004, .06], mml: `v8 q8 l16
+| o2 g1 | o2 a1 | o2 f+1 | o1 b2. a4
+v10 ${bVerse} ${b('o2 e')} ${b('o2 f+')} ${b('o2 g')} ${b('o2 a')} ${bTop} ${bVerse} ${bTop} ${bFour} |`,
+    },
+    k: {
+      inst: 'kit', gain: .8, rev: .06, human: [.003, .08], mml: `v10 l16
 [| r1]4
-v11 x14 q8 ${verse}
-v12 x0 q7 ${rise}
-v13 k2 ${chorus} k0
-| o5 e1 | o5 g2 r2 |`,
-    b: `@0 v7 x3 q8 l8
-| o4 f+ a >d <a f+ a >d <a
-| o4 e a >c+ <a e a >c+ <a
-| o4 f+ b >d <b f+ b >d <b
-| o4 f+ a >c+ <a f+ a >c+ <a
-| o4 g b >d <b g b >d <b
-| o4 f+ a >d <a f+ a >d <a
-| o4 e g b g e g b g
-| o4 e a >c+ <a e a >c+ <a
-${climb} ${wide}
-${box}
-@1 v8 x14 q8 l8
-| r4 o4 a4 >d4. c+
-| o5 c+2 r8 <a >c+ e
-| o5 f+4. f+ d4 <b4
-| o4 a2. r4
-| r4 o4 b4 >d4. d
-| o5 d2 r8 <a >d f+
-| o5 g4. e e4 <b4
-| o5 c+2. r4
-${climb} k2 ${wide} k0
-| o4 [e a >c+ <a]4 | [e g >c+ <g]4 |`,
-    w: `@1 v3 q7 l8 ${walk} ${steps} ${drive} ${pulse} ${walk} ${steps} k2 ${drive} k0
-| o2 ${oct('a')}
-| o2 a a >a <a a b >c+ e |`,
-    n: `v12 l8 [${soft}]7 | k4 h h s s16 s16 s s
-${build}
-${full}
-[${beat}]3 | k h s h k s s16 s16 s
-[${beat}]7 | k h s h s s16 s16 s s
-${build}
-${full}
-| c4 s h k k s h | k h s h s16 s16 s16 s16 s s |`,
+[${ka} ${kb}]20 |`,
+    },
+    s: {
+      inst: 'kit', gain: 1.3, rev: .16, late: .012, human: [.004, .1], mml: `v9 l16
+[| r1]3 | r2. r8 v6 S16 S16
+v9 [[${sa}]3 ${sc}]9 [${sa}]4 |`,
+    },
+    h: {
+      inst: 'kit', gain: 1.3, pan: .22, rev: .1, human: [.006, .18], mml: `l16
+[| [v3 H r v2 H r]4]4
+[${ha} ${hb} ${ha} ${hc}]10 |`,
+    },
   },
 }

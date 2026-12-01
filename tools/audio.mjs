@@ -3,8 +3,10 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { render as band, SR } from '../audio/band/engine.mjs'
 import { parse, WHOLE } from '../audio/chip/mml.mjs'
 import { render } from '../audio/chip/synth.mjs'
+import { SR as CHIP } from '../audio/chip/tables.mjs'
 import { wav } from '../audio/chip/wav.mjs'
 import effects from '../audio/effects/effects.mjs'
 
@@ -26,14 +28,18 @@ function check(s, name, bar) {
   })
 }
 
+function chip(s, name) {
+  const bar = WHOLE / 4 * s.beats, [intro, loop] = check(s, name, bar)
+  const src = Object.fromEntries(Object.keys(s.loop).map(k => [k, s.intro[k] + s.loop[k].repeat(2)]))
+  return render(s, src, (intro + loop + s.tail * bar) / 48 * 60 / s.bpm, s.fade ?? FADE)
+}
+
 for (const file of readdirSync(songs)) {
   if (!file.includes(only)) continue
-  const s = (await import(pathToFileURL(join(songs, file)))).default, bar = WHOLE / 4 * s.beats, name = file.replace('.mjs', ''), [intro, loop] = check(s, name, bar)
-  const src = Object.fromEntries(Object.keys(s.loop).map(k => [k, s.intro[k] + s.loop[k].repeat(2)]))
-  const mix = render(s, src, (intro + loop + s.tail * bar) / 48 * 60 / s.bpm, s.fade ?? FADE)
-  writeFileSync(tmp, wav([mix.l, mix.r], Math.min(PEAK / mix.peak, LOUD / mix.rms)))
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-ar', '32000', '-c:a', 'libvorbis', '-q:a', '3', '-metadata', `title=${s.title}`, join(out, 'soundtrack', name + '.ogg')])
-  console.log(name, Math.round(mix.l.length / 48000) + ' s')
+  const s = (await import(pathToFileURL(join(songs, file)))).default, name = file.replace('.mjs', ''), mix = s.parts ? band(s) : chip(s, name), rate = s.parts ? SR : CHIP
+  writeFileSync(tmp, wav([mix.l, mix.r], Math.min(PEAK / mix.peak, LOUD / mix.rms, s.top ? s.top / mix.loud : 9), rate))
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, ...(s.parts ? ['-q:a', '5'] : ['-ar', '32000', '-q:a', '3']), '-c:a', 'libvorbis', '-metadata', `title=${s.title}`, join(out, 'soundtrack', name + '.ogg')])
+  console.log(name, Math.round(mix.l.length / rate) + ' s')
 }
 rmSync(tmp, { force: true })
 

@@ -1,4 +1,4 @@
-import { parse } from '../../audio/chip/mml.mjs'
+import { parse } from '../chip/mml.mjs'
 
 export const SR = 44100
 const TAU = Math.PI * 2, hz = m => 440 * 2 ** ((m - 69) / 12)
@@ -351,12 +351,4 @@ export function render(song, only) {
     if (i >= win) loud = Math.max(loud, run)
   }
   return { l: mix[0], r: mix[1], peak, rms: Math.sqrt(sq / n / 2), loud: Math.sqrt(loud / SR / 6), stems }
-}
-
-export function wav(chans, gain) {
-  const n = chans[0].length, c = chans.length, b = Buffer.alloc(44 + n * c * 2)
-  b.write('RIFF', 0), b.writeUInt32LE(36 + n * c * 2, 4), b.write('WAVEfmt ', 8), b.writeUInt32LE(16, 16), b.writeUInt16LE(1, 20), b.writeUInt16LE(c, 22)
-  b.writeUInt32LE(SR, 24), b.writeUInt32LE(SR * c * 2, 28), b.writeUInt16LE(c * 2, 32), b.writeUInt16LE(16, 34), b.write('data', 36), b.writeUInt32LE(n * c * 2, 40)
-  for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, chans[k][i] * gain)) * 32767), 44 + (i * c + k) * 2)
-  return b
 }
