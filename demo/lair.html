@@ -25,14 +25,15 @@ u{display:block;height:100%;width:0;background:#c9a45c}
 const LIST = [
   ['', 'New: Samurai Champloo and Cowboy Bebop style'],
   ['16', 'Porch Light', 'Guitar, then flute, over rich chords. Stop-time hits, a solo piano breakdown, a climbing build, then the climax a key higher', 'sounds/lair16.ogg'],
-  ['17', 'Second Wind', 'A koto riff and a shakuhachi tune in minor, a Royal Road chorus, a koto breakdown, a held-bass build that breaks into the full chorus', 'sounds/lair17.ogg'],
+  ['17', 'Comeback', 'A koto riff and a shakuhachi tune in minor, a Royal Road chorus, a koto breakdown, a held-bass build that breaks into the full chorus', 'sounds/lair17.ogg'],
   ['13', 'Blue Hour', 'A slow minor tune on flute over a line that sinks one step at a time. Nylon guitar answers in the middle', 'sounds/lair13.ogg'],
   ['', 'Kept'],
   ['3', 'Becoming II', 'The main theme slowed down, on nylon guitar and piano', 'sounds/lair3.ogg'],
   ['4', 'You Again', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
   ['8', 'Dragonfly Dance', 'A nylon guitar loop over a soft boom-bap beat, in the manner of Aruarian Dance', 'sounds/lair8.ogg'],
   ['9', 'Summer\'s End', 'The Royal Road chords on electric piano, a flute on top, boom-bap beat', 'sounds/lair9.ogg'],
-  ['10', 'Last Train Home', 'A two-bar piano loop with a blue note in it, flute and vibraphone over it', 'sounds/lair10.ogg'],]
+  ['10', 'Last Train Home', 'A two-bar piano loop with a blue note in it, flute and vibraphone over it', 'sounds/lair10.ogg'],
+]
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main'), rows = []
 for (const [key, a, what, src] of LIST) {
   if (!key) {

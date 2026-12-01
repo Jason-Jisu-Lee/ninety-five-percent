@@ -5,21 +5,19 @@
 <link rel="icon" href="data:,">
 <style>
 html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.45 ui-monospace,Consolas,monospace}
-main{width:1620px;margin:0 auto;padding:18px 0 60px;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-header{grid-column:1/3}
+main{width:1280px;margin:0 auto;padding:18px 0 60px}
 h1{font-size:20px;color:#c9a45c;margin:0 0 6px}
 p{margin:0 0 4px;color:#c9c0b2}
-section{margin-top:26px}
+section{margin-top:30px}
 h2{font-size:18px;margin:0 0 2px;color:#e9e2d4}
-canvas{display:block;width:792px;height:450px;image-rendering:pixelated;margin-top:8px;border:2px solid #33403c}
+h2 b{color:#c9a45c;margin-right:10px}
+canvas{display:block;width:1280px;height:720px;image-rendering:pixelated;margin-top:8px;border:2px solid #33403c}
 </style>
 <script>Storage.prototype.setItem = () => {}</script>
 <main>
-<header>
-<h1>Nectar Mist: Swirling specks, area 1.5 times</h1>
-<p>Two separate examples of the same single mist, so you can see it on both grounds.</p>
-<p>No timer shows. It fades in, stays, and fades out only when it ends.</p>
-<p>The loop is 12 seconds standing in for the 2 minutes.</p>
-</header>
+<h1>Nectar Mist: 3 places for the button</h1>
+<p>Each picture replays the same 16 seconds with a pretend pointer: press the mist button, pick Moth, aim, click the pond.</p>
+<p>Two extra moths then fly in and stay in the mist. The button stays dimmed for the rest of the run.</p>
+<p>The mist is your pick, Swirling specks at 1.5 times the area. These play by themselves; clicks do nothing.</p>
 </main>
 <script type="module" src="./mist.ts"></script>
