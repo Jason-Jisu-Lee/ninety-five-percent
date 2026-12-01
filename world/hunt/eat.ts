@@ -3,7 +3,7 @@ import { between } from '../../core/math/between'
 import { feed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
+import { BLEED, EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
@@ -13,6 +13,32 @@ import type { Sim } from './sim'
 
 const SIDES = [0, 2.1, -2.1, Math.PI, 1.05, -1.05, .5]
 
+export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = true) {
+  const { fx, crew, herd } = s, k = PREY[h.kind]
+  if (bit) {
+    s.chain = own('streak') && s.since < STREAK.time ? Math.min(STREAK.step * (own('streak') + 1), s.chain + STREAK.step) : 0
+    s.since = 0
+    s.stamina = Math.min(100, s.stamina + own('fuel') * STAMINA.drain / own('stamina'))
+  }
+  const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0
+  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty')) * (tenth ? 2 : 1)).toFixed(2)
+  save.blood += pay
+  feed(pay)
+  save.earned += pay
+  save.haul += pay
+  save.best = Math.max(save.best, save.haul)
+  save.caught[h.kind] = (save.caught[h.kind] ?? 0) + 1
+  fx.hit(x, y, '+' + Math.round(pay), ORB['#'])
+  progress(h.kind)
+  if (bit && s.darted) progress('dart')
+  s.prey.kill(h, t)
+  crew.forEach(m => {
+    if (m.held === h) m.held = null
+    if (m.mark === h) m.mark = null
+  })
+  if (h === herd.mark) herd.mark = null
+}
+
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, bite = (own('power') * (1 + s.extra) + s.plus) * (1 + +marked * own('lead') * EXTRA.mark), hit = Math.max(0, k.power - own('armor'))
   const strike = () => {
@@ -21,7 +47,6 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     fx.hit(fly.x, fly.y - fly.h * .7 - 16, '-' + num(hit), C.pink)
     return s.health <= 0
   }
-  const loose = () => crew.forEach(m => m.held === h && (m.held = null))
   fly.seek(fly.x, fly.y, 0, dt)
   const pack = crew.filter(m => m.held === h).sort((a, b) => a.took - b.took), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
   if (j < 1) Object.assign(h, { x: mx, y: my, h: fly.h, ang: fly.ang })
@@ -31,8 +56,8 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     if (strike()) return s.die()
   }
   if (k.grip && (s.hold += dt) > k.grip) {
-    Object.assign(h, { free: FIGHT.free, fear: k.wind, tired: k.wind + k.tire, ang: fly.ang + (Math.random() - .5) * 2 })
-    loose()
+    Object.assign(h, { free: FIGHT.free, bleed: own('bleed') * BLEED.time, fear: k.wind, tired: k.wind + k.tire, ang: fly.ang + (Math.random() - .5) * 2 })
+    crew.forEach(m => m.held === h && (m.held = null))
     return
   }
   if (s.bite > 0) return
@@ -40,6 +65,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   s.bite = s.twin ? EXTRA.twice : s.bite + FIGHT.bite / own('bite')
   const bonus = s.extra > 0 || s.plus > 0 || marked && own('lead') > 0
   s.extra = s.plus = 0
+  s.keen = false
   h.hp -= bite
   h.flash = .1
   fx.hit(mx, my - fly.h * .7 - 10, num(bite), bonus ? UI.gold : UI.text)
@@ -51,23 +77,5 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     fx.shed(mx, my, fly.h, k.wing)
     h.wings = false
   }
-  if (h.hp > 0) return
-  s.chain = own('streak') && s.since < STREAK.time ? Math.min(STREAK.step * (own('streak') + 1), s.chain + STREAK.step) : 0
-  s.since = 0
-  const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0
-  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + s.chain) + own('bounty')) * (tenth ? 2 : 1)).toFixed(2)
-  s.stamina = Math.min(100, s.stamina + own('fuel') * STAMINA.drain / own('stamina'))
-  save.blood += pay
-  feed(pay)
-  save.earned += pay
-  save.haul += pay
-  save.best = Math.max(save.best, save.haul)
-  save.caught[h.kind] = (save.caught[h.kind] ?? 0) + 1
-  fx.hit(mx, my - fly.h * .7 - 20, '+' + Math.round(pay), ORB['#'])
-  progress(h.kind)
-  if (s.darted) progress('dart')
-  s.prey.kill(h, t)
-  loose()
-  crew.forEach(m => m.mark === h && (m.mark = null))
-  if (marked) herd.mark = null
+  if (h.hp <= 0) slay(s, h, t, mx, my - fly.h * .7 - 20)
 }

@@ -9,6 +9,7 @@ import { PREY } from '../../data/enemies/enemies'
 import { HOME } from '../../data/game/map'
 import { W } from '../../data/look/screen'
 import { scout } from './auto'
+import { bleed } from './bleed'
 import { eat } from './eat'
 import { perch } from './perch'
 import { sim, type Sim } from './sim'
@@ -19,7 +20,7 @@ export function hunt(lead?: Sim) {
     const [hx, hy] = s.ahead(DF.headAt), p = s.mark
     if (!p || p.free > 0 || s.gripped(p) || Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
-    ;[s.held, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), Math.max(+fast * own('dive') + +s.primed * DART.bonus, +behind * own('ambush')), +behind * own('prowl') + +s.primed * own('lash')]
+    ;[s.held, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), Math.max(+fast * own('dive') + +s.primed * DART.bonus, +behind * own('ambush'), +s.keen * own('perch')), +behind * own('prowl') + +s.primed * own('lash')]
     fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
     ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
     if (s.jolt) eat(s, p, 0, t)
@@ -89,6 +90,7 @@ export function hunt(lead?: Sim) {
     step(dt: number, t: number) {
       prey.step(dt, t, s.crew)
       for (const m of [...s.crew]) m.act(dt, t)
+      bleed(s, dt, t)
       fx.step(dt)
     },
     flock: () => s.crew.forEach(m => m.feast()),

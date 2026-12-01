@@ -1,6 +1,7 @@
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import { keyed } from '../text/keyed'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 import { panel } from './panel'
@@ -13,7 +14,7 @@ const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H)), lines = (s: string, 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
   const w = Math.max(...lines.map(width)) + 10, left = Math.round(Math.min(x, W - w - 2)), top = Math.round(y)
   panel(g, left, top, w, lines.length * 11 + 7, UI.faint, UI.panel)
-  lines.forEach((l, i) => text(g, l, left + 5, top + 12 + i * 11, UI.text))
+  lines.forEach((l, i) => keyed(g, l, left + 5, top + 12 + i * 11, UI.text))
 }
 
 export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: number, my: number) {

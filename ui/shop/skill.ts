@@ -1,10 +1,11 @@
 import { num } from '../../core/math/num'
 import { sound } from '../../audio/player/sound'
+import { clamp } from '../../core/math/clamp'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve } from '../../core/draw/dissolve'
 import { own, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { DART } from '../../data/dragonfly/fight'
+import { BLEED, DART } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { cast, PREY } from '../../data/enemies/enemies'
 import { FOREST, UI } from '../../data/look/palette'
@@ -13,6 +14,7 @@ import { drawPrey } from '../../world/creatures/draw'
 import type { Prey } from '../../world/creatures/prey'
 import { span } from '../../world/creatures/span'
 import { wear } from '../../world/dragonfly/sprite/sheet'
+import type { Perch, Place } from '../../world/place/kit'
 import { place, where } from '../../world/place/place'
 import { bar } from '../parts/bar'
 import { key } from '../parts/key'
@@ -20,13 +22,14 @@ import { marks } from '../parts/marks'
 import { rear } from '../parts/rear'
 import { squeeze } from '../parts/squeeze'
 import { text } from '../text/text'
+import { bled } from './bled'
 
 type Act = {
-  hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; pivot?: boolean; run?: number
-  bites?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void
+  hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; pivot?: boolean; run?: number; perch?: number
+  bites?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
 }
 
-const BW = 176, BH = 112, MID = 60, X = 394, Y = 44, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, stage = ctx(mk(BW, BH))
+const BW = 176, BH = 112, MID = 60, X = 394, Y = 44, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, SIT = 30, RISE = .35, LOW = Math.round(MID + FLY.height * .7), stage = ctx(mk(BW, BH))
 const near = (t: number, at: number) => [100 + 10 * Math.min(1, t / at), 0]
 const ACTS: Record<string, Act> = {
   'Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, foe: () => [126, -1.2] },
@@ -36,30 +39,45 @@ const ACTS: Record<string, Act> = {
       if (since > -.6 && since < 0) rear(g, x, y, ang, UI.foe)
     },
   },
+  'Perch Hunter': { hit: 2, bonus: 2, slide: 10, run: 2.9, perch: .9, foe: () => [124, -1.2], bar: t => t < .9 ? .8 + t * .22 : 1 - (t - .9) * .02 },
   'Dive Strike': { hit: .8, bonus: 2, slide: 26, rush: true, foe: () => [112, Math.PI] },
-  'Feeding Rest': { hit: 1.4, bonus: 1, slide: 10, foe: t => near(t, 1.4), pop: [1.4, '+1'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
+  'Refuel': { hit: 1.4, bonus: 1, slide: 10, foe: t => near(t, 1.4), pop: [1.4, '+1'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
   'Auto Target': { hit: 1.6, bonus: 1, slide: 10, spot: .25, foe: () => [120, -1.2] },
   'Auto Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, quiet: true, foe: () => [126, -1.2] },
   'Second Wind': { hit: 5, bonus: 1, slide: 0, foe: () => [400, 0], pop: [.8, '+20%'], bar: t => t < .8 ? .16 - t * .0875 : t < 1.8 ? .09 + .2 * (t - .8) : .29 - (t - 1.8) * .02 },
   'Double Bite': { hit: 1.4, bonus: 1, slide: 10, bites: [0, .15], foe: t => near(t, 1.4) },
   'Death Grip': { hit: 1, bonus: 1, slide: 10, run: 3.6, bites: [0, 1, 2], foe: t => near(t, 1), bar: t => Math.max(0, .06 - t * .04) },
+  'Bleed': { hit: 9, bonus: 1, slide: 0, run: .9 + BLEED.time + .3, foe: () => [0, 0], scene: bled },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },
 }
+const PROPS = ['pads', 'reeds', 'flowers', 'stones', 'log'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
 let playing = '', from = 0, heard = -1
+
+function roost() {
+  const here = place(), { perches, zones, wet } = here
+  if (spots.has(here)) return spots.get(here)
+  const busy = (p: Perch) => WAY.reduce((n, d) => n + zones.filter(z => PROPS.includes(z.kind) && ((p.x + d - z.x) / z.rx) ** 2 + ((p.y - 10 - z.y) / z.ry) ** 2 < 1).length, +!wet(p.x + WAY[2], p.y - 10, 8))
+  const best = perches.filter(p => p.x >= SIT && p.x <= W - BW + SIT && p.y >= LOW && p.y <= H - BH + LOW).reduce<Perch | undefined>((a, b) => !a || b.h < a.h || b.h === a.h && busy(b) < busy(a) ? b : a, undefined)
+  spots.set(here, best)
+  return best
+}
 
 function frame(act: Act, t: number) {
   const kind = cast(where.stage).find(k => PREY[k].zone !== 'swarm')!, k = PREY[kind], bit = t >= act.hit, n = DF.flapFrames, mouth = DF.mouth * DF.scale + k.len / 2, u = Math.min(1, t / act.hit), cue = act.cue ?? 2
   const pre = cue / (cue + DART.speed * (1 - cue)), pace = u < cue ? u * pre / cue : pre + (u - cue) / (1 - cue) * (1 - pre), glide = act.slide * (1 - (1 - Math.min(1, Math.max(0, t - act.hit) / GLIDE)) ** 2)
   const stop = act.foe(0)[0], e = Math.min(1, t / STOP), turned = Math.min(1, Math.max(0, (t - STOP) / TURN))
-  const fx = act.pivot ? stop - (stop + 14) * (1 - e) ** 2 : -14 + (act.foe(act.hit)[0] - mouth + 14) * (act.cue ? pace : u) + glide
+  const lift = act.perch, sit = lift === undefined ? undefined : roost(), still = lift !== undefined && t < lift, go = clamp((t - (lift ?? 0)) / (act.hit - (lift ?? 0)))
+  const tall = lift === undefined ? FLY.height : (sit?.h ?? 1) + (FLY.height - (sit?.h ?? 1)) * (1 - (1 - clamp((t - lift) / RISE)) ** 2), fy = Math.round(MID + (FLY.height - tall) * .7)
+  const fx = act.pivot ? stop - (stop + 14) * (1 - e) ** 2 : lift !== undefined ? SIT + (act.foe(act.hit)[0] - mouth - SIT) * go ** 1.6 + glide : -14 + (act.foe(act.hit)[0] - mouth + 14) * (act.cue ? pace : u) + glide
   const [ex, ang] = act.pivot ? [stop, bit ? -Math.PI / 2 : Math.PI] : bit ? [fx + mouth, act.foe(act.hit)[1]] : act.foe(t)
   const ey = act.pivot ? bit ? MID - mouth : MID - 26 + Math.sin(t * 3) * 2 : bit ? MID : MID + Math.sin(t * 3) * 2
   const foe = { kind, x: ex, y: ey + (bit ? FLY.height : k.h) * .7, h: bit ? FLY.height : k.h, ang, hp: k.hp, wings: true, flash: bit && t < act.hit + .1 ? 1 : 0, seed: .3 } as Prey
   const head = act.pivot ? Math.round(DF.headings / 4 * (1 - turned)) : DF.headings / 4
-  const [fly, shade] = wear(save.color)(head, Math.floor(t * FLY.beat * n * (bit ? 1.3 : 1)) % n, bit ? 1 + +(t * 3 % 1 > .5) : 0), half = fly.width >> 1, far = ex - fx - mouth
-  stage.drawImage(place().art, W / 2 - BW / 2, H / 2 - BH / 2, BW, BH, 0, 0, BW, BH)
+  const [fly, shade] = wear(save.color)(head, still ? n : Math.floor(t * FLY.beat * n * (bit ? 1.3 : 1)) % n, bit ? 1 + +(t * 3 % 1 > .5) : 0), half = fly.width >> 1, far = ex - fx - mouth
+  stage.drawImage(place().art, sit ? Math.round(sit.x) - SIT : W / 2 - BW / 2, sit ? Math.round(sit.y) - LOW : H / 2 - BH / 2, BW, BH, 0, 0, BW, BH)
+  if (act.scene) return act.scene(stage, t), stage.canvas
   drawPrey(stage, foe, t, true)
-  stage.drawImage(shade, Math.round(fx + FLY.height * .45) - half, Math.round(MID + FLY.height * .7) - half)
+  stage.drawImage(shade, Math.round(fx + tall * .45) - half, LOW - half)
   if ((act.rush || u >= cue) && !bit) for (const [dx, dy, len] of [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]) {
     stage.fillStyle = place().look.water[4]
     stage.fillRect(Math.round(fx + dx - len), MID + dy, len, 1)
@@ -69,10 +87,10 @@ function frame(act: Act, t: number) {
   if (act.spot !== undefined && !bit && t >= act.spot) marks(stage, Math.round(ex), Math.round(ey), span(foe), UI.aim)
   if (act.cue && !act.quiet && !bit && far <= DART.far) key(stage, Math.round(fx) - 5, MID - 30, 'S', u >= cue)
   act.mark?.(stage, ex, ey, ang, t - act.hit)
-  stage.drawImage(fly, Math.round(fx) - half, MID - half)
+  stage.drawImage(fly, Math.round(fx) - half, fy - half)
   if (act.bar) {
     const v = Math.max(0, act.bar(t))
-    bar(stage, Math.round(fx), MID - 23, v, 18, v * 100 < STAMINA.tired ? FOREST.pink : UI.vigor)
+    bar(stage, Math.round(fx), fy - 23, v, 18, v * 100 < STAMINA.tired ? FOREST.pink : UI.vigor)
   }
   if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 26 - (t - act.pop[0]) * 14), UI.vigor, 'c', UI.panel)
   ;(act.bites ?? [0]).forEach(b => {

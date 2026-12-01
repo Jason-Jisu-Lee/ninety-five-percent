@@ -2,7 +2,7 @@ import { turn } from '../../core/math/angle'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
-import { AMBUSH, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
+import { AMBUSH, BLEED, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
 import { FLY } from '../../data/dragonfly/flight'
 import { HOME } from '../../data/game/map'
 import type { Prey } from '../creatures/prey'
@@ -24,7 +24,7 @@ export function sim(lead?: Base) {
   const s = {
     fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, fell: false, lost: false, onward: false }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, away: false,
-    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99,
+    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, keen: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99,
   }
   const others = () => crew.filter(m => m.fly !== fly), full = (p: Prey) => others().filter(m => m.held === p).length >= (own('pack') ? EXTRA.pack : 1)
   const gap = (o: Perch) => Math.hypot(o.x - fly.x, o.y - fly.y), ahead = (d: number) => [fly.x + Math.cos(fly.ang) * d * DF.scale, fly.y + Math.sin(fly.ang) * d * DF.scale]
@@ -60,6 +60,7 @@ export function sim(lead?: Base) {
     leave() {
       s.rest = null
       fly.perched = false
+      s.keen = true
     },
     dart() {
       if (!own('dart') || !s.mark || s.held || s.rest || s.primed) return
@@ -70,7 +71,7 @@ export function sim(lead?: Base) {
     drop() {
       const p = s.held
       s.held = null
-      if (p && !crew.some(m => m.held === p)) p.free = FIGHT.free
+      if (p && !crew.some(m => m.held === p)) [p.free, p.bleed] = [FIGHT.free, own('bleed') * BLEED.time]
     },
     feast() {
       h.drop()
