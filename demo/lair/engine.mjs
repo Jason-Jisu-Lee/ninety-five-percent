@@ -291,7 +291,7 @@ export function render(song, only) {
     if (song.own) seed = [...name].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, song.bpm * 7919 | 0)
     const bus = [new Float32Array(n), new Float32Array(n)], { human = [.006, .08], strum = 0, pan = 0, spread = 0, gain = 1 } = p
     const notes = parse(p.mml, p.inst === 'kit').notes, all = notes.flatMap(n => [n.m].flat()), mean = all.reduce((a, m) => a + m, 0) / all.length
-    const sw = p.straight ? .5 : song.swing ?? .5, bend = t => t - t % 24 + (t % 24 < 12 ? t % 24 * 2 * sw : 24 * sw + (t % 24 - 12) * 2 * (1 - sw))
+    const sw = p.straight ? .5 : song.swing ?? .5, U = song.feel ?? 24, bend = t => t - t % U + (t % U < U / 2 ? t % U * 2 * sw : U * sw + (t % U - U / 2) * 2 * (1 - sw))
     if (song.swing) for (const note of notes) {
       const end = bend(note.t + note.d * note.q / 8)
       note.t = bend(note.t)

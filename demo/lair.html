@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Lair music</title>
+<title>Music</title>
 <style>
 body{margin:0;padding:16px 40px 30px;background:#0a1312;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
 h1{font-size:21px;margin:0 0 2px;color:#c9a45c}
@@ -12,39 +12,39 @@ section:hover{border-color:#8f877b}
 section.on{border-color:#c9a45c}
 b{font-size:34px;color:#c9a45c;text-align:center}
 h2{font-size:18px;margin:0}
-em{font-style:normal;color:#c9a45c;font-size:14px;margin-right:8px}
-h2 span{margin-right:26px}
 time{text-align:right;color:#8f877b}
 i{grid-column:2/4;height:5px;margin-top:7px;background:#33403c}
 u{display:block;height:100%;width:0;background:#c9a45c}
 </style>
-<h1>Lair music</h1>
+<h1>Music</h1>
 <p>Click a row to play. Click it again to stop.</p>
 <p>When a piece ends, the next one starts, as in the game.</p>
-<p>Every piece has two titles to choose from, A and B.</p>
-<p>Nothing is in the game yet.</p>
+<p>Nothing here is in the game yet.</p>
 <main></main>
 <script>
 const LIST = [
-  ['1', 'Home Before Dark', 'Soft Landing', 'Electric piano, nylon guitar, vibraphone, bass, soft drums', 'sounds/lair1.ogg'],
-  ['2', 'Clear Water', 'Morning Reeds', 'Harp, flute, vibraphone, bass. No drums', 'sounds/lair2.ogg'],
-  ['3', 'Still Becoming', 'Becoming, at Rest', 'The main theme slowed down, on nylon guitar and piano', 'sounds/lair3.ogg'],
-  ['4', 'Pocket Song', 'Old Friend', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
-  ['5', 'Hold Your Breath', 'Skip a Beat', 'The Ninety-Five chords. Everything stops for a moment before the last chorus', 'sounds/lair5.ogg'],
-  ['', 'New: Samurai Champloo style'],
-  ['8', 'Dragonfly Dance', 'Dusk Dance', 'A nylon guitar loop over a soft boom-bap beat, in the manner of Aruarian Dance', 'sounds/lair8.ogg'],
-  ['9', 'Light Rain', 'Summer\'s End', 'The Royal Road chords on electric piano, a flute on top, boom-bap beat', 'sounds/lair9.ogg'],
-  ['10', 'Old Record', 'Last Train Home', 'A two-bar piano loop with a blue note in it, flute and vibraphone over it', 'sounds/lair10.ogg'],
-  ['11', 'Red Dragonfly', 'Wanderer', 'A koto riff and a shakuhachi over two chords and a boom-bap beat', 'sounds/lair11.ogg'],
+  ['', 'New: Samurai Champloo and Cowboy Bebop style'],
+  ['12', 'Lucky Streak', 'A 12-bar blues that swings: vibraphone and flute play the tune over a walking bass, then the piano takes a solo', 'sounds/lair12.ogg'],
+  ['13', 'Blue Hour', 'A slow minor tune on flute over a line that sinks one step at a time. Nylon guitar answers in the middle', 'sounds/lair13.ogg'],
+  ['14', 'Easy Does It', 'A bass riff that stops and starts, two chords answering it, vibraphone and flute on top. It steps up a key and comes back', 'sounds/lair14.ogg'],
+  ['', 'Ninety-Five in the new sound'],
+  ['15', 'Ninety-Five', 'The same tune, slower, with a boom-bap beat. Nylon guitar opens low, flute sings it, piano solos, guitar joins the last chorus', 'sounds/lair15.ogg'],
+  ['', 'Kept'],
+  ['3', 'Becoming II', 'The main theme slowed down, on nylon guitar and piano', 'sounds/lair3.ogg'],
+  ['4', 'You Again', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
+  ['8', 'Dragonfly Dance', 'A nylon guitar loop over a soft boom-bap beat, in the manner of Aruarian Dance', 'sounds/lair8.ogg'],
+  ['9', 'Summer\'s End', 'The Royal Road chords on electric piano, a flute on top, boom-bap beat', 'sounds/lair9.ogg'],
+  ['10', 'Last Train Home', 'A two-bar piano loop with a blue note in it, flute and vibraphone over it', 'sounds/lair10.ogg'],
+  ['11', 'Wanderer', 'A koto riff and a shakuhachi over two chords and a boom-bap beat', 'sounds/lair11.ogg'],
 ]
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main'), rows = []
-for (const [key, a, b, what, src] of LIST) {
+for (const [key, a, what, src] of LIST) {
   if (!key) {
     main.appendChild(document.createElement('h3')).textContent = a
     continue
   }
   const el = main.appendChild(document.createElement('section')), audio = new Audio(src + '?' + Date.now()), at = rows.length
-  el.innerHTML = `<b>${key}</b><div><h2><span><em>A</em>${a}</span><span><em>B</em>${b}</span></h2><p>${what}</p></div><time></time><i><u></u></i>`
+  el.innerHTML = `<b>${key}</b><div><h2>${a}</h2><p>${what}</p></div><time></time><i><u></u></i>`
   audio.volume = .6
   audio.preload = 'auto'
   const show = () => {

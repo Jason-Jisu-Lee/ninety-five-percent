@@ -74,10 +74,10 @@ export default {
   tail: 8,
   send: { a: .25, b: .2 },
   intro: {
-    a: `| r1 | r1 | r1 | r1 |`,
-    b: `${box} |`,
-    w: `@1 v3 q8 | o2 g1 | o2 a1 | o2 f+1 | o1 b1 |`,
-    n: `v9 l8 | r1 | r1 | r1 | r2 h h h h |`,
+    a: '@2 v8 x14 q8 ~1 l8 | o5 f+4. e4. d4 | o5 e4. c+4. <a b | o5 c+4. f+4. e4 | o5 d2. r4 |',
+    b: '@2 v5 x10 q8 l8 | o4 d4 g b ^4 g4 | o4 e4 a >c+ ^4 <a4 | o4 c+4 f+ a ^4 f+4 | o4 d4 f+ b ^4 f+4 |',
+    w: '@1 v3 q8 l8 | o2 g2. >d4 | o2 a2. >e4 | o2 f+2. >c+4 | o1 b2 >f+4 b4 |',
+    n: 'v6 l4 | r1 | r1 | e r e r | e r v9 h8 h8 h8 h8 |',
   },
   loop: {
     a: `@2 v10 x14 q8 ~2 l8 ${verse}
