@@ -22,23 +22,29 @@ const drops = () => Math.min(done!.blood, MAX), landed = () => Math.max(0, Math.
 const pay = (q: Quest) => q.gives ?? (q.blood ? '+' + q.blood : ''), low = (q: Quest) => q.hint ? LINE : 0, under = (q: Quest) => q.n > 1 && pay(q) ? LINE : 0
 const wide = (q: Quest) => Math.max(width(q.text), width(q.hint ?? ''), pay(q) ? width(pay(q)) + 8 : 0, q.n > 1 ? BAR + 6 + width(`0 / ${q.n}`) : 0)
 
-function sync() {
-  if (save.quest !== seen) {
-    done = save.quest > seen && pay(QUESTS[seen]) ? QUESTS[seen] : undefined
-    ;[seen, at] = [save.quest, now()]
-    ;[come, rung] = done ? [at + HOLD + SLIDE, false] : [-9, true]
-    if (done) sound('quest')
-  }
-  if (done && now() - at >= HOLD + SLIDE * 2) done = undefined
+function turn(q?: Quest) {
+  done = q
+  ;[seen, at] = [q ? seen + 1 : save.quest, now()]
+  ;[come, rung] = q ? [at + HOLD + SLIDE, false] : [-9, true]
+  if (q) sound('quest')
 }
+
+function sync() {
+  if (done && now() - at >= HOLD + SLIDE * 2) done = undefined
+  if (save.quest < seen) turn()
+  else if (save.quest > seen && !done) turn(pay(QUESTS[seen]) ? QUESTS[seen] : undefined)
+}
+
+export const skip = () => turn()
+
+export const unpaid = () => QUESTS.slice(seen, save.quest).reduce((s, q) => s + q.blood, 0)
 
 export function owed() {
   sync()
-  return done?.blood ? done.blood * (1 - landed() / drops()) : 0
+  return (done?.blood ? done.blood * (1 - landed() / drops()) : 0) + unpaid()
 }
 
 export const since = () => (sync(), now() - at - HOLD - SLIDE * 2)
-export const unpaid = () => QUESTS.slice(seen, save.quest).reduce((s, q) => s + q.blood, 0)
 export const lit = () => !!done && landed() > 0 && now() - at - WAIT - FLY - (landed() - 1) * GAP < GLOW
 
 function track(g: Ctx, q: Quest, got: number, col: string, dx: number, tick: boolean, dy = 0) {
@@ -57,7 +63,7 @@ export function quest(g: Ctx, born: number) {
   if (done && t < HOLD + SLIDE) {
     track(g, done, done.n, UI.gold, ease((t - HOLD) / SLIDE) * FAR, true)
     banner(g, DONE, [done.text], t, HOLD)
-  } else if (q && born >= 0) {
+  } else if (q && born >= 0 && seen === save.quest) {
     const u = Math.min(born, now() - come), w = wide(q), l = low(q) + under(q), draw = (to: Ctx, dy = 0) => track(to, q, save.count, UI.text, 0, false, dy)
     if (!rung) sound('cork')
     pop(g, u, draw, [R - w / 2 - 1.5, 45 + l / 2, w / 2 + 7.5, 17 + l / 2])

@@ -2,6 +2,7 @@ import { morph, shed } from '../../core/save/molt'
 import { adopt, own, save, strain } from '../../core/save/save'
 import { view } from '../../core/screen/display'
 import type { Tool } from '../../ui/dev/console'
+import { skip } from '../../ui/quest/quest'
 import { PLACES } from '../../data/game/map'
 import { settle, where } from '../place/place'
 import { evos } from './notices'
@@ -44,6 +45,7 @@ export const tools: Tool[] = import.meta.env.DEV ? [
     Object.assign(morph, grown)
     Object.assign(strain, adds)
     adopt(kept)
+    skip()
     save.got = got
     settle()
     restart(false, true)
