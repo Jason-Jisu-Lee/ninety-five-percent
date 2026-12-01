@@ -185,6 +185,14 @@ function kit({ m, vel }) {
     const a = biquad('bp', 5200, 1)
     return make(.2, t => a(white()) * (t < .03 ? (t / .03) ** 2 : Math.exp(-(t - .03) / .028)) * 2)
   }
+  if (m === 't' || m === 'u') {
+    const low = m === 't' ? 78 : 112
+    let ph = 0
+    return make(.5, t => {
+      ph += TAU * low * (1 + .45 * Math.exp(-t / .045)) / SR
+      return Math.sin(ph) * Math.min(1, t / .003) * Math.exp(-t / .17)
+    })
+  }
   throw Error('no drum ' + m)
 }
 
@@ -248,12 +256,17 @@ export function render(song, only) {
   seed = song.bpm * 7919 | 0
   for (const [name, p] of Object.entries(song.parts)) {
     if (only && !only.includes(name)) continue
+    if (song.own) seed = [...name].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, song.bpm * 7919 | 0)
     const bus = [new Float32Array(n), new Float32Array(n)], { human = [.006, .08], strum = 0, pan = 0, spread = 0, gain = 1 } = p
-    for (const note of parse(p.mml, p.inst === 'kit').notes) {
+    const notes = parse(p.mml, p.inst === 'kit').notes, all = notes.flatMap(n => [n.m].flat()), mean = all.reduce((a, m) => a + m, 0) / all.length
+    for (const note of notes) {
       const ms = [note.m].flat().sort((a, b) => a - b), dur = note.d * note.q / 8 * tick, late = (rand() - .5) * 2 * human[0]
+      const ghost = song.cut != null && !p.keep && note.t >= song.cut, at = note.t % 192
       ms.forEach((m, j) => {
-        const vel = Math.min(1, note.v / 15 * (1 + (rand() - .5) * 2 * human[1])), kitNote = p.inst === 'kit'
-        const buf = INST[p.inst](kitNote ? { m, vel } : { f: hz(m), vel, dur }, p.opts), s0 = Math.max(0, Math.round((.05 + note.t * tick + late + j * strum) * SR))
+        const kitNote = p.inst === 'kit', lift = !song.own || kitNote ? 1 : 1 + Math.max(-1, Math.min(1, (m - mean) / 12)) * .07 + (at === 0 ? .04 : at === 96 ? .02 : at % 48 ? -.03 : 0)
+        const vel = Math.min(1, note.v / 15 * lift * (1 + (rand() - .5) * 2 * human[1]))
+        const buf = INST[p.inst](kitNote ? { m, vel } : { f: hz(m), vel, dur }, p.opts), s0 = Math.max(0, Math.round((.05 + (p.late ?? 0) + note.t * tick + late + j * strum) * SR))
+        if (ghost) return
         const where = Math.max(-1, Math.min(1, pan + (kitNote ? 0 : spread * (m - 60) / 24))), gl = Math.cos((where + 1) * Math.PI / 4), gr = Math.sin((where + 1) * Math.PI / 4)
         const len = Math.min(buf.length, n - s0), out = 220
         for (let i = 0; i < len; i++) {
@@ -280,18 +293,26 @@ export function render(song, only) {
     stems[name] = +(10 * Math.log10(sq / n / 2 + 1e-12)).toFixed(1)
   }
   const wet = reverb(rev[0], rev[1], song.rt ?? 2, song.damp ?? .45), rep = echo(del[0], del[1], Math.round((song.echo ?? .75) * 60 / song.bpm * SR), .35)
-  const fadeN = (song.fade ?? 1.5) * SR
-  let peak = 0, sq = 0
+  const fadeN = (song.fade ?? 1.5) * SR, curve = song.curve ?? 1, hush = new Float32Array(n).fill(1)
+  for (const [from, to, depth] of song.hush ?? []) {
+    const a = (.05 + from * tick) * SR | 0, b = (.05 + to * tick - .012) * SR | 0, down = .09 * SR, up = .01 * SR
+    for (let i = a; i < b && i < n; i++) hush[i] = Math.max(depth, 1 - (1 - depth) * (i - a) / down, 1 - (1 - depth) * (b - i) / up)
+  }
+  let peak = 0, sq = 0, loud = 0
   for (let c = 0; c < 2; c++) {
     const hp = biquad('hp', 32), lp = biquad('lp', song.tone ?? 5600)
     for (let i = 0; i < n; i++) {
-      const x = lp(hp(mix[c][i] + wet[c][i] + rep[c][i])) * Math.min(1, (n - i) / fadeN)
+      const x = lp(hp(mix[c][i] + wet[c][i] + rep[c][i])) * Math.min(1, (n - i) / fadeN) ** curve * hush[i]
       mix[c][i] = x
       peak = Math.max(peak, Math.abs(x))
       sq += x * x
     }
   }
-  return { l: mix[0], r: mix[1], peak, rms: Math.sqrt(sq / n / 2), stems }
+  for (let i = 0, win = SR * 3, run = 0; i < n; i++) {
+    run += mix[0][i] ** 2 + mix[1][i] ** 2 - (i >= win ? mix[0][i - win] ** 2 + mix[1][i - win] ** 2 : 0)
+    if (i >= win) loud = Math.max(loud, run)
+  }
+  return { l: mix[0], r: mix[1], peak, rms: Math.sqrt(sq / n / 2), loud: Math.sqrt(loud / SR / 6), stems }
 }
 
 export function wav(chans, gain) {

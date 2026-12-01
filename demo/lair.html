@@ -3,39 +3,42 @@
 <meta charset="utf-8">
 <title>Lair music</title>
 <style>
-body{margin:0;padding:28px 40px;background:#0a1312;color:#e9e2d4;font:18px/1.5 ui-monospace,Consolas,monospace}
+body{margin:0;padding:22px 40px;background:#0a1312;color:#e9e2d4;font:18px/1.45 ui-monospace,Consolas,monospace}
 h1{font-size:22px;margin:0 0 4px;color:#c9a45c}
 p{margin:0;color:#8f877b}
-section{display:grid;grid-template-columns:64px 1fr 140px;gap:0 20px;align-items:center;margin-top:22px;padding:18px 22px;border:2px solid #33403c;background:#100d0b;cursor:pointer}
+section{display:grid;grid-template-columns:64px 1fr 140px;gap:0 20px;align-items:center;margin-top:14px;padding:12px 22px;border:2px solid #33403c;background:#100d0b;cursor:pointer}
 section:hover{border-color:#8f877b}
 section.on{border-color:#c9a45c}
-b{font-size:44px;color:#c9a45c;text-align:center}
+b{font-size:40px;color:#c9a45c;text-align:center}
 h2{font-size:20px;margin:0}
+em{font-style:normal;color:#c9a45c;font-size:14px;margin-left:12px}
 time{text-align:right;color:#8f877b}
-i{grid-column:2/4;height:6px;margin-top:12px;background:#33403c}
+i{grid-column:2/4;height:6px;margin-top:10px;background:#33403c}
 u{display:block;height:100%;width:0;background:#c9a45c}
-section.ref{margin-top:40px}
+section.ref{margin-top:30px}
 section.ref b{font-size:20px;color:#8f877b}
 </style>
 <h1>Lair music</h1>
 <p>Click a row to play. Click it again to stop.</p>
-<p>Each one loops, at the game's music volume.</p>
+<p>When a piece ends, the next one starts, as in the game.</p>
 <p>Nothing is in the game yet.</p>
 <main></main>
 <script>
 const LIST = [
-  ['1', 'Electric piano and guitar', 'Electric piano, nylon guitar, vibraphone, bass, soft drums', 'sounds/lair1.ogg'],
-  ['2', 'Harp and flute', 'Harp, flute, vibraphone, bass. No drums', 'sounds/lair2.ogg'],
-  ['3', 'The main theme, slowed down', 'Becoming II on nylon guitar and piano, with vibraphone and bass', 'sounds/lair3.ogg'],
-  ['4', 'Game Boy lead over a band', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
-  ['Now', 'Hover, from the game', 'The sound the game has today, to compare against', '/assets/audio/soundtrack/06_hover.ogg'],
+  ['1', 'Electric piano and guitar', '', 'Electric piano, nylon guitar, vibraphone, bass, soft drums', 'sounds/lair1.ogg'],
+  ['2', 'Harp and flute', '', 'Harp, flute, vibraphone, bass. No drums', 'sounds/lair2.ogg'],
+  ['3', 'The main theme, slowed down', 'New ending', 'Becoming II on nylon guitar and piano. It now goes around once more and fades out', 'sounds/lair3.ogg'],
+  ['4', 'Game Boy lead over a band', '', 'The game\'s own lead sound with electric piano, nylon guitar, bass, soft drums', 'sounds/lair4.ogg'],
+  ['5', 'Royal Road', 'New', 'The Ninety-Five chords. Everything stops for a moment before the last chorus, then the whole band comes back a step higher', 'sounds/lair5.ogg'],
+  ['6', 'Slow build', 'New', 'One long build to a quiet peak. A piano pattern that never stops, with guitar, flute and vibraphone', 'sounds/lair6.ogg'],
+  ['7', 'Passed Down', 'New', 'Guitar, vibraphone and flute hand one tune to each other. Near the end the Game Boy lead plays it whole', 'sounds/lair7.ogg'],
+  ['Now', 'Hover, from the game', '', 'The sound the game has today, to compare against', '/assets/audio/soundtrack/06_hover.ogg'],
 ]
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), main = document.querySelector('main')
-const rows = LIST.map(([key, name, what, src]) => {
-  const el = main.appendChild(document.createElement('section')), audio = new Audio(src)
+const rows = LIST.map(([key, name, tag, what, src], at) => {
+  const el = main.appendChild(document.createElement('section')), audio = new Audio(src + '?' + Date.now())
   el.className = key === 'Now' ? 'ref' : ''
-  el.innerHTML = `<b>${key}</b><div><h2>${name}</h2><p>${what}</p></div><time></time><i><u></u></i>`
-  audio.loop = true
+  el.innerHTML = `<b>${key}</b><div><h2>${name}${tag && `<em>${tag}</em>`}</h2><p>${what}</p></div><time></time><i><u></u></i>`
   audio.volume = .6
   audio.preload = 'auto'
   const show = () => {
@@ -43,12 +46,13 @@ const rows = LIST.map(([key, name, what, src]) => {
     el.querySelector('u').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%'
   }
   audio.onloadedmetadata = audio.ontimeupdate = show
-  const row = { key, el, audio, stop: () => (audio.pause(), audio.currentTime = 0, el.classList.remove('on'), show()) }
+  const row = { key, el, audio, stop: () => (audio.pause(), audio.currentTime = 0, el.classList.remove('on'), show()), play: () => (el.classList.add('on'), audio.play()) }
+  audio.onended = () => (row.stop(), key !== 'Now' && rows[(at + 1) % (LIST.length - 1)].play())
   el.onclick = e => {
     const on = !el.classList.contains('on'), bar = el.querySelector('i').getBoundingClientRect()
     if (e.target.closest('i') && !on) return void (audio.currentTime = (e.clientX - bar.left) / bar.width * audio.duration)
     rows.forEach(r => r.stop())
-    if (on) el.classList.add('on'), audio.play()
+    if (on) row.play()
   }
   return row
 })

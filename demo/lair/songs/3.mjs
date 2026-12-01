@@ -4,6 +4,11 @@ export default {
   title: 'The main theme, slowed down',
   bpm: 78,
   rt: 2.4,
+  cut: 4224,
+  fade: 12,
+  curve: 2,
+  tail: 1,
+  top: .097,
   parts: {
     g: {
       inst: 'nylon', gain: 2.7, pan: .15, rev: .32, del: .1, eq: guitarEq, mml: `k-2 v10 q8 l8
@@ -111,6 +116,38 @@ v7
 | o2 d2. a4 | o2 c+2. <a4 | o1 b2. >d4 | o2 g2 a2
 | o2 g2 a2 | o2 f+2 <b2 | o2 e2 <a2 | o2 d1
 | o2 d1 | o2 d1 |`,
+    },
+    g2: {
+      inst: 'nylon', keep: true, gain: 2.7, pan: .15, rev: .32, del: .1, eq: guitarEq, mml: `k-2 v10 q8 l8
+[| r1]22
+| o4 a4. >d f+4. e16 f+16
+| o5 e4. c+ <a4 >c+ e
+| o4 b4. >d f+4. g16 f+16
+| o5 g4 f+ e e4 f+ g |`,
+    },
+    p2: {
+      inst: 'piano', keep: true, gain: 0.93, pan: -.12, spread: .3, rev: .3, strum: .012, opts: { pedal: .7 }, eq: [['lp', 3800, .7]], mml: `k-2 v9 q8 l8
+[| r1]22
+| o2 d a >f+ a >d <a f+ <a
+| o2 c+ a >e a >c+ <a e <a
+| o1 b >f+ >d f+ b f+ d <f+
+| o2 g >d b >d o2 a >e >c+ e |`,
+    },
+    c2: {
+      inst: 'vibes', keep: true, gain: 0.53, pan: .32, rev: .42, eq: [['lp', 4000, .7]], mml: `k-2 v8 q8 l8
+[| r1]22
+| o4 f+2 a2
+| o4 a2 e2
+| o4 d2 f+2
+| o4 b2 >c+2 |`,
+    },
+    w2: {
+      inst: 'bass', keep: true, gain: 0.54, rev: .04, human: [.004, .05], mml: `k-2 v10 q8 l8
+[| r1]22
+| o2 d2. a4
+| o2 c+2. <a4
+| o1 b2. >d4
+| o2 g2 a2 |`,
     },
   },
 }

@@ -44,8 +44,8 @@ for (const id of which) {
   console.log(id, song.title)
   lint(song)
   if (mode === 'lint') continue
-  const mix = render(song), gain = Math.min(.89 / mix.peak, .07 / mix.rms), file = join(out, `lair${id}.wav`)
-  console.log('  stems dB', JSON.stringify(mix.stems), 'peak', mix.peak.toFixed(2), 'rms', mix.rms.toFixed(3), 'gain', gain.toFixed(2), 'seconds', Math.round(mix.l.length / 44100))
+  const mix = render(song), gain = Math.min(.89 / mix.peak, .07 / mix.rms, (song.top ?? 9) / mix.loud), file = join(out, `lair${id}.wav`)
+  console.log('  stems dB', JSON.stringify(mix.stems), 'peak', mix.peak.toFixed(2), 'rms', mix.rms.toFixed(3), 'gain', gain.toFixed(2), 'loudest 3 s', (mix.loud * gain).toFixed(3), 'seconds', Math.round(mix.l.length / 44100))
   writeFileSync(file, wav([mix.l, mix.r], gain))
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-c:a', 'libvorbis', '-q:a', '5', join(demo, `lair${id}.ogg`)])
+  if (mode !== 'wav') execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-c:a', 'libvorbis', '-q:a', '5', join(demo, `lair${id}.ogg`)])
 }
