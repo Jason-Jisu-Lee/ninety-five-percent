@@ -17,7 +17,7 @@ import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
 import { CH, CW, NAME, row } from './row'
-import { early as fresh, listed, seen, veiled as hid } from './rules'
+import { early as fresh, freeze, listed, seen, veiled as hid } from './rules'
 import { skill } from './skill'
 import { stats, WIDE } from './stats'
 
@@ -50,6 +50,7 @@ export function shop(peek = import.meta.env.DEV) {
   const shut = () => {
     shown = false
     if (!side) spot()
+    freeze(false)
     then?.()
   }
   return {
@@ -57,6 +58,7 @@ export function shop(peek = import.meta.env.DEV) {
     viewing: () => shown && look,
     open(s: number, done?: () => void, view = false) {
       ;[shown, look, tries, warned, side, tab, top, hot, led, freed, miss, then] = [true, view, 0, -9, s, 0, 0, -1, false, -9, -9, done]
+      freeze(view)
       if (!s) spot()
     },
     roll(d: number) {

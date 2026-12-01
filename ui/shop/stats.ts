@@ -1,6 +1,5 @@
 import { num, whole } from '../../core/math/num'
-import { armed, past } from '../../core/save/armed'
-import { BIG } from '../../data/game/quests'
+import { ARMED, BIG } from '../../data/game/quests'
 import { gain, level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT } from '../../data/dragonfly/fight'
@@ -10,6 +9,7 @@ import { UI } from '../../data/look/palette'
 import { ALSO, UPGRADES } from '../../data/shop/upgrades'
 import { note } from '../parts/note'
 import { text, width } from '../text/text'
+import { before } from './rules'
 
 export const WIDE = 176
 const up = (v: number) => Math.ceil(v - 1e-9)
@@ -24,7 +24,7 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
   ['Rest', 'rest', v => up(STAMINA.regen * v), '%/s', 'Stamina regained per second of rest'],
   ['Mend', 'mend', v => v, '/s', 'Health regained per second of flight'],
 ]
-export const rows = () => ALL.filter(r => !QUIET.includes(r[1]) && (r[1] !== 'health' || armed()) && (r[1] !== 'mend' || past(BIG)))
+export const rows = () => ALL.filter(r => !QUIET.includes(r[1]) && (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before(BIG)))
 export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
 
 export function stats(x: number, y: number) {

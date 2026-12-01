@@ -36,6 +36,7 @@ function sync() {
 }
 
 export const skip = () => turn()
+export const said = () => seen
 
 export const unpaid = () => QUESTS.slice(seen, save.quest).reduce((s, q) => s + q.blood, 0)
 
