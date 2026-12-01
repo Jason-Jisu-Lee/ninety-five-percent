@@ -20,7 +20,7 @@ const air = `
 | o4 g2 e2`
 
 export default {
-  title: 'Piano loop',
+  title: 'Another Flight',
   bpm: 92,
   swing: .58,
   own: true,

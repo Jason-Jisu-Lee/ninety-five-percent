@@ -91,7 +91,7 @@ const ka ='| K r r r r r r K r r K r r r r r', kb = '| K r r r r r r r r r K r r
 const ha = '| [v5 H r v3 H r]4', hb = '| v5 H r v3 H r v5 H r v3 H v2 H v5 H r v3 H r v5 H r v3 H r', hc = '| [v5 H r v3 H r]3 v5 H r v4 O r', soft = '| [v3 H r v2 H r]4', shake = '| [v3 a r v2 a r]4'
 
 export default {
-  title: 'Comeback',
+  title: 'Searching Along the Horizon',
   bpm: 90,
   swing: .56,
   own: true,

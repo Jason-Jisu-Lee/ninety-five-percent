@@ -28,7 +28,7 @@ const ka = '| K r r r r r r r r K K r r r r r', kb = '| K r r K r r r K r r K r 
 const ha = '| [v5 H r v3 H r]4', hb = '| v5 H r v3 H r v5 H r v3 H v2 H v5 H r v3 H r v5 H r v3 H r', hc = '| [v5 H r v3 H r]3 v5 H r v4 O r'
 
 export default {
-  title: 'Royal Road, late',
+  title: "Summer's End",
   bpm: 88,
   swing: .57,
   own: true,

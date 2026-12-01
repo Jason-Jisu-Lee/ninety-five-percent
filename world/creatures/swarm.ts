@@ -14,7 +14,7 @@ export type Mist = { kind: Kind; x: number; y: number; from: number; until: numb
 
 export function swarm(kinds: Kind[]) {
   const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number; lure?: boolean }[] = []
-  let now = 0, mist: Mist | null = null
+  let now = 0, mist: Mist | null = null, next = -1
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
     const k = PREY[kind], side = R() * 4 | 0, u = R()
@@ -40,6 +40,14 @@ export function swarm(kinds: Kind[]) {
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
     else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count) + (PREY[kind].zone === 'swarm' ? own('nest') * SWARM.flies : +(PREY[kind].stage < 2) * own('flock')); i++) add(kind, edge)
   }
+  const lure = (kind: Kind, x: number, y: number) => {
+    mist = { kind, x, y, from: now, until: now + MIST.last, done: false }
+    for (let i = 0; i < MIST.lure; i++) spare(mist)
+  }
+  const spray = () => {
+    const all = [...new Set(list.map(p => p.kind))], e = MIST.edge + MIST.reach
+    lure(all[R() * all.length | 0], e + R() * (W - 2 * e), e + R() * (H - 2 * e))
+  }
   for (const kind of kinds) bring(kind, false)
   return {
     list,
@@ -47,10 +55,7 @@ export function swarm(kinds: Kind[]) {
       return mist
     },
     join: (kind: Kind) => bring(kind, true),
-    lure(kind: Kind, x: number, y: number) {
-      mist = { kind, x, y, from: now, until: now + MIST.last, done: false }
-      for (let i = 0; i < MIST.lure; i++) spare(mist)
-    },
+    lure,
     kill: drop,
     at(x: number, y: number, keep: Prey | null) {
       let best: Prey | null = null, near = 0
@@ -65,6 +70,11 @@ export function swarm(kinds: Kind[]) {
       if (mist && !mist.done && t >= mist.until) {
         mist.done = true
         for (const p of list) if (p.spare) [p.lure, p.leave] = [undefined, p.x < W / 2 ? -1 : 1]
+        for (let i = due.length; i--;) if (due[i].lure) due.splice(i, 1)
+      }
+      if (own('spray') && list.length && t >= (next < 0 ? next = t + MIST.first : next)) {
+        next = t + MIST.every
+        spray()
       }
       for (let i = due.length; i--;) {
         if (t < due[i].at) continue

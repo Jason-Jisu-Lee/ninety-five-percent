@@ -9,7 +9,7 @@ export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Ambush'] }
 export const KEEP = 4, TIERS: Record<string, string[]> = { 'Low Tier Prey': ['moth', 'mayfly'], 'Mid Tier Prey': ['ladybug', 'butterfly'], 'High Tier Prey': ['junebeetle', 'bumblebee'] }
 export const REQUIRES: Record<string, string[]> = {
   Dragonfly: ['Auto Target', 'Auto Dart'], 'Sharper Jaws': ['Sharp Jaws'], 'Stronger Heart': ['Strong Heart'], 'Longer Wings': ['Long Wings'], 'More Efficient Lungs': ['Efficient Lungs'],
-  Drain: ['Siphon'], 'Mid Tier Prey': ['Low Tier Prey'], 'High Tier Prey': ['Mid Tier Prey', 'Strong Heart'], 'Strong Heart': ['Sharp Jaws'], 'Marked Prey': ['Auto Target'],
+  Drain: ['Siphon'], 'Mid Tier Prey': ['Low Tier Prey'], 'High Tier Prey': ['Mid Tier Prey', 'Strong Heart'], 'Strong Heart': ['Sharp Jaws'], 'Marked Prey': ['Auto Target'], 'Nectar Mist Spray': ['Nectar Mist'],
 }, DEEP: Record<string, number> = { 'Strong Heart': 6, 'Sharper Jaws': 7, 'Stronger Heart': 7, 'Longer Wings': 7, 'More Efficient Lungs': 7 }
 export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Dragonfly: 'hatch', Molts: 'molt' }, BARRED: Record<string, string> = { bumblebee: 'Dragonfly' }
 export const NEEDS: Record<string, [name: string, level: number]> = { junebeetle: ['Sharp Jaws', 6], bumblebee: ['Strong Heart', 1] }

@@ -1,7 +1,7 @@
 const guitarEq = [['pk', 110, 1.2, 3], ['pk', 220, 1.5, 2], ['pk', 1800, .9, -4], ['lp', 3600, .7], ['hp', 70, .7]]
 
 export default {
-  title: 'The main theme, slowed down',
+  title: 'Becoming II',
   bpm: 78,
   rt: 2.4,
   cut: 4224,

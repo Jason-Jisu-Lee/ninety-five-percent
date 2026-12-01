@@ -20,7 +20,7 @@ const CW = Math.max(width(NAME) + 10, ...Object.values(PREY).map(p => width(p.na
 export function mistCard() {
   let sim: Sim | null = null, mode: 'idle' | 'open' | 'aim' = 'idle', kind: Kind | null = null, mx = -1, my = -1, hot = false
   const kinds = () => sim ? [...new Set(sim.prey.list.map(p => p.kind))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : []
-  const shown = () => !!sim && own('mist') > 0 && !sim.prey.mist && kinds().length > 0
+  const shown = () => !!sim && own('mist') > 0 && !own('spray') && !sim.prey.mist && kinds().length > 0
   const top = () => H - PEEK - (mode === 'open' ? kinds().length * ROW + 6 : 0)
   const onCard = (x: number, y: number) => x >= X && x < X + CW && y >= H - PEEK - LIFT
   const row = (x: number, y: number) => mode === 'open' && x >= X && x < X + CW ? Math.floor((y - top() - 3) / ROW) : -1

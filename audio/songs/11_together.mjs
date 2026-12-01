@@ -105,7 +105,7 @@ const sg = v => `| r4 S4 r8. v4 S16 v${v} S4`, mark = '| v6 O r v3 H r [v5 H r v
 const ha = '| [v5 H r v3 H r]4', hb = '| v5 H r v3 H r v5 H r v3 H v2 H v5 H r v3 H r v5 H r v3 H r', hc = '| [v5 H r v3 H r]3 v5 H r v4 O r', soft = '| [v3 H r v2 H r]4'
 
 export default {
-  title: 'Porch Light',
+  title: 'Together',
   bpm: 86,
   swing: .57,
   own: true,

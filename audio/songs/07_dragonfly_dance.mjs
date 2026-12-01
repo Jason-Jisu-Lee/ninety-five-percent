@@ -52,7 +52,7 @@ const inner = `
 | o4 f+2. r4`
 
 export default {
-  title: 'Guitar loop',
+  title: 'Dragonfly Dance',
   bpm: 90,
   swing: .56,
   own: true,
