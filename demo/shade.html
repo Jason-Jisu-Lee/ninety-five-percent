@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Making the cattails agree with the dragonfly</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.45 ui-monospace,Consolas,monospace}
+main{width:1104px;margin:0 auto;padding:18px 0 60px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+header{grid-column:1/3}
+h1{font-size:20px;color:#c9a45c;margin:0 0 6px}
+p{margin:0 0 4px;color:#c9c0b2}
+section{margin-top:18px}
+section p{min-height:96px}
+h2{font-size:18px;margin:0 0 2px;color:#e9e2d4}
+h2 b{color:#c9a45c;margin-right:10px}
+canvas{display:block;width:540px;height:540px;image-rendering:pixelated;margin-top:8px;border:2px solid #33403c}
+nav{margin-top:10px}
+button{border:2px solid #c9c0b2;background:#100d0b;color:#8f877b;font:inherit;padding:6px 14px;margin-right:6px;cursor:pointer}
+button.on{border-color:#c9a45c;color:#c9a45c}
+</style>
+<script>Storage.prototype.setItem = () => {}</script>
+<main>
+<header>
+<h1>Making the cattails agree with the dragonfly: 4 ways</h1>
+<p>Every picture replays the same rest recorded from the game: the loop, the climb to the tallest cattail, the sit and the take-off. Only the shadows differ.</p>
+<p>Why it looks off now: the dragonfly is drawn with height and its shadow moves with it, but the cattails are painted flat and cast no shadow, so they ignore the light the dragonfly obeys.</p>
+<nav><button class="on" data-r="1">Normal speed</button><button data-r=".5">Half speed</button><button data-r=".25">Quarter speed</button></nav>
+</header>
+</main>
+<script type="module" src="./shade.ts"></script>
