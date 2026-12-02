@@ -1,27 +1,28 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { demand } from '../parts/demand'
-import { KEY, keyAt, keyed } from '../text/keyed'
+import { area, keyed, keys } from '../text/keyed'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 import { fill } from './fill'
 
 type Item = { name: string; text: string }
+export type Word = [x: number, y: number, w: number, h: number, low: number, help: string]
 
 export const MANUAL = /^manual\. /
 const rows = (it: Item, wide: number) => fill(it.name, it.text).replace(MANUAL, '').split('. ').flatMap(s => wrap(s.charAt(0).toUpperCase() + s.slice(1), wide))
 const from = (it: Item) => 194 + +MANUAL.test(it.text) * 12
 
-export function word(it: Item | undefined, x: number, wide: number) {
-  const lines = it ? rows(it, wide) : [], i = lines.findIndex(l => keyAt(l) >= 0)
-  return i < 0 ? null : [x + keyAt(lines[i]) - 2, from(it!) + i * 11 - 9, width(KEY) + 4, 12, from(it!) + lines.length * 11 - 5]
+export function words(it: Item | undefined, x: number, wide: number): Word[] {
+  const lines = it ? rows(it, wide) : []
+  return lines.flatMap((l, i) => keys(l).map(([at, w, , help]) => [...area(at, w, x, from(it!) + i * 11), from(it!) + lines.length * 11 - 5, help] as Word))
 }
 
-export function about(g: Ctx, pick: Item, x: number, wide: number, owned = false, needs = '', lit = false) {
+export function about(g: Ctx, pick: Item, x: number, wide: number, owned = false, needs = '', mx = -1, my = -1) {
   const lines = rows(pick, wide), top = from(pick)
   text(g, pick.name, x, 178, UI.gold)
   if (owned) text(g, '(Owned)', x + width(pick.name) + 4, 178, UI.accent)
   if (MANUAL.test(pick.text)) text(g, 'Manual', x, 190, UI.ally)
-  lines.forEach((line, i) => keyed(g, line, x, top + i * 11, UI.text, lit))
+  lines.forEach((line, i) => keyed(g, line, x, top + i * 11, UI.text, mx, my))
   if (needs) demand(g, needs, x, top + lines.length * 11 - 3)
 }

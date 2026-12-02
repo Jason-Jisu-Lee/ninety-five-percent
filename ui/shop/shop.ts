@@ -11,9 +11,8 @@ import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
 import { note } from '../parts/note'
 import { side as turn } from '../parts/side'
-import { HELP } from '../text/keyed'
 import { text, width } from '../text/text'
-import { about, word } from './about'
+import { about, words, type Word } from './about'
 import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
@@ -27,7 +26,7 @@ const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
 export function shop(peek = import.meta.env.DEV) {
-  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip = false, over = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
@@ -43,11 +42,10 @@ export function shop(peek = import.meta.env.DEV) {
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
   const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
   const pick = (t: number) => [tab, top, hot, read] = [t, 0, -1, -1]
-  const keyword = (i: number) => word(items()[i], SIDE, R - SIDE)
+  const keyword = (i: number) => words(items()[i], SIDE, R - SIDE)
   const settle = () => {
-    read = hot >= 0 ? read !== hot && aim && keyword(read) && clock() - eyed < DWELL ? read : hot : px >= LX && keyword(read) ? read : -1
-    const w = keyword(read)
-    tip = !!w && inside(px, py, w[0], w[1], w[2], w[3])
+    read = hot >= 0 ? read !== hot && aim && keyword(read).length && clock() - eyed < DWELL ? read : hot : px >= LX && keyword(read).length ? read : -1
+    tip = keyword(read).find(w => inside(px, py, w[0], w[1], w[2], w[3]))
   }
   const must = () => {
     if (early()) for (const [where, name] of LESSON) if (!level(name) && afford(price(name)))
@@ -146,9 +144,8 @@ export function shop(peek = import.meta.env.DEV) {
         g.fillStyle = UI.dim
         g.fillRect(BAR, TOP + Math.round((span - size) * top / room()), 2, size)
       }
-      if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '', tip)
-      const key = tip && keyword(read)
-      if (key) note(g, [HELP], Math.min(key[0] - 3, W - width(HELP) - 14), key[4])
+      if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '', px, py)
+      if (tip) note(g, [tip[5]], Math.min(tip[0] - 3, W - width(tip[5]) - 14), tip[4])
       if (pin && on && short(on.name).length) note(g, [needs(on.name)], cell(hot)[0] + CW, cell(hot)[1] + CH + 2, true)
       if (body()) table.tip(g)
       if (tabs().some(t => veiled(t.name))) text(g, SECRET, LX, H - 14, FOREST.pink)

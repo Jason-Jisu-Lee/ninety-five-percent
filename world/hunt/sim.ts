@@ -17,12 +17,12 @@ import { place, where } from '../place/place'
 const STEP = 1 / 60
 
 export type Member = { fly: Flight; cool: number; wind: number; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void }
-type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; fell: boolean; lost: boolean; onward: boolean } }
+type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; fell: boolean; lost: boolean; onward: boolean; firsts: Set<string> } }
 
 export function sim(lead?: Base) {
   const fly = flight(HOME.x, HOME.y), crew = lead?.crew ?? []
   const s = {
-    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, fell: false, lost: false, onward: false }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
+    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, fell: false, lost: false, onward: false, firsts: new Set<string>() }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, away: false,
     aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, keen: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99, clip: 0, steps: 0,
   }

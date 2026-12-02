@@ -14,15 +14,16 @@ import type { Sim } from './sim'
 
 const SIDES = [0, 2.1, -2.1, Math.PI, 1.05, -1.05, .5]
 
-export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = true) {
+export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = true, clean = false) {
   const { fx, crew, herd } = s, k = PREY[h.kind]
   if (bit) {
     s.chain = own('streak') && s.since < STREAK.time ? Math.min(STREAK.step * (own('streak') + 1), s.chain + STREAK.step) : 0
     s.since = 0
     s.stamina = Math.min(100, s.stamina + own('fuel') * STAMINA.drain / own('stamina'))
   }
-  const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0
-  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty')) * (tenth ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
+  const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0, first = own('first') && !herd.firsts.has(h.kind)
+  herd.firsts.add(h.kind)
+  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
   save.blood += pay
   feed(pay)
   save.earned += pay
@@ -68,6 +69,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   s.extra = s.plus = 0
   s.keen = false
   s.clip++
+  const whole = h.hp >= k.hp
   h.hp -= bite
   h.flash = .1
   s.steps += +step
@@ -80,5 +82,5 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     fx.shed(mx, my, fly.h, k.wing)
     h.wings = false
   }
-  if (h.hp <= 0) slay(s, h, t, mx, my - fly.h * .7 - 20)
+  if (h.hp <= 0) slay(s, h, t, mx, my - fly.h * .7 - 20, true, whole)
 }

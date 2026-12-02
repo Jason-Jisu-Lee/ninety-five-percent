@@ -43,6 +43,8 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'High Tier Prey': ['wild', 2],
   'Siphon': ['bounty', 1],
   'Drain': ['bounty', 2],
+  'Clean Kill': ['clean', 1],
+  'First Blood': ['first', 1],
   'Killing Streak': ['streak', 1],
   'Golden Luck': ['gold', .02],
   'Golden Blood': ['rich', .2],
