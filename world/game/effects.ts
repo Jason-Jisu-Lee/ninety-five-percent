@@ -2,12 +2,13 @@ import type { Ctx } from '../../core/screen/canvas'
 import { WING } from '../../data/dragonfly/colors'
 import { BLEED } from '../../data/dragonfly/fight'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
+import { pair } from '../../ui/text/pair'
 import { text } from '../../ui/text/text'
 
 export function effects() {
-  let nums: { x: number; y: number; s: string; col: string; age: number }[] = [], bits: { x: number; y: number; h: number; vx: number; age: number; n: number }[] = [], drops: { x: number; y: number; h: number; v: number; age: number }[] = []
+  let nums: { x: number; y: number; s: string; col: string; tail: string; age: number }[] = [], bits: { x: number; y: number; h: number; vx: number; age: number; n: number }[] = [], drops: { x: number; y: number; h: number; v: number; age: number }[] = []
   return {
-    hit: (x: number, y: number, s: string, col = UI.text) => nums.push({ x, y, s, col, age: 0 }),
+    hit: (x: number, y: number, s: string, col = UI.text, tail = '') => nums.push({ x, y, s, col, tail, age: 0 }),
     shed(x: number, y: number, h: number, n: number) {
       for (const s of [-1, 1]) bits.push({ x: x + s * 2, y, h, vx: s * (8 + Math.random() * 10), age: 0, n })
     },
@@ -42,7 +43,7 @@ export function effects() {
       }
     },
     numbers(g: Ctx) {
-      for (const n of nums) text(g, n.s, Math.round(n.x), Math.round(n.y - n.age * 22), n.col, 'c', UI.panel)
+      for (const n of nums) n.tail ? pair(g, n.s, n.tail, Math.round(n.x), Math.round(n.y - n.age * 22)) : text(g, n.s, Math.round(n.x), Math.round(n.y - n.age * 22), n.col, 'c', UI.panel)
     },
   }
 }

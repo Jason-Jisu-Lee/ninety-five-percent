@@ -21,13 +21,14 @@ import { key } from '../parts/key'
 import { marks } from '../parts/marks'
 import { rear } from '../parts/rear'
 import { squeeze } from '../parts/squeeze'
+import { pair } from '../text/pair'
 import { text } from '../text/text'
 import { bled } from './bled'
 import { chain, CHAIN } from './chain'
 
 type Act = {
   hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; pivot?: boolean; run?: number; perch?: number; gone?: boolean
-  bites?: number[]; adds?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
+  bites?: number[]; adds?: number[]; golds?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
 }
 
 const BW = 176, BH = 112, MID = 60, X = 394, Y = 44, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, SIT = 30, RISE = .35, LOW = Math.round(MID + FLY.height * .7), stage = ctx(mk(BW, BH))
@@ -48,7 +49,7 @@ const ACTS: Record<string, Act> = {
   'Auto Target': { hit: 1.6, bonus: 1, slide: 10, spot: .25, foe: () => [120, -1.2] },
   'Auto Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, quiet: true, foe: () => [126, -1.2] },
   'Second Wind': { hit: 5, bonus: 1, slide: 0, foe: () => [400, 0], pop: [.8, '+20%'], bar: t => t < .8 ? .16 - t * .0875 : t < 1.8 ? .09 + .2 * (t - .8) : .29 - (t - 1.8) * .02 },
-  'Double Bite': { hit: 1.4, bonus: 1, slide: 10, bites: [0, .15], foe: t => near(t, 1.4) },
+  'Double Bite': { hit: 1.4, bonus: 1, slide: 10, bites: [0, .15], golds: [1], foe: t => near(t, 1.4) },
   'Death Grip': { hit: 1, bonus: 1, slide: 10, run: 3.6, bites: [0, 1, 2], foe: t => near(t, 1), bar: t => Math.max(0, .06 - t * .04) },
   'Bleed': { hit: 9, bonus: 1, slide: 0, run: .9 + BLEED.time + .3, foe: () => [0, 0], scene: bled },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },
@@ -97,8 +98,10 @@ function frame(act: Act, t: number) {
   }
   if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 26 - (t - act.pop[0]) * 14), UI.vigor, 'c', UI.panel)
   ;(act.bites ?? [0]).forEach((b, i) => {
-    const s = t - act.hit - b, dx = act.bar ? 14 : 0
-    if (s >= 0 && s < .7) text(stage, num(own('power') * act.bonus + (act.adds?.[i] ?? 0)), Math.round(ex) + dx, Math.round(ey - 12 - s * 22), act.adds && !act.adds[i] ? UI.text : UI.gold, 'c', UI.panel)
+    const s = t - act.hit - b, was = act.adds?.[i - 1] ?? 0, add = act.adds?.[i] ?? 0, base = own('power') * act.bonus, x = Math.round(ex) + (act.bar ? 14 : 0), y = Math.round(ey - 12 - s * 22)
+    if (s < 0 || s >= .7) return
+    if (add > was) pair(stage, num(base + was), '+' + num(add - was), x, y)
+    else text(stage, num(base + add), x, y, act.bonus > 1 || act.golds?.includes(i) ? UI.gold : UI.text, 'c', UI.panel)
   })
   return stage.canvas
 }
