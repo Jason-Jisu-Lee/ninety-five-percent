@@ -29,8 +29,8 @@ import { now } from '../track/track'
 
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain(), mist = mistCard()
+export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void, molt: () => void) {
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || evo.on()
   return {

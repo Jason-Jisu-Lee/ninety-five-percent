@@ -4,7 +4,7 @@ import { afford, buy, level, price, progress, store } from '../../core/save/save
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { DEEP, FIRST, GOALS, LESSON, REQUIRES } from '../../data/shop/open'
+import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES } from '../../data/shop/open'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -17,7 +17,7 @@ import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
 import { CH, CW, NAME, row } from './row'
-import { early as fresh, freeze, listed, seen, veiled as hid } from './rules'
+import { before, early as fresh, freeze, listed, seen, veiled as hid } from './rules'
 import { skill } from './skill'
 import { stats, WIDE } from './stats'
 
@@ -36,7 +36,9 @@ export function shop(peek = import.meta.env.DEV) {
   const items = kept(() => [...tabs()[tab].items.filter(it => known(it)), ...tabs()[tab].items.filter(it => peek && !known(it))])
   const room = () => Math.max(0, items().length - ROWS)
   const cell = (i: number) => [LX, TOP + (i - top) * PY], shows = (i: number) => i >= top && i < top + ROWS
-  const short = (name = '') => (REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), needs = (name: string) => `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
+  const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
+  const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
+  const needs = (name: string) => far(name) ? ONCE[name][1] : `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
   const closed = (i: number) => !known(items()[i]) || short(items()[i]?.name).length > 0
   const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h

@@ -4,6 +4,7 @@ import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { barred, lacks, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
 import { RECALL } from '../../data/game/map'
+import { NEEDS } from '../../data/shop/open'
 import { WILD } from '../../data/shop/wild'
 import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
@@ -57,11 +58,12 @@ export const ui = hud(() => {
   const kind = w?.kind
   if (barred(w)) return void sound('tired')
   if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
-  if (run.sim.away || !kind || !afford(w.cost) || !PREY[kind].power && !tough(kind)) return grow()
+  const warn = !!kind && !!PREY[kind].power && !NEEDS[kind]
+  if (run.sim.away || !kind || !afford(w.cost) || !warn && !tough(kind)) return grow()
   const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
-  PREY[kind].power ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
-}, tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)))
+  warn ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
+}, tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)), () => genes.open())
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

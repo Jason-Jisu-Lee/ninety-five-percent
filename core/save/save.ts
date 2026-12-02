@@ -30,7 +30,7 @@ export const price = (name = '') => UPGRADES[name]?.[2][level(name)]
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * (SHARE.includes(UPGRADES[name][0]) ? BASE[UPGRADES[name][0]] : 1) : 0
 
 export const strain: Partial<Record<Stat, number>> = { ...kin }
-export const morph = { fed: 0, n: 0, ...was }
+export const morph = { n: 0, ...was }
 
 export function grow() {
   Object.assign(STAT, BASE)

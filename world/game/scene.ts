@@ -2,7 +2,7 @@ import { hush } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
-import { due, molting, shed } from '../../core/save/molt'
+import { molting, shed } from '../../core/save/molt'
 import { level, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { MOLT } from '../../data/game/molts'
@@ -20,7 +20,7 @@ import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
 import { input } from './input'
 import { depart, halt, layers, story, title, top, ui } from './menus'
-import { ask, card, evos, fate, genes, herald, mourn, omen, self } from './notices'
+import { ask, card, evos, fate, herald, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
@@ -51,7 +51,6 @@ export const stage1: Scene = {
     if (!peek) {
       watch(sim, dt * run.rate)
       if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
-      if (due()) genes.open()
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'evolve' ? save.evolved : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     }

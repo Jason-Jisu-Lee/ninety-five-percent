@@ -1,6 +1,5 @@
 import { num } from '../../core/math/num'
 import { between } from '../../core/math/between'
-import { feed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
@@ -25,7 +24,6 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   herd.firsts.add(h.kind)
   const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
   save.blood += pay
-  feed(pay)
   save.earned += pay
   save.haul += pay
   save.best = Math.max(save.best, save.haul)
