@@ -3,6 +3,7 @@ import { sound } from '../../audio/player/sound'
 import type { Ctx } from '../../core/screen/canvas'
 import { save } from '../../core/save/save'
 import { QUESTS, REVEAL } from '../../data/game/quests'
+import { UNKNOWN } from '../../data/game/unknown'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import type { Sim } from '../../world/hunt/sim'
@@ -30,13 +31,14 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void, molt: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), end = ribbon(), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain(), mist = mistCard()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), end = ribbon(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay, 0), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || evo.on()
   return {
     close: wild.close,
     balk: wild.balk,
     cancel: () => mist.cancel(),
+    warn: dread.begin,
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
@@ -69,6 +71,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
       cd.tip(g)
       end.draw(g, paused)
+      dread.draw(g, paused)
       dev.draw(g)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)
     },

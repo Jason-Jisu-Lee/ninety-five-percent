@@ -25,9 +25,10 @@ import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
 import { place, settle, where } from '../place/place'
+import { unknown } from '../unknown/unknown'
 import { G } from './state'
 
-const darting = () => QUESTS[save.quest]?.kind === 'dart'
+const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(() => ui.warn())
 
 export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),
@@ -47,6 +48,7 @@ export const stage1: Scene = {
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(dt, G.clock += dt)
+    thing.step(sim.crew, dt * run.rate, save.lap)
     const want = QUESTS[save.quest]?.kind ?? ''
     if (!peek) {
       watch(sim, dt * run.rate)
@@ -88,7 +90,7 @@ export const stage1: Scene = {
   draw(g) {
     const lair = evos.shown()
     if (lair) g.drawImage(place().art, 0, 0)
-    else render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting())
+    else render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
     if (G.fade > 0) title.draw(g, G.fade)
     else if (!lair) {
       if (G.bird > 0) shadow(g, G.bird)

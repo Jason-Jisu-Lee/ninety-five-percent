@@ -16,7 +16,7 @@ import { place, where } from '../place/place'
 
 const STEP = 1 / 60
 
-export type Member = { fly: Flight; cool: number; wind: number; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void }
+export type Member = { fly: Flight; cool: number; wind: number; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void; die(): void }
 type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; fell: boolean; lost: boolean; onward: boolean; firsts: Set<string> } }
 
 export function sim(lead?: Base) {

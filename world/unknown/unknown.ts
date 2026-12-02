@@ -1,0 +1,49 @@
+import { save } from '../../core/save/save'
+import type { Ctx } from '../../core/screen/canvas'
+import { QUESTS } from '../../data/game/quests'
+import { UNKNOWN as U } from '../../data/game/unknown'
+import { H, W } from '../../data/look/screen'
+import { wear } from '../dragonfly/sprite/sheet'
+import type { Member } from '../hunt/sim'
+import { R, strange } from './look'
+import { slash } from './slash'
+
+const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+const spot = (m: Member) => [m.fly.x, m.fly.y - m.fly.h * .7]
+
+export function unknown(warn: () => void) {
+  let phase = 0, x = 0, y = 0, ang = 0, t = 0
+  const fx = slash(), due = () => save.quest > QUESTS.findIndex(q => q.kind === U.after)
+  return {
+    step(crew: Member[], dt: number, lap: number) {
+      t += dt
+      fx.step(dt)
+      if (lap < U.at - U.warn) phase = 0
+      if (!phase && lap >= U.at - U.warn && due()) phase = 1, warn()
+      if (phase === 1 && lap >= U.at) {
+        const left = Math.random() < .5
+        ;[phase, x, y, ang] = [2, left ? -R : W + R, U.edge + Math.random() * (H - U.edge * 2), left ? 0 : Math.PI]
+      }
+      if (phase < 2 || phase > 3) return
+      const prey = crew.reduce<Member | null>((a, m) => !a || Math.hypot(spot(m)[0] - x, spot(m)[1] - y) < Math.hypot(spot(a)[0] - x, spot(a)[1] - y) ? m : a, null)
+      if (prey) ang = turn(ang + Math.max(-U.turn * dt, Math.min(U.turn * dt, turn(Math.atan2(spot(prey)[1] - y, spot(prey)[0] - x) - ang))))
+      else phase = 3
+      x += Math.cos(ang) * U.speed * dt
+      y += Math.sin(ang) * U.speed * dt
+      if (phase === 3 && (x < -R * 2 || x > W + R * 2 || y < -R * 2 || y > H + R * 2)) phase = 4
+      if (!prey || Math.hypot(spot(prey)[0] - x, spot(prey)[1] - y) > U.bite) return
+      fx.cut(spot(prey)[0], spot(prey)[1], ang, wear(save.color)(prey.fly.heading, prey.fly.frame)[0])
+      prey.die()
+    },
+    draw(g: Ctx) {
+      fx.under(g)
+      if (phase === 2 || phase === 3) strange(g, x, y, t)
+      fx.over(g)
+      if (!fx.flash()) return
+      g.globalAlpha = Math.min(.5, fx.flash() * 3.5)
+      g.fillStyle = '#ffffff'
+      g.fillRect(0, 0, W, H)
+      g.globalAlpha = 1
+    },
+  }
+}
