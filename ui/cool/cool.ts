@@ -11,11 +11,11 @@ import { note } from '../parts/note'
 import { box } from '../parts/panel'
 import { width } from '../text/text'
 
-const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10, GLOW = .3, PEAK = .8
-const LIST: [name: string, stat: Stat, key: 'cool' | 'wind', total: number][] = [['Dart', 'dart', 'cool', DART.cool], ['Second Wind', 'wind', 'wind', WIND.cool]]
+const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10, GLOW = .3, PEAK = .8, FLASH = .35
+const LIST: [name: string, stat: Stat, key?: 'cool' | 'wind', total?: number][] = [['Dart', 'dart', 'cool', DART.cool], ['Second Wind', 'wind', 'wind', WIND.cool], ['Wing Clip', 'clip']]
 
 export function cools() {
-  let x0 = -99, over = -1
+  let x0 = -99, over = -1, seen = 0, at = -9
   const owned = () => LIST.filter(([, stat]) => own(stat))
   return {
     hover(x: number, y: number) {
@@ -26,15 +26,24 @@ export function cools() {
     click: () => false,
     on: () => over >= 0,
     draw(g: Ctx, sim: Sim, edge: number) {
+      const steps = sim.crew.reduce((n, m) => n + m.steps, 0), now = performance.now() / 1000
+      if (steps > seen) at = now
+      seen = steps
+      const flash = clamp(1 - (now - at) / FLASH)
       x0 = edge + ROOM
-      owned().forEach(([name, , key, total], i) => {
-        const x = x0 + i * STEP, lone = sim.crew.length < 2, part = lone ? clamp(sim[key] / total) : 0
-        const lit = lone ? 0 : clamp(Math.max(...sim.crew.map(m => 1 - (total - m[key]) / GLOW)))
-        box(g, x, Y, SIZE, SIZE, lit ? blend(UI.line, UI.border, lit * PEAK) : UI.line, UI.panel)
+      owned().forEach(([name, , key, total = 1], i) => {
+        const x = x0 + i * STEP, lone = sim.crew.length < 2, part = key && lone ? clamp(sim[key] / total) : 0
+        const lit = key ? lone ? 0 : clamp(Math.max(...sim.crew.map(m => 1 - (total - m[key]) / GLOW))) : 0
+        box(g, x, Y, SIZE, SIZE, !key && flash ? blend(UI.line, UI.gold, flash) : lit ? blend(UI.line, UI.border, lit * PEAK) : UI.line, UI.panel)
         g.globalAlpha = part ? .45 : 1
         badge(g, name, x + 2, Y + 2)
         g.globalAlpha = 1
         if (part) sweep(g, x + 8, Y + 8, 7, 1, UI.text, 1 - part, false)
+        if (key || !flash) return
+        g.globalAlpha = flash * .35
+        g.fillStyle = UI.gold
+        g.fillRect(x + 1, Y + 1, SIZE - 2, SIZE - 2)
+        g.globalAlpha = 1
       })
     },
     tip(g: Ctx) {

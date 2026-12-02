@@ -15,7 +15,7 @@ import { wear } from '../../world/dragonfly/sprite/sheet'
 import { key } from '../parts/key'
 import { marks } from '../parts/marks'
 import { squeeze } from '../parts/squeeze'
-import { text } from '../text/text'
+import { pair } from '../text/pair'
 
 const MID = 60, GAP = 46, TILT = 15 * Math.PI / 180, HIT = 1.5, CUE = .86, TURN = .15, PRESS = .1, GONE = .12, SLIDE = 10, GLIDE = .6, STREAKS = [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]
 const k = PREY.fruitfly, MOUTH = DF.mouth * DF.scale + k.len / 2, A = [70, MID], B = [A[0] + GAP * Math.cos(TILT), MID - GAP * Math.sin(TILT)]
@@ -56,6 +56,6 @@ export function chain(g: Ctx, t: number) {
   g.drawImage(sprite, Math.round(fx) - half, Math.round(fy) - half)
   for (const [at, [x, y]] of [[HIT, A], [HIT2, B]] as const) {
     const s = t - at
-    if (s >= 0 && s < .7) text(g, num(own('power') * 2), Math.round(x) + 10, Math.round(y - 12 - s * 22), UI.gold, 'c', UI.panel)
+    if (s >= 0 && s < .7) pair(g, num(own('power') * 2), num(own('power')) + '+' + num(own('power')), Math.round(x) + 10, Math.round(y - 12 - s * 22))
   }
 }

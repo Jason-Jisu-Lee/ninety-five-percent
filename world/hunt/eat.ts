@@ -62,7 +62,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     return
   }
   if (s.bite > 0) return
-  const gold = s.extra > 0 || s.plus > 0 || s.twin, rise = !gold && s.clip % 2 && s.clip < 2 * EXTRA.clip ? own('clip') * mult : 0
+  const step = own('clip') > 0 && s.clip % 2 === 1 && s.clip < 2 * EXTRA.clip, base = own('power') * mult, math = (s.extra > 0 || s.plus > 0 || step) && bite > base ? num(base) + '+' + num(bite - base) : ''
   s.twin = !s.twin && Math.random() < own('twice')
   s.bite = s.twin ? EXTRA.twice : s.bite + FIGHT.bite / own('bite')
   s.extra = s.plus = 0
@@ -70,7 +70,8 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   s.clip++
   h.hp -= bite
   h.flash = .1
-  fx.hit(mx, my - fly.h * .7 - 10, num(bite - rise), gold ? UI.gold : UI.text, rise ? '+' + num(rise) : '')
+  s.steps += +step
+  fx.hit(mx, my - fly.h * .7 - 10, num(bite), UI.text, math)
   if (k.power && h.fights && k.sting && !h.struck && h.hp > 0 && h.hp <= k.sting) {
     h.struck = true
     if (strike()) return s.die()
