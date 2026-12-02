@@ -41,7 +41,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
 }
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, bite = (own('power') * (1 + s.extra) + s.plus) * (1 + +marked * own('lead') * EXTRA.mark), hit = Math.max(0, k.power - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), bite = (own('power') * (1 + s.extra) + s.plus + clip) * (1 + +marked * own('lead') * EXTRA.mark), hit = Math.max(0, k.power - own('armor'))
   const strike = () => {
     s.health -= hit
     s.hurt = FIGHT.flash
@@ -64,9 +64,10 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   if (s.bite > 0) return
   s.twin = !s.twin && Math.random() < own('twice')
   s.bite = s.twin ? EXTRA.twice : s.bite + FIGHT.bite / own('bite')
-  const bonus = s.extra > 0 || s.plus > 0 || marked && own('lead') > 0
+  const bonus = s.extra > 0 || s.plus > 0 || clip > 0 || marked && own('lead') > 0
   s.extra = s.plus = 0
   s.keen = false
+  s.clip++
   h.hp -= bite
   h.flash = .1
   fx.hit(mx, my - fly.h * .7 - 10, num(bite), bonus ? UI.gold : UI.text)

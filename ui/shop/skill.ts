@@ -27,7 +27,7 @@ import { chain, CHAIN } from './chain'
 
 type Act = {
   hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; pivot?: boolean; run?: number; perch?: number; gone?: boolean
-  bites?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
+  bites?: number[]; adds?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
 }
 
 const BW = 176, BH = 112, MID = 60, X = 394, Y = 44, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, SIT = 30, RISE = .35, LOW = Math.round(MID + FLY.height * .7), stage = ctx(mk(BW, BH))
@@ -41,6 +41,7 @@ const ACTS: Record<string, Act> = {
     },
   },
   'Perch Hunter': { hit: 2, bonus: 2, slide: 10, run: 2.9, perch: .9, foe: () => [124, -1.2], bar: t => t < .9 ? .8 + t * .22 : 1 - (t - .9) * .02 },
+  'Wing Clip': { hit: 1, bonus: 1, slide: 10, run: 5.2, bites: [0, .8, 1.6, 2.4, 3.2], adds: [0, 1, 1, 2, 2], foe: t => near(t, 1) },
   'Chain Dart': { hit: 9, bonus: 2, slide: 0, run: CHAIN, foe: () => [0, 0], scene: chain },
   'Dive Strike': { hit: .8, bonus: 2, slide: 26, rush: true, foe: () => [112, Math.PI] },
   'Refuel': { hit: 1.4, bonus: 1, slide: 10, gone: true, foe: t => near(t, 1.4), pop: [1.4, '+1'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
@@ -95,9 +96,9 @@ function frame(act: Act, t: number) {
     bar(stage, Math.round(fx), fy - 23, v, 18, v * 100 < STAMINA.tired ? FOREST.pink : UI.vigor)
   }
   if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 26 - (t - act.pop[0]) * 14), UI.vigor, 'c', UI.panel)
-  ;(act.bites ?? [0]).forEach(b => {
+  ;(act.bites ?? [0]).forEach((b, i) => {
     const s = t - act.hit - b, dx = act.bar ? 14 : 0
-    if (s >= 0 && s < .7) text(stage, num(own('power') * act.bonus), Math.round(ex) + dx, Math.round(ey - 12 - s * 22), UI.gold, 'c', UI.panel)
+    if (s >= 0 && s < .7) text(stage, num(own('power') * act.bonus + (act.adds?.[i] ?? 0)), Math.round(ex) + dx, Math.round(ey - 12 - s * 22), act.adds && !act.adds[i] ? UI.text : UI.gold, 'c', UI.panel)
   })
   return stage.canvas
 }

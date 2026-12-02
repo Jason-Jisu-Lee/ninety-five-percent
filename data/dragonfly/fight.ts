@@ -3,6 +3,6 @@ export const DART = { near: 30, far: 64, reach: .88, auto: .75, speed: 1.8, skid
 export const STREAK = { time: 10, step: .1 }
 export const AMBUSH = { near: 45, cone: 30 }
 export const WIND = { at: 10, add: 20, time: 1, cool: 100 }
-export const EXTRA = { grip: 2, mark: .5, twice: .15, tenth: 10, pack: 4 }
+export const EXTRA = { grip: 2, mark: .5, twice: .15, tenth: 10, pack: 4, clip: 2 }
 export const BLEED = { share: .05, time: 3, drip: .16, fall: 80, stain: .25 }
 export const AUTO ={ keep: .65, swap: .5, rested: 90 }
