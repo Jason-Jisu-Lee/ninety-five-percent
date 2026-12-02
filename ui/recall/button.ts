@@ -15,7 +15,7 @@ const INK: Record<string, string[]> = { '#': [UI.text, UI.gold], o: [UI.text, UI
 
 export const SPOT = [CX, CY, R + 2, R + 2]
 
-export function feastButton(press: () => void, drop: () => void, tap: () => void) {
+export function recallButton(press: () => void, drop: () => void, tap: () => void) {
   let hot = false
   const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1
   return {

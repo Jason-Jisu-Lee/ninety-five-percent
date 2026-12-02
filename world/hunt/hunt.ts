@@ -94,7 +94,7 @@ export function hunt(lead?: Sim) {
       bleed(s, dt, t)
       fx.step(dt)
     },
-    flock: () => s.crew.forEach(m => m.feast()),
+    flock: () => s.crew.forEach(m => m.home()),
     gone: () => s.crew.every(m => s.herd.onward ? m.fly.x >= W + FLY.gone : m.fly.x <= -FLY.gone),
   })
   s.crew.push(h)

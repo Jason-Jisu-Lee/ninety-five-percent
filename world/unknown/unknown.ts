@@ -1,3 +1,4 @@
+import { turn, wrap } from '../../core/math/angle'
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { QUESTS } from '../../data/game/quests'
@@ -8,7 +9,6 @@ import type { Member } from '../hunt/sim'
 import { R, strange } from './look'
 import { slash } from './slash'
 
-const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const spot = (m: Member) => [m.fly.x, m.fly.y - m.fly.h * .7]
 
 export function unknown(warn: () => void) {
@@ -26,7 +26,7 @@ export function unknown(warn: () => void) {
       }
       if (phase < 2 || phase > 3) return
       const prey = crew.reduce<Member | null>((a, m) => !a || Math.hypot(spot(m)[0] - x, spot(m)[1] - y) < Math.hypot(spot(a)[0] - x, spot(a)[1] - y) ? m : a, null)
-      if (prey) ang = turn(ang + Math.max(-U.turn * dt, Math.min(U.turn * dt, turn(Math.atan2(spot(prey)[1] - y, spot(prey)[0] - x) - ang))))
+      if (prey) ang = wrap(turn(ang, Math.atan2(spot(prey)[1] - y, spot(prey)[0] - x), U.turn * dt))
       else phase = 3
       x += Math.cos(ang) * U.speed * dt
       y += Math.sin(ang) * U.speed * dt

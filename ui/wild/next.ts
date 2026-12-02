@@ -5,8 +5,8 @@ import { barred } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { NEEDS } from '../../data/shop/open'
-import { WILD, type Wild } from '../../data/shop/wild'
+import { NEEDS } from '../../data/lair/open'
+import { WILD, type Wild } from '../../data/game/wild'
 import { foe } from '../enemy/card'
 import { demand } from '../parts/demand'
 import { details, DW } from '../parts/details'
@@ -16,7 +16,7 @@ import { card, GAP, PEEK, RISE, tall } from './card'
 const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280, BAR = 'Requires a second dragonfly', STAY = 1.5, FADE = 3
 const lacking = (w: Wild) => `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
 
-export const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
+const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
 const X = W - 8 - CW * 2 - GAP
 export const SLOTS = [X, H - PEEK, CW * 2 + GAP, PEEK - 4]
 const now = () => save.fed ? WILD[save.got] : undefined

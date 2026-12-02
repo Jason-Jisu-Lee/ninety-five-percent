@@ -1,7 +1,7 @@
 import { FIGHT } from '../../data/dragonfly/fight'
 import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
-import { ALSO, UPGRADES } from '../../data/shop/upgrades'
+import { ALSO, UPGRADES } from '../../data/lair/upgrades'
 import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'ninety-five-percent'

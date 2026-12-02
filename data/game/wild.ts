@@ -1,5 +1,5 @@
 import { cast, PREY, type Kind } from '../enemies/enemies'
-import { ENTRY, PLACES } from '../game/map'
+import { ENTRY, PLACES } from './map'
 
 export type Wild = { name: string; cost: number; stage: number; kind?: Kind }
 

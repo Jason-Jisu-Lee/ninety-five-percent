@@ -7,7 +7,7 @@ import { level, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
-import { GOALS } from '../../data/shop/open'
+import { GOALS } from '../../data/lair/open'
 import { DART, STREAK } from '../../data/dragonfly/fight'
 import { NEWS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
@@ -20,7 +20,7 @@ import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
 import { input } from './input'
 import { depart, halt, layers, story, title, top, ui } from './menus'
-import { ask, card, evos, fate, herald, mourn, omen, self } from './notices'
+import { ask, card, fate, herald, lair, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
@@ -39,7 +39,7 @@ export const stage1: Scene = {
     fate.update(dt)
     omen.update(dt)
     if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
-    const { sim } = run, peek = evos.viewing(), still = sim.away || evos.shown() && !peek
+    const { sim } = run, peek = lair.viewing(), still = sim.away || lair.shown() && !peek
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
@@ -76,7 +76,7 @@ export const stage1: Scene = {
     if (sim.herd.fell) mourn()
     sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
-    else if ((G.dusk += dt / DUSK) >= 1) sim.herd.onward ? onward() : (shed(), evos.open(0, () => (save.fed = true, herald(() => {
+    else if ((G.dusk += dt / DUSK) >= 1) sim.herd.onward ? onward() : (shed(), lair.open(0, () => (save.fed = true, herald(() => {
       restart(true)
       if (!save.told) [save.told, G.news] = [true, 0]
       if (darting()) G.back = -DUSK
@@ -88,11 +88,11 @@ export const stage1: Scene = {
     store()
   },
   draw(g) {
-    const lair = evos.shown()
-    if (lair) g.drawImage(place().art, 0, 0)
+    const home = lair.shown()
+    if (home) g.drawImage(place().art, 0, 0)
     else render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
     if (G.fade > 0) title.draw(g, G.fade)
-    else if (!lair) {
+    else if (!home) {
       if (G.bird > 0) shadow(g, G.bird)
       ui.draw(g, run.paused, run.sim, run.sim.chain, 1 - run.sim.since / STREAK.time, darting() && !save.fed ? -1 : Math.min(born(), G.back))
       if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
@@ -109,7 +109,7 @@ export const stage1: Scene = {
     const dark = shade.n
     shade.n = 0
     if (G.fade > 0) title.over(g, k, G.fade, dark)
-    glow(g, k, evos.shown() ? 0 : G.fade > 0 ? G.fade : 1, dark)
+    glow(g, k, lair.shown() ? 0 : G.fade > 0 ? G.fade : 1, dark)
     reveal(g, k)
   },
   ...input,

@@ -8,7 +8,7 @@ import { flyCard } from '../../ui/fly/card'
 import { moltPick } from '../../ui/molt/pick'
 import { dialog } from '../../ui/parts/dialog'
 import { story } from '../../ui/parts/story'
-import { shop } from '../../ui/shop/shop'
+import { lairScreen } from '../../ui/lair/lair'
 import type { Prey } from '../creatures/prey'
 import { restart, run } from './run'
 import { G } from './state'
@@ -18,7 +18,7 @@ const caught = () => Object.values(save.caught).reduce((a, b) => a + b, 0)
 const pool = (run: number) => [...START.lines, ...save.best > 0 ? [`Best run so far: ${Math.round(save.best).toLocaleString('en-US')} lifeblood`] : [], ...caught() ? [`${caught().toLocaleString('en-US')} prey caught, all time`] : [], ...run > 1 ? [`Run ${run}`] : []]
 let after = () => {}
 
-export const ask = dialog(), card = enemyCard(), self = flyCard(), genes = moltPick(), evos = shop()
+export const ask = dialog(), card = enemyCard(), self = flyCard(), molt = moltPick(), lair = lairScreen()
 
 const calls = [0, .6].map(edge => story([LINE], () => after(), edge, edge, READ))
 export const omen = { on: () => calls.some(c => c.on()), next: () => calls.forEach(c => c.next()), update: (dt: number) => calls.forEach(c => c.update(dt)), draw: (g: Ctx) => calls.forEach(c => c.draw(g)) }
@@ -34,7 +34,7 @@ export const fate = story([['All of your dragonflies have fallen', .8, 'You have
   run.sim.away = true
   G.dusk = 1
   shed()
-  evos.open(0, () => herald(() => restart(true)))
+  lair.open(0, () => herald(() => restart(true)))
 }, 0, 0, 5)
 
 export function mourn() {

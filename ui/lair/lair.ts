@@ -4,7 +4,7 @@ import { afford, buy, level, price, progress, store } from '../../core/save/save
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES } from '../../data/shop/open'
+import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES } from '../../data/lair/open'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -25,7 +25,7 @@ const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE 
 const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 6
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
-export function shop(peek = import.meta.env.DEV) {
+export function lairScreen(peek = import.meta.env.DEV) {
   let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T

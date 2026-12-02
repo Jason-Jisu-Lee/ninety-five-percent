@@ -5,7 +5,7 @@ import type { Tool } from '../../ui/dev/console'
 import { skip } from '../../ui/quest/quest'
 import { PLACES } from '../../data/game/map'
 import { settle, where } from '../place/place'
-import { evos } from './notices'
+import { lair } from './notices'
 import { restart, run } from './run'
 
 const SLOT = 'ninety-five-percent-dev', said = { word: '', until: 0 }
@@ -26,8 +26,8 @@ export const tools: Tool[] = import.meta.env.DEV ? [
     save.points += 5000
   }],
   [() => 'Refill', () => Object.assign(run.sim, { stamina: 100, health: own('health') })],
-  [() => 'Shop', () => evos.open(0)],
-  [() => 'Evo', () => evos.open(1)],
+  [() => 'Shop', () => lair.open(0)],
+  [() => 'Evo', () => lair.open(1)],
   [() => 'Die', () => run.sim.die()],
   [() => PLACES[where.stage - 1], () => {
     where.stage = where.stage % PLACES.length + 1

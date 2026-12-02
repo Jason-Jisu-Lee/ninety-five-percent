@@ -4,8 +4,8 @@ import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { barred, lacks, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
 import { RECALL } from '../../data/game/map'
-import { NEEDS } from '../../data/shop/open'
-import { WILD } from '../../data/shop/wild'
+import { NEEDS } from '../../data/lair/open'
+import { WILD } from '../../data/game/wild'
 import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
 import { hud } from '../../ui/hud/hud'
@@ -13,7 +13,7 @@ import { settings } from '../../ui/settings/settings'
 import { tough } from '../hunt/tough'
 import { where } from '../place/place'
 import { tools } from './dev'
-import { ask, card, evos, genes, herald, self } from './notices'
+import { ask, card, herald, lair, molt, self } from './notices'
 import { restart, run } from './run'
 import { G } from './state'
 
@@ -46,9 +46,9 @@ export const opts = settings(leave, () => {
   G.fade = 1
   run.paused = false
 })
-export const layers = [ask, evos, genes, card, self, opts], top = () => layers.find(l => l.shown())
-export const halt = () => layers.some(l => l !== card && l !== self && l.shown() && !(l === evos && evos.viewing()))
-const flee = () => run.sim.away || (sound('feast'), progress('feast'), run.sim.flock())
+export const layers = [ask, lair, molt, card, self, opts], top = () => layers.find(l => l.shown())
+export const halt = () => layers.some(l => l !== card && l !== self && l.shown() && !(l === lair && lair.viewing()))
+const flee = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 const FIRST = 'This will reset the run. Continue?'
 export const depart = () => save.fed ? flee() : ask.open([FIRST], [["Let's go!", flee], ["I'll stay a bit longer", () => {}]])
 export const ui = hud(() => {
@@ -63,7 +63,7 @@ export const ui = hud(() => {
   const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
   warn ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
-}, tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && evos.open(0, undefined, true)), () => genes.open())
+}, tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && lair.open(0, undefined, true)), () => molt.open())
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

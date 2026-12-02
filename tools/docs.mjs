@@ -29,38 +29,29 @@ function enemies(file) {
   }))
 }
 
-function shop(file) {
+function lair(file) {
   const tabs = [], none = /^\(?placeholder\)?$/, bad = (line, why) => Error(`docs/Lair.md: "${line}" ${why}`)
-  let shop = '', tab = null, fresh = false, tier = 0, rows = 0
-  const prices = (line, cell) => {
-    const cost = cell.split(',').map(n => +n)
-    if (cost.some(n => !(n > 0))) throw bad(line, 'needs its prices as numbers with commas between them')
-    return cost
-  }
+  let side = '', tab = null, fresh = false, tier = 0, rows = 0
   const add = (line, name, text = '', price = '') => {
     if (!tab || !name) throw bad(line, 'must sit under a category and start with the name of the upgrade')
-    tab.items.push({ name, text: text.replace(/ *\(placeholder\)$/, ''), off: none.test(price) || text.endsWith('(placeholder)'), tier, cost: price && !none.test(price) ? prices(line, price) : [] })
+    const cost = price && !none.test(price) ? price.split(',').map(n => +n) : []
+    if (cost.some(n => !(n > 0))) throw bad(line, 'needs its prices as numbers with commas between them')
+    tab.items.push({ name, text, off: none.test(price), tier, cost })
     fresh = false
   }
   for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const line = raw.replace(/^[#>-]+ +/, '').trim(), at = line.indexOf(':'), cells = line.split('|').slice(1, -1).map(c => c.trim())
+    const line = raw.replace(/^[#>-]+ +/, '').trim(), cells = line.split('|').slice(1, -1).map(c => c.trim())
     rows = line[0] === '|' ? rows + 1 : 0
     if (!line || /^\(.*\)$/.test(line)) continue
-    if (/^(Lair|Evolution|Blood shop|Evolution shop)$/.test(line)) [shop, tab] = [line[0] === 'E' ? 'Evolution shop' : 'Blood shop', null]
-    else if (line === 'Notes') shop = ''
-    else if (!shop) continue
+    if (/^(Lair|Evolution)$/.test(line)) [side, tab] = [line, null]
+    else if (line === 'Notes') side = ''
+    else if (!side) continue
     else if (rows) rows > 1 && cells.some(c => /[^-: ]/.test(c)) && add(line, ...cells)
     else if (tab && /^Tier \d$/.test(line)) tier = +line.slice(5)
-    else if (/^Cost:/.test(line)) {
-      const last = tab?.items.at(-1)
-      if (!last || fresh) throw bad(line, 'must sit under an upgrade')
-      last.cost = prices(line, line.slice(5))
-    }
-    else if (at > 0 && tab) add(line, line.slice(0, at).trim(), line.slice(at + 1).trim())
     else if (fresh) [tab.note, fresh] = [line, false]
-    else tabs.push(tab = { shop, name: line, note: '', items: [] }), [fresh, tier] = [true, 0]
+    else tabs.push(tab = { side, name: line, note: '', items: [] }), [fresh, tier] = [true, 0]
   }
-  if (!tabs.length) throw Error('docs/Lair.md: no shop found. A shop starts with a line reading "Lair" or "Evolution"')
+  if (!tabs.length) throw Error('docs/Lair.md: nothing found. The upgrades start under a line reading "Lair" or "Evolution"')
   return tabs
 }
 
@@ -68,7 +59,7 @@ const rows = v => Array.isArray(v) ? '[\n' + v.map(x => '  ' + JSON.stringify(x)
   : '{\n' + Object.entries(v).map(([k, x]) => `  ${JSON.stringify(k)}: ${JSON.stringify(x)}`).join(',\n') + '\n}\n'
 
 export function sync(root) {
-  for (const [doc, out, read] of [['enemies', 'data/enemies/list.json', enemies], ['Lair', 'data/shop/list.json', shop]]) {
+  for (const [doc, out, read] of [['enemies', 'data/enemies/list.json', enemies], ['Lair', 'data/lair/list.json', lair]]) {
     const from = join(root, 'docs', doc + '.md'), to = join(root, out)
     if (!existsSync(from)) continue
     const made = rows(read(from))

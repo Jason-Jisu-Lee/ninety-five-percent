@@ -1,6 +1,6 @@
 import { cast, PREY, type Kind } from '../../data/enemies/enemies'
-import { BARRED, NEEDS } from '../../data/shop/open'
-import { WILD, type Wild } from '../../data/shop/wild'
+import { BARRED, NEEDS } from '../../data/lair/open'
+import { WILD, type Wild } from '../../data/game/wild'
 import { afford, level, save, spend, store } from './save'
 
 const top = (stage: number) => cast(stage).reduce((a, b) => PREY[b].unlock > PREY[a].unlock ? b : a)

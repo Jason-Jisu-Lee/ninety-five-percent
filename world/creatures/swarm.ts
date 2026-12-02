@@ -10,7 +10,7 @@ import { errand, type Prey } from './prey'
 
 const FAR = { x: -999, y: -999 }
 
-export type Mist = { kind: Kind; x: number; y: number; from: number; until: number; done: boolean }
+type Mist ={ kind: Kind; x: number; y: number; from: number; until: number; done: boolean }
 
 export function swarm(kinds: Kind[]) {
   const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number; lure?: boolean }[] = []

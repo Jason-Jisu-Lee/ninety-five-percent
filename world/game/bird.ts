@@ -9,7 +9,7 @@ import { H, W } from '../../data/look/screen'
 import type { hunt } from '../hunt/hunt'
 import { G } from './state'
 
-const half = ctx(mk(W / 2, H / 2)), OUTLINE = [...WING, ...WING.slice(1, -1).reverse().map(([x, y]) => [x, -y])]
+const half = ctx(mk(W / 2, H / 2), { willReadFrequently: true }), OUTLINE = [...WING, ...WING.slice(1, -1).reverse().map(([x, y]) => [x, -y])]
 const [fx, fy] = B.from, [tx, ty] = B.to, heading = Math.atan2(ty - fy, tx - fx)
 const at = (t: number) => {
   const u = (t - B.shadow) / B.pass

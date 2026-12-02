@@ -7,7 +7,7 @@ export default {
   thump: { n: 'v10 k', peak: .19246 },
   tired: { n: 'v6 k', tone: 700, peak: .08 },
   quest: { a: '@1 v9 x10 l32 o5 c e g >c8', ring: .25, peak: .135 },
-  feast: { wave: wings, peak: .277 },
+  flight: { wave: wings, peak: .277 },
   hover: { wave: blip, peak: .07 },
   tap: { wave: knock, peak: .12 },
   cork: { wave: cork, peak: .12 },

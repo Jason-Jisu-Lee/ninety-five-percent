@@ -16,7 +16,7 @@ import { place, where } from '../place/place'
 
 const STEP = 1 / 60
 
-export type Member = { fly: Flight; cool: number; wind: number; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; feast(): void; die(): void }
+export type Member = { fly: Flight; cool: number; wind: number; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; home(): void; die(): void }
 type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; fell: boolean; lost: boolean; onward: boolean; firsts: Set<string> } }
 
 export function sim(lead?: Base) {
@@ -26,7 +26,12 @@ export function sim(lead?: Base) {
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, away: false,
     aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, keen: false, miss: 9, boost: 0, cool: 0, tight: 0, chain: 0, since: 99, clip: 0, steps: 0, lift: null as { r: Perch; d: number; h: number } | null,
   }
-  const others = () => crew.filter(m => m.fly !== fly), full = (p: Prey) => others().filter(m => m.held === p).length >= (own('pack') ? EXTRA.pack : 1)
+  const others = () => crew.filter(m => m.fly !== fly)
+  const full = (p: Prey) => {
+    let n = 0
+    for (const m of crew) if (m.fly !== fly && m.held === p) n++
+    return n >= (own('pack') ? EXTRA.pack : 1)
+  }
   const gap = (o: Perch) => Math.hypot(o.x - fly.x, o.y - fly.y), ahead = (d: number) => [fly.x + Math.cos(fly.ang) * d * DF.scale, fly.y + Math.sin(fly.ang) * d * DF.scale]
   const span = () => s.mark ? Math.hypot(s.mark.x - ahead(DF.headAt)[0], s.mark.y - ahead(DF.headAt)[1]) : 0
   const fit = () => {
@@ -46,7 +51,7 @@ export function sim(lead?: Base) {
   const h = Object.assign(s, {
     gap, ahead, span, fit, behind, toward,
     gripped: full,
-    taken: (p: Prey) => full(p) || others().some(m => m.mark === p && m.held !== p),
+    taken: (p: Prey) => full(p) || crew.some(m => m.fly !== fly && m.mark === p && m.held !== p),
     sent() {
       const p = s.herd.mark, free = crew.filter(m => !m.held && !m.away && !m.rest), far = (m: Member) => Math.hypot(m.fly.x - p!.x, m.fly.y - p!.y)
       if (!p || own('pack')) return !!p && free.some(m => m.fly === fly)
@@ -73,7 +78,7 @@ export function sim(lead?: Base) {
       s.held = null
       if (p && !crew.some(m => m.held === p)) [p.free, p.bleed] = [FIGHT.free, own('bleed') * BLEED.time]
     },
-    feast() {
+    home() {
       h.drop()
       Object.assign(s, { away: true, mark: null, rest: null })
       Object.assign(fly, { perched: false, out: true })

@@ -7,7 +7,7 @@ export const mk = (w: number, h: number) => {
   return c
 }
 
-export const ctx = (c: HTMLCanvasElement) => c.getContext('2d')!
+export const ctx = (c: HTMLCanvasElement, o?: CanvasRenderingContext2DSettings) => c.getContext('2d', o)!
 
 export const exact = (g: Ctx) => {
   const m = g.getTransform()

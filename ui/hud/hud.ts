@@ -11,7 +11,7 @@ import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
 import { cools } from '../cool/cool'
 import { devConsole, type Tool } from '../dev/console'
-import { feastButton, SPOT } from '../feast/button'
+import { recallButton, SPOT } from '../recall/button'
 import { mistCard } from '../mist/card'
 import { meter } from '../molt/meter'
 import { nav } from '../nav/nav'
@@ -27,12 +27,12 @@ import { picker } from '../track/picker'
 import { nextWild } from '../wild/next'
 import { now } from '../track/track'
 
-const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
+const GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void, molt: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), parts = [levels, songs, bar, meal, wild, fill, cd], change = gain(), mist = mistCard()
+export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void, molt: () => void) {
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), parts = [levels, songs, bar, home, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
-  const live = (p: typeof parts[number]) => p !== meal || age() >= 0
+  const live = (p: typeof parts[number]) => p !== home || age() >= 0
   return {
     close: wild.close,
     balk: wild.balk,
@@ -47,7 +47,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       return on || held
     },
     click: (x: number, y: number, b = 0) => dev.click(x, y) || parts.some(p => live(p) && p.click(x, y)) || mist.click(x, y, b),
-    lift: () => (dev.lift(), meal.lift()),
+    lift: () => (dev.lift(), home.lift()),
     draw(g: Ctx, paused: boolean, sim?: Sim, bonus = 0, left = 0, born = 9) {
       const u = age()
       if (u >= 0 && u < .3 && !out) sound('cork')
@@ -63,7 +63,7 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       look(g)
       bar.draw(g, paused, silent())
       now(g, W - 73)
-      if (out) pop(g, u, meal.draw, SPOT)
+      if (out) pop(g, u, home.draw, SPOT)
       songs.draw(g)
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
