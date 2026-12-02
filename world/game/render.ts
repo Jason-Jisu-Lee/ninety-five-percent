@@ -24,6 +24,7 @@ import type { hunt } from '../hunt/hunt'
 import type { Member } from '../hunt/sim'
 import { glints } from '../place/glints'
 import { place } from '../place/place'
+import { stems } from '../place/stems'
 
 function pose(m: Member) {
   const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean)
@@ -38,14 +39,16 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   fx.litter(g)
   const seen = alone ? [] : prey.list
   for (const p of seen) drawPrey(g, p, clock, true)
-  const fog = prey.mist
-  if (fog && !alone) specks(g, fog.x, fog.y, clock, Math.min(1, (clock - fog.from) / MIST.show, (fog.until - clock) / MIST.hide))
+  const fog = prey.mist, reeds = stems(place())
   for (const c of crew) g.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
+  reeds.under(g)
+  if (fog && !alone) specks(g, fog.x, fog.y, clock, Math.min(1, (clock - fog.from) / MIST.show, (fog.until - clock) / MIST.hide))
   for (const p of seen) drawPrey(g, p, clock)
   const drawn = new Set<Prey>()
   for (const c of crew) {
     const h = c.m.held
     g.drawImage(c.spr, c.x - c.half, c.y - c.half)
+    reeds.over(g, c.x, c.y, c.m.fly.y)
     if (!h || drawn.has(h)) continue
     drawn.add(h)
     drawPrey(g, h, clock)
