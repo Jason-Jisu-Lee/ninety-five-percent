@@ -147,7 +147,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
         g.fillRect(BAR, TOP + Math.round((span - size) * top / room()), 2, size)
       }
       if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '', px, py)
-      if (tip) note(g, [tip[5]], Math.min(tip[0] - 3, W - width(tip[5]) - 14), tip[4])
+      if (tip) note(g, tip[5].split('. '), Math.min(tip[0] - 3, W - Math.max(...tip[5].split('. ').map(width)) - 14), tip[4], false, false, undefined, true)
       if (pin && on && short(on.name).length) note(g, [needs(on.name)], cell(hot)[0] + CW, cell(hot)[1] + CH + 2, true)
       if (body()) table.tip(g)
       if (tabs().some(t => veiled(t.name))) text(g, SECRET, LX, H - 14, FOREST.pink)

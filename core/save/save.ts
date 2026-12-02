@@ -1,7 +1,7 @@
 import { FIGHT } from '../../data/dragonfly/fight'
 import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
-import { ALSO, UPGRADES } from '../../data/lair/upgrades'
+import { ALSO, FLAT, UPGRADES } from '../../data/lair/upgrades'
 import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'ninety-five-percent'
@@ -27,7 +27,7 @@ export const afford = (cost = Infinity) => purse() >= cost
 export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost), bought: save.bought + 1 })
 export const level = (name: string) => save.levels[name] ?? 0
 export const price = (name = '') => UPGRADES[name]?.[2][level(name)]
-export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * (SHARE.includes(UPGRADES[name][0]) ? BASE[UPGRADES[name][0]] : 1) : 0
+export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * (SHARE.includes(UPGRADES[name][0]) && !FLAT.includes(name) ? BASE[UPGRADES[name][0]] : 1) : 0
 
 export const strain: Partial<Record<Stat, number>> = { ...kin }
 export const morph = { n: 0, ...was }
