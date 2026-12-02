@@ -11,13 +11,12 @@ import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
 import { cools } from '../cool/cool'
 import { devConsole, type Tool } from '../dev/console'
-import { evolveButton } from '../evolve/button'
-import { ribbon } from '../evolve/ribbon'
 import { feastButton, SPOT } from '../feast/button'
 import { mistCard } from '../mist/card'
 import { meter } from '../molt/meter'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
+import { ribbon } from '../parts/ribbon'
 import { soundBox } from '../nav/sound'
 import { pop } from '../quest/pop'
 import { flash, life, owing } from '../hint/life'
@@ -31,9 +30,9 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'feast'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, feast: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void, molt: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), end = ribbon(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay, 0), evo = evolveButton(end.begin), parts = [levels, songs, bar, meal, evo, wild, fill, cd], change = gain(), mist = mistCard()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), meal = feastButton(feast, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), parts = [levels, songs, bar, meal, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
-  const live = (p: typeof parts[number]) => p === meal ? age() >= 0 : p !== evo || evo.on()
+  const live = (p: typeof parts[number]) => p !== meal || age() >= 0
   return {
     close: wild.close,
     balk: wild.balk,
@@ -65,12 +64,10 @@ export function hud(pause: () => void, options: () => void, feast: () => void, s
       bar.draw(g, paused, silent())
       now(g, W - 73)
       if (out) pop(g, u, meal.draw, SPOT)
-      if (evo.on()) evo.draw(g)
       songs.draw(g)
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
       cd.tip(g)
-      end.draw(g, paused)
       dread.draw(g, paused)
       dev.draw(g)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)

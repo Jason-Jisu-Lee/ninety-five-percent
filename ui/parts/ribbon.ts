@@ -4,12 +4,12 @@ import { UI } from '../../data/look/palette'
 import { W } from '../../data/look/screen'
 import { text } from '../text/text'
 
-const SAY = ["You've completed the demo version", 'Please wait for further updates in early 2027'], WAIT = .4, STAY = 7, EDGE = .25, FADE = .3, MID = 178, HALF = 31
+const EDGE = .25, FADE = .3, MID = 178, HALF = 31
 
-export function ribbon(say = SAY, ink = UI.gold, stay = STAY, wait = WAIT) {
+export function ribbon(say: string[], ink: string, stay: number) {
   let u = stay, last = 0
   return {
-    begin: () => void (u = -wait),
+    begin: () => void (u = 0),
     draw(g: Ctx, paused: boolean) {
       const now = performance.now() / 1000
       if (u < stay && !paused) u += Math.min(.05, now - last)

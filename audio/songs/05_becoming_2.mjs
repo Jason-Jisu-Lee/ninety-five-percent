@@ -2,7 +2,7 @@ const guitarEq = [['pk', 110, 1.2, 3], ['pk', 220, 1.5, 2], ['pk', 1800, .9, -4]
 
 export default {
   title: 'Becoming II',
-  bpm: 78,
+  bpm: 136.5,
   rt: 2.4,
   cut: 4224,
   fade: 12,
