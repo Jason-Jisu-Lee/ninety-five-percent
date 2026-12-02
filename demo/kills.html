@@ -1,25 +1,22 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Mysterious being: kills</title>
+<title>Mysterious being: slash</title>
 <link rel="icon" href="data:,">
 <style>
 html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.45 ui-monospace,Consolas,monospace}
-main{width:1464px;margin:0 auto;padding:18px 0 60px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
-header{grid-column:1/3}
+main{width:1080px;margin:0 auto;padding:18px 0 60px}
 h1{font-size:20px;color:#c9a45c;margin:0 0 6px}
 p{margin:0 0 4px;color:#c9c0b2}
-section{margin-top:22px}
-h2{font-size:18px;margin:0 0 2px;color:#e9e2d4}
-h2 b{color:#c9a45c;margin-right:10px}
-canvas{display:block;width:720px;height:404px;image-rendering:pixelated;margin-top:8px;border:2px solid #33403c;background:#000}
+canvas{display:block;width:1080px;height:606px;image-rendering:pixelated;margin-top:10px;border:2px solid #33403c;background:#000}
+nav{margin-top:10px}
+button{border:2px solid #c9c0b2;background:#100d0b;color:#8f877b;font:inherit;padding:6px 14px;margin-right:6px;cursor:pointer}
+button.on{border-color:#c9a45c;color:#c9a45c}
 </style>
 <script>Storage.prototype.setItem = () => {}</script>
 <main>
-<header>
-<h1>Mysterious being: 4 ways to kill</h1>
-<p>Look 1 (Shadow) comes in at 70 cm/s and kills three dragonflies, one after another. Each loop is 6.5 seconds.</p>
-<p>The dragonflies try to flee once it is close, at their own speed, which is not enough.</p>
-</header>
+<h1>Slash, improved</h1>
+<p>It comes in at 70 cm/s and cuts three dragonflies. Each one splits cleanly in two: the halves tumble apart, sink toward the water and leave a ripple.</p>
+<p>The buttons under the picture switch between the six looks, so each can be judged at full speed.</p>
 </main>
 <script type="module" src="./kills.ts"></script>
