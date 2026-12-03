@@ -1,0 +1,125 @@
+import { WING } from '../data/dragonfly/colors'
+import { FOREST as C } from '../data/look/palette'
+import { bands, INK, line, oval, pair, type Dot } from '../world/creatures/strokes'
+
+const AMBER = '#d9952f'
+
+function wing(dot: Dot, s: number, f: number, a0: number, c0: number, long: number, back: number, chord: number, col: string, edge = col) {
+  for (let j = chord; j >= 0; j -= .5) line(dot, a0 - j * .3, s * c0, a0 - back * f - j, s * (c0 + (long - j * .45) * f), j < .5 ? edge : col, true)
+}
+
+export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
+  cicada(dot, f) {
+    if (f > .35) pair(s => {
+      wing(dot, s, f, 0, 2, 4.5, 2.5, 2, WING.fill)
+      wing(dot, s, f, 2.2, 2, 7.5, 2, 2.6, WING.fill, AMBER)
+    })
+    oval(dot, -2.6, 0, 3.4, 2.2, bands('#2a3222', '#55683a', 1.2))
+    oval(dot, 1.4, 0, 2, 2.6, '#2a3222')
+    pair(s => line(dot, .4, s * 1.2, 2.6, s * 1.2, '#9cc24a'))
+    line(dot, 3.6, -2.4, 3.6, 2.4, '#3a4630')
+    pair(s => dot(3.8, s * 2.6, C.red))
+    if (f && f <= .35) pair(s => {
+      line(dot, 1.5, s * 2.4, -7, s * 1.6, WING.fill, true)
+      line(dot, 1.5, s * 1.6, -7, s * .8, WING.fill, true)
+      line(dot, 2, s * 2.8, -3, s * 2.6, AMBER, true)
+    })
+  },
+  locust(dot, f) {
+    if (f > .35) pair(s => {
+      wing(dot, s, f, 0, 1.2, 6.5, 3.5, 4.5, '#f2e6a8')
+      wing(dot, s, f, 2.5, 1.2, 7, 2, 1, '#9c7a3e')
+    })
+    pair(s => {
+      line(dot, 0, s * 1.4, -2.5, s * 3.4, '#a37f42')
+      line(dot, -2.5, s * 3.4, -7.5, s * 2, '#7a5c2e')
+    })
+    oval(dot, -1.5, 0, 5.5, 1.4, bands('#d8b66c', '#b08a48', 1.5))
+    line(dot, -6, 0, 1, 0, '#8a6a36')
+    oval(dot, 4, 0, 1.6, 1.7, '#b08a48')
+    oval(dot, 5.8, 0, 1, 1.4, '#d8b66c')
+    pair(s => {
+      dot(6, s * 1.4, INK)
+      line(dot, 6.6, s * .6, 9, s * 2.2, '#7a5c2e', true)
+    })
+  },
+  mantis(dot, f) {
+    if (f > .35) pair(s => wing(dot, s, f, -1.5, 1.5, 7, 3, 4, '#d6f0b4', '#a6e07a'))
+    pair(s => {
+      line(dot, -1, s, -3.5, s * 4, '#3f7a34', true)
+      line(dot, .5, s, 1.5, s * 3.6, '#3f7a34', true)
+    })
+    oval(dot, -4.5, 0, 4.4, 1.7, '#6cbf4a')
+    line(dot, -8.5, 0, -1, 0, '#a6e07a')
+    for (const c of [-.5, 0, .5]) line(dot, -.5, c, 4.5, c, '#4d9a3a')
+    pair(s => {
+      line(dot, 4, s * .8, 5.5, s * 3.2, '#6cbf4a')
+      line(dot, 5.5, s * 3.2, 8.5, s * 1.4, '#a6e07a')
+      dot(8, s * .8, '#a6e07a')
+    })
+    oval(dot, 5.8, 0, .8, 1.5, '#6cbf4a')
+    pair(s => dot(6, s * 1.8, '#e6ff7a'))
+  },
+  waterbug(dot, f) {
+    if (f > .35) pair(s => wing(dot, s, f, 0, 3, 6.5, 2.5, 3.5, WING.fill, '#a08a62'))
+    pair(s => {
+      line(dot, -1, s * 3, -4.5, s * 5.5, '#4a3524', true)
+      line(dot, 1, s * 3, 1.5, s * 5.2, '#4a3524', true)
+      line(dot, 3.4, s * 2, 6.6, s * 3.6, '#5c432c')
+      line(dot, 6.6, s * 3.6, 8, s * 1.4, '#8a6a44')
+    })
+    oval(dot, -1.5, 0, 5, 3.5, (a, c) => Math.abs(c) > 2.6 || a < -5.4 ? '#a08a62' : '#6e5236')
+    line(dot, -6, 0, 0, 0, '#4a3524')
+    pair(s => line(dot, 0, 0, 2.6, s * 2.6, '#4a3524'))
+    oval(dot, 4, 0, 1, 1.7, '#4a3524')
+    pair(s => dot(4.4, s * 1.6, INK))
+  },
+  hornet(dot, f) {
+    if (f) pair(s => {
+      wing(dot, s, f, 1.4, 1.4, 5.5, 5, 1.6, C.husk)
+      wing(dot, s, f, 2.4, 1.4, 7, 4.5, 1.6, C.husk, AMBER)
+    })
+    oval(dot, -4, 0, 3.6, 2.1, bands(C.yellow, '#6a2c16', 1.4))
+    dot(-8, 0, INK)
+    dot(-.2, 0, INK)
+    oval(dot, 1.8, 0, 1.9, 1.9, '#6a2c16')
+    oval(dot, 4.5, 0, 1.2, 1.7, '#e8843a')
+    pair(s => dot(4.8, s * 1.6, INK))
+  },
+  stagbeetle(dot, f) {
+    const open = f > .35
+    if (open) pair(s => wing(dot, s, f, 0, 2.6, 7, 2.5, 3.5, C.husk))
+    pair(s => {
+      line(dot, 1.5, s * 2.6, 2.5, s * 4.4, '#33180f', true)
+      line(dot, -1, s * 2.8, -1.5, s * 4.6, '#33180f', true)
+      line(dot, -3.5, s * 2.6, -5.5, s * 4.2, '#33180f', true)
+    })
+    oval(dot, -2.6, 0, 4, 2.9, open ? '#33180f' : '#6a2e1e')
+    if (open) pair(s => oval(dot, -1.6, s * 3.6, 3.2, 1, '#6a2e1e'))
+    else line(dot, -6.4, 0, 1, 0, '#33180f')
+    oval(dot, 2.2, 0, 1.4, 2.7, '#4a2016')
+    oval(dot, 4, 0, 1, 2.2, '#33180f')
+    pair(s => {
+      line(dot, 4.6, s * 1.8, 7.6, s * 3, '#c4532f')
+      line(dot, 7.6, s * 3, 9.4, s * 1.2, '#c4532f')
+      dot(6.8, s * 1.6, '#c4532f')
+    })
+  },
+  rhinobeetle(dot, f) {
+    const open = f > .35
+    if (open) pair(s => wing(dot, s, f, 0, 3.6, 8.5, 3, 4.5, C.husk))
+    pair(s => {
+      line(dot, 2.5, s * 3.4, 4, s * 5.6, '#1c1210', true)
+      line(dot, -1, s * 4, -1.5, s * 6, '#1c1210', true)
+      line(dot, -4.5, s * 3.6, -7, s * 5.4, '#1c1210', true)
+    })
+    oval(dot, -3.2, 0, 5, 4.1, open ? '#2e1810' : (a, c) => Math.abs(c) > 1.2 && Math.abs(c) < 2.4 && a > -6.5 && a < -.5 ? '#7a4426' : '#472618')
+    if (open) pair(s => oval(dot, -2.2, s * 4.8, 4, 1.2, '#472618'))
+    else line(dot, -8, 0, 1.5, 0, '#1c1210')
+    oval(dot, 3, 0, 2, 3.5, '#2e1810')
+    line(dot, 2.4, 0, 4.6, 0, '#7a4426')
+    oval(dot, 5.4, 0, 1, 1.5, '#1c1210')
+    for (const c of [-.5, 0, .5]) line(dot, 5.5, c, 9.5, c, '#2e1810')
+    pair(s => line(dot, 9.5, 0, 11, s * 1.5, '#2e1810'))
+  },
+}
