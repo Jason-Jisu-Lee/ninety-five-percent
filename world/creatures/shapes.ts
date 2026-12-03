@@ -1,9 +1,10 @@
 import { WING } from '../../data/dragonfly/colors'
 import { FOREST as C } from '../../data/look/palette'
 import { BUGS } from './bugs'
-import { bands, INK, line, oval, pair, type Dot } from './strokes'
+import { MARSH, type Shape } from './marsh'
+import { bands, INK, line, oval, pair } from './strokes'
 
-export const SHAPES: Record<string, (dot: Dot, f: number, t: number) => void> = {
+export const SHAPES: Record<string, Shape> = {
   mayfly(dot, f) {
     pair(s => line(dot, -3, s * .3, -9, s * 2.2, '#f1ecc4', true))
     if (f) pair(s => oval(dot, 1.2, s * (1 + 3 * f), 1.7, 3 * f, WING.fill, true))
@@ -34,4 +35,5 @@ export const SHAPES: Record<string, (dot: Dot, f: number, t: number) => void> = 
     dot(-6, 0, INK)
   },
   ...BUGS,
+  ...MARSH,
 }

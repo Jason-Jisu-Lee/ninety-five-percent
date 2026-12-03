@@ -3,6 +3,7 @@ import { clamp } from '../../core/math/clamp'
 import { vnoise } from '../../core/math/noise'
 import { H, W } from '../../data/look/screen'
 import { PREY } from '../../data/enemies/enemies'
+import { MOVES, SWING } from '../../data/enemies/moves'
 import { SWARM } from '../../data/game/map'
 import { place } from '../place/place'
 import { errand, type Prey } from './prey'
@@ -10,7 +11,8 @@ import { errand, type Prey } from './prey'
 const R = Math.random
 
 export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
-  const k = PREY[p.kind]
+  const k = PREY[p.kind], walk = MOVES[k.shape]?.walk
+  p.swing = Math.min(1, (p.swing ?? 1) + dt / SWING.time)
   p.free -= dt
   p.fear -= dt
   p.tired -= dt
@@ -51,7 +53,8 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
   } else if (gd < (sit ? 4 : 16)) {
     if (sit) p.wait = sit * (.5 + R())
     else errand(p)
-  } else low = land && gd < 16
+  } else if (walk && land && gd < SWING.near && !place().wet(p.x, p.y)) [low, sp] = [true, walk]
+  else low = land && gd < 16
   if (sp) {
     p.ang = turn(p.ang, want + (vnoise(t * 3, p.seed * 99, 3) - .5) * 2 * k.jink, k.turn * dt)
     sp *= (.75 + .5 * vnoise(t * 2, p.seed * 31, 4)) * dt

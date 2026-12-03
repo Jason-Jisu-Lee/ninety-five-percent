@@ -3,11 +3,13 @@ import { between } from '../../core/math/between'
 import { own, progress, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
-import { STAMINA } from '../../data/dragonfly/flight'
+import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
+import { SWING } from '../../data/enemies/moves'
 import { MIST } from '../../data/game/mist'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
-import { cells } from '../creatures/draw'
+import { ease } from '../creatures/blow'
+import { reach } from '../creatures/draw'
 import type { Prey } from '../creatures/prey'
 import type { Sim } from './sim'
 
@@ -40,20 +42,23 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
 }
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + cells(h) / 2 / DF.scale), marked = h === herd.mark, mult = 1 + +marked * own('lead') * EXTRA.mark, clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), bite = (own('power') * (1 + s.extra) + s.plus + clip) * mult, hit = Math.max(0, k.power - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark, mult = 1 + +marked * own('lead') * EXTRA.mark, clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), bite = (own('power') * (1 + s.extra) + s.plus + clip) * mult, hit = Math.max(0, k.power - own('armor'))
   const strike = () => {
     s.health -= hit
     s.hurt = FIGHT.flash
     fx.hit(fly.x, fly.y - fly.h * .7 - 16, '-' + num(hit), C.pink)
     return s.health <= 0
   }
-  fly.seek(fly.x, fly.y, 0, dt)
+  const up = ease(h.rise ?? 1), wind = SWING.hit * SWING.time
+  fly.seek(fly.x, fly.y, 0, dt, SWING.low + (FLY.height - SWING.low) * up)
   const pack = crew.filter(m => m.held === h).sort((a, b) => a.took - b.took), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
-  if (j < 1) Object.assign(h, { x: mx, y: my, h: fly.h, ang: fly.ang })
+  if (j < 1) Object.assign(h, { x: mx, y: my, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
   else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
-  if (j < 1 && k.power && h.fights && !k.sting && (s.strike -= dt) <= 0) {
-    s.strike = k.strike * between(FIGHT.jitter)
-    if (strike()) return s.die()
+  if (j < 1 && k.power && h.fights && up >= 1) {
+    if (k.sting ? h.struck && !h.spent && h.swing! >= SWING.hit : (s.strike -= dt) <= 0) {
+      [s.strike, h.spent] = [k.strike * between(FIGHT.jitter), true]
+      if (strike()) return s.die()
+    } else if (!k.sting && h.swing! >= 1 && s.strike <= wind) [h.swing, h.side] = [0, -(h.side ?? 1)]
   }
   if (k.grip && (s.hold += dt) > k.grip) {
     Object.assign(h, { free: FIGHT.free, bleed: own('bleed') * BLEED.time, fear: k.wind, tired: k.wind + k.tire, ang: fly.ang + (Math.random() - .5) * 2 })
@@ -72,10 +77,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   h.flash = .1
   s.steps += +step
   fx.hit(mx, my - fly.h * .7 - 10, num(bite), UI.text, math)
-  if (k.power && h.fights && k.sting && !h.struck && h.hp > 0 && h.hp <= k.sting) {
-    h.struck = true
-    if (strike()) return s.die()
-  }
+  if (k.power && h.fights && k.sting && !h.struck && h.hp > 0 && h.hp <= k.sting) [h.struck, h.swing] = [true, 0]
   if (h.wings && h.hp <= 0) {
     fx.shed(mx, my, fly.h, k.wing)
     h.wings = false

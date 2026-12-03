@@ -3,7 +3,7 @@ import { WING } from '../../data/dragonfly/colors'
 export type Dot = (along: number, across: number, col: string, thin?: boolean) => void
 type Paint = string | ((a: number, c: number) => string)
 
-export const INK = WING.stigma, BLUE = '#4fc3e8'
+export const INK = WING.stigma
 
 export function oval(dot: Dot, a0: number, c0: number, ra: number, rc: number, col: Paint, thin = false) {
   for (let a = -ra; a <= ra; a += .5) for (let c = -rc; c <= rc; c += .5)

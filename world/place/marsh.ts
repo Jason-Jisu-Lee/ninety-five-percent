@@ -11,7 +11,7 @@ import { STONE } from './rocks'
 
 const BEDS = 7
 const LAND = [{ x: 120, y: 170, rx: 200, ry: 190 }, { x: 580, y: 200, rx: 130, ry: 160 }, { x: 380, y: 40, rx: 70, ry: 40 }]
-const FLATS = [{ x: 170, y: 110, rx: 64, ry: 36 }, { x: 120, y: 260, rx: 60, ry: 34 }, { x: 570, y: 240, rx: 50, ry: 34 }]
+const FLATS = [{ x: 176, y: 112, rx: 72, ry: 38 }, { x: 110, y: 264, rx: 46, ry: 24 }, { x: 572, y: 240, rx: 56, ry: 40 }, { x: 250, y: 286, rx: 26, ry: 15 }, { x: 520, y: 96, rx: 30, ry: 18 }]
 const WEEDS = [{ x: 400, y: 230, rx: 40, ry: 40 }]
 
 export function marsh(seed: number) {
@@ -20,17 +20,31 @@ export function marsh(seed: number) {
   K.lay(land, fine(tidy((i, j) => vnoise(i / 5, j / 5, s + 9) > .66 && !cell(i, j), CW, CH)), fine(tidy((i, j) => vnoise(i / 9, j / 7, s + 4) > .56, CW, CH)), 1, 4)
   K.queue(-2, () => mud(K.b, fine(ovals(FLATS, s + 6, 3)), K.L))
   for (const m of FLATS) {
-    const px = Math.round(m.x + (Q() - .5) * m.rx * .6), py = Math.round(m.y + (Q() - .5) * m.ry * .5)
-    K.queue(-1.5, () => [[0, 0, 12, 5], [16, 7, 6, 3], [-12, 8, 4, 2]].forEach(([dx, dy, rx, ry]) => puddle(K.b, px + dx, py + dy, rx, ry, K.L)))
-    for (let i = 0; i < 4; i++) K.sprite(STONE[2], Math.round(m.x + (Q() - .5) * m.rx), Math.round(m.y + (Q() - .5) * m.ry * .9), Q() < .5, K.k, 1)
+    const big = m.rx > 40, pools = Array.from({ length: big ? 1 + (Q() * 3 | 0) : +(Q() < .6) }, () => {
+      const rx = Math.round(4 + Q() * (big ? 13 : 5)), ry = Math.round(3 + Q() * (big ? 4 : 1))
+      return [Math.round(m.x + (Q() - .5) * m.rx * .9), Math.round(m.y + (Q() - .5) * m.ry * .8), rx, ry, Q() < .6 ? 1 : 0, Q() < .5 ? 1 : -1]
+    })
+    K.queue(-1.5, () => pools.forEach(([x, y, rx, ry, twin, side]) => {
+      puddle(K.b, x, y, rx, ry, K.L)
+      if (twin) puddle(K.b, x + side * Math.round(rx * .8), y + Math.round(ry * .5), Math.max(3, rx >> 1), Math.max(2, ry - 1), K.L)
+    }))
+    pools.forEach(([x, y, rx, ry, , side]) => K.sprite(STONE[Q() < .4 ? 1 : 2], x - side * (rx + 2), y - ry + (Q() * ry | 0), Q() < .5, K.k, 1))
+    for (let i = 0, n = Math.round(m.rx / 18 + Q() * 2); i < n; i++) K.sprite(STONE[2], Math.round(m.x + (Q() - .5) * m.rx * 1.3), Math.round(m.y + (Q() - .5) * m.ry * 1.2), Q() < .5, K.k, 1)
+    for (let i = 0; i < (big ? 3 : 1); i++) {
+      const a = Q() * 6.283, x = Math.round(m.x + Math.cos(a) * m.rx * .95), y = Math.round(m.y + Math.sin(a) * m.ry * .95)
+      if (K.dry(x, y, 7)) K.tuft(x, y)
+    }
     K.zone('mud', m.x, m.y, m.rx * .7, m.ry * .7)
   }
   mats(K, WEEDS, land, s)
   LAND.forEach((o, i) => {
-    const x = Math.round(Math.min(W - 30, Math.max(30, o.x))), y = Math.round(Math.min(H - 30, Math.max(30, o.y))), wade = edge(K, x, y)
+    const x = Math.round(Math.min(W - 30, Math.max(30, o.x))), y = Math.round(Math.min(H - 30, Math.max(30, o.y)))
     tufts(K, o, o.rx / 6, (tx, ty) => FLATS.every(m => Math.hypot(m.x - tx, (m.y - ty) * 1.3) > m.rx))
     if (i < 2) K.stones(x, y + Math.round(o.ry * .3), 3)
-    if (wade < H - 10) K.reeds(x, wade + 6, i < 2 ? 6 : 3)
+    for (const dx of [0, -19, 23, -41].slice(0, i < 2 ? 4 : 3)) if (K.dry(x + dx, y, 4)) {
+      const shore = edge(K, x + dx, y)
+      if (shore < H - 12) K.reeds(x + dx, shore - 4 - (Q() * 3 | 0), 1)
+    }
   })
   afloat(K, 4, 40).forEach(([x, y], i) => K.pads(x, y, 5 + (R() * 3 | 0), i % 2 === 0))
   const beds: number[][] = []

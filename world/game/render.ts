@@ -14,7 +14,7 @@ import { key } from '../../ui/parts/key'
 import { rear } from '../../ui/parts/rear'
 import { marks } from '../../ui/parts/marks'
 import { squeeze } from '../../ui/parts/squeeze'
-import { drawPrey } from '../creatures/draw'
+import { drawPrey, under } from '../creatures/draw'
 import { specks } from '../creatures/mist'
 import type { Prey } from '../creatures/prey'
 import { span } from '../creatures/span'
@@ -47,11 +47,13 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   const drawn = new Set<Prey>()
   for (const c of crew) {
     const h = c.m.held
+    const low = !!h && !drawn.has(h) && under(h)
+    if (low) drawPrey(g, h!, clock)
     g.drawImage(c.spr, c.x - c.half, c.y - c.half)
     reeds.over(g, c.x, c.y, c.m.fly.y)
     if (!h || drawn.has(h)) continue
     drawn.add(h)
-    drawPrey(g, h, clock)
+    if (!low) drawPrey(g, h, clock)
     if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / PREY[h.kind].hp, LIFE, UI.foe)
   }
   for (const p of seen) if (p.bleed > 0 && p !== hot && !drawn.has(p)) bar(g, Math.round(p.x), Math.round(p.y - p.h * .7) - 9, Math.max(0, p.hp) / PREY[p.kind].hp, LIFE, UI.foe)

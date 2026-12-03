@@ -1,9 +1,9 @@
-import { WING } from '../data/dragonfly/colors'
-import { FOREST as C } from '../data/look/palette'
-import { bands, INK, line, oval, pair, type Dot } from '../world/creatures/strokes'
+import { WING } from '../../data/dragonfly/colors'
+import { FOREST as C } from '../../data/look/palette'
+import { bands, INK, line, oval, pair, type Dot } from './strokes'
 
 const AMBER = '#d9952f'
-type Shape = (dot: Dot, f: number, t: number, k?: number, g?: number, side?: number) => void
+export type Shape = (dot: Dot, f: number, t: number, k?: number, g?: number, side?: number) => void
 
 function wing(dot: Dot, s: number, f: number, a0: number, c0: number, long: number, back: number, chord: number, col: string, edge = col) {
   for (let j = chord; j >= 0; j -= .5) line(dot, a0 - j * .3, s * c0, a0 - back * f - j, s * (c0 + (long - j * .45) * f), j < .5 ? edge : col, true)
