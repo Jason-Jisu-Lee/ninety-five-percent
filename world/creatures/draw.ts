@@ -1,7 +1,6 @@
 import { exact, rgb, type Ctx } from '../../core/screen/canvas'
 import { FOREST as C } from '../../data/look/palette'
 import { PREY } from '../../data/enemies/enemies'
-import { frog } from './frog'
 import type { Prey } from './prey'
 import { SHAPES } from './shapes'
 
@@ -38,7 +37,6 @@ function plot(g: Ctx, p: Pose, shadow: boolean, batch: boolean) {
 
 function drawBug(g: Ctx, k: Bug, p: Pose, n: number, t: number, shadow: boolean, batch: boolean) {
   const dot = plot(g, p, shadow, batch), edge = (k.wide - 1) / 2, fold = p.h < 6 || (t * k.beat + p.seed * 7) % 1 >= .5 ? .45 : 1, make = SHAPES[k.shape]
-  if (k.shape === 'frog') return frog(dot, k, t + p.seed * 9)
   if (make) return make(n < k.len ? (a, c, col, thin) => a >= k.len / 2 - n && dot(a - (k.len - n) / 2, c, col, thin) : dot, !p.wings ? 0 : p.h < 6 ? .3 : fold, t + p.seed * 9)
   if (p.wings) for (const side of [-1, 1]) for (let i = 1; i <= k.wing; i += .5) {
     const reach = Math.max(1, k.chord * (1 - (i - 1) / k.wing))
