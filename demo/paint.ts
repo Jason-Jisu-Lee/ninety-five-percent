@@ -3,13 +3,12 @@ import type { Dot } from '../world/creatures/strokes'
 
 export type Make = (dot: Dot, f: number, t: number, k?: number, g?: number) => void
 export type Pose = [f: number, blur: boolean][]
-type Look = { shadow?: boolean; white?: boolean; k?: number; g?: number; bend?: [at: number, ang: number] }
+type Look = { shadow?: boolean; white?: boolean; k?: number; g?: number; tuck?: [at: number, by: number] }
 
-export function bug(gx: CanvasRenderingContext2D, make: Make, x: number, y: number, h: number, ang: number, pose: Pose, t: number, { shadow = false, white = false, k = 0, g = 0, bend }: Look = {}) {
+export function bug(gx: CanvasRenderingContext2D, make: Make, x: number, y: number, h: number, ang: number, pose: Pose, t: number, { shadow = false, white = false, k = 0, g = 0, tuck }: Look = {}) {
   const c = Math.cos(ang), s = Math.sin(ang), x0 = x + (shadow ? h * .45 : 0), y0 = y - (shadow ? 0 : h * .7)
-  const bc = bend ? Math.cos(bend[1]) : 1, bs = bend ? Math.sin(bend[1]) : 0
   for (const [f] of pose) make((a, w, col, thin = false) => {
-    if (bend && a < bend[0]) [a, w] = [bend[0] + (a - bend[0]) * bc - w * bs, (a - bend[0]) * bs + w * bc]
+    if (tuck && a < tuck[0]) [a, w] = [tuck[0] + (a - tuck[0]) * tuck[1], w * (.7 + .3 * Math.min(1, Math.abs(tuck[1])))]
     const px = Math.round(x0 + c * a - s * w), py = Math.round(y0 + s * a + c * w)
     if (shadow && thin && px + py & 1) return
     gx.fillStyle = shadow ? C.deep : white ? C.white : col

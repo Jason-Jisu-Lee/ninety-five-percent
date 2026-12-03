@@ -5,7 +5,7 @@ import type { Place } from './kit'
 import { marsh } from './marsh'
 import { pond } from './pond'
 
-const BUILD = [pond, marsh], SEED = [12, 5], made: Place[] = []
+const BUILD = [pond, marsh], SEED = [12, 47], made: Place[] = []
 let turn = 0
 
 export const where = { stage: reach() }

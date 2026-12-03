@@ -14,6 +14,8 @@ const legs = (dot: Dot, g: number, col: string, list: number[][]) => list.forEac
   line(dot, a0, s * c0, a1 + step, s * c1, col, true)
 }))
 
+const reach = (k: number, rest: number[], open: number[], shut: number[]) => rest.map((v, i) => v + ((k < 0 ? open : shut)[i] - v) * Math.abs(k))
+
 const small = (shape: Shape, by: number): Shape => (dot, ...rest) => shape((a, c, col, thin) => dot(a * by, c * by, col, thin), ...rest)
 
 const locust: Shape = (dot, f) => {
@@ -57,7 +59,7 @@ const mantis: Shape = (dot, f, _t, k = 0, g = 0) => {
   })
   for (const c of [-.5, 0, .5]) line(dot, -.5, c, 4.5, c, c ? '#4d9a3a' : '#6cbf4a')
   pair(s => {
-    const ex = 5.4 + 1.8 * k, ey = 2.4 + .6 * k, tx = 7.6 + 3.6 * k, ty = 1 + 1.4 * k
+    const [ex, ey, tx, ty] = reach(k, [5.4, 2.4, 7.6, 1], [6.4, 5, 10, 5.6], [7.4, 2.8, 11.4, .8])
     line(dot, 4.2, s * .7, ex, s * ey, '#6cbf4a')
     line(dot, ex, s * ey, tx, s * ty, '#a6e07a')
     dot(tx - .6, s * (ty - .5), '#c8f09a')
@@ -126,10 +128,10 @@ export const MARSH: Record<string, Shape> = {
     oval(dot, 2.2, 0, 1.4, 2.7, '#4a2016')
     oval(dot, 4, 0, 1, 2.2, '#33180f')
     pair(s => {
-      const my = 3 - 1.8 * k, tx = 9.4 - .4 * k, ty = 1.2 - 1.1 * k
-      line(dot, 4.6, s * 1.8, 7.6, s * my, '#c4532f')
-      line(dot, 7.6, s * my, tx, s * ty, '#c4532f')
-      dot(6.8, s * (1.6 - .4 * k), '#c4532f')
+      const [mx, my, tx, ty] = reach(k, [7.6, 3, 9.4, 1.2], [7.8, 4.8, 10.2, 4], [8, 2, 10.4, .3])
+      line(dot, 4.6, s * 1.8, mx, s * my, '#c4532f')
+      line(dot, mx, s * my, tx, s * ty, '#c4532f')
+      dot(mx - .8, s * (my - 1.4), '#c4532f')
     })
   },
   rhinobeetle(dot, f, _t, k = 0, g = 0) {
@@ -142,7 +144,7 @@ export const MARSH: Record<string, Shape> = {
     oval(dot, 3, 0, 2, 3.5, '#2e1810')
     line(dot, 2.4, 0, 4.6, 0, '#7a4426')
     oval(dot, 5.4, 0, 1, 1.5, '#1c1210')
-    const tip = 9.5 + 2 * k
+    const tip = 9.5 + 2 * Math.max(0, k)
     for (const c of [-.5, 0, .5]) line(dot, 5.5, c, tip, c, '#2e1810')
     pair(s => line(dot, tip, 0, tip + 1.5, s * 1.5, '#2e1810'))
   },

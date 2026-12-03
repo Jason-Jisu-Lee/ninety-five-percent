@@ -19,8 +19,8 @@ export type Look = typeof POND
 export const MARSH: Look = {
   ...POND,
   water: ['#152d3c', '#1d4152', '#28586a', '#3a7584', '#b8dcc4'],
-  grass: ['#4a5a2a', '#6a7c33', '#8d9a3c', '#c8c456'],
-  earth: ['#33261f', '#5a4330', '#80633f', '#a88a58'],
+  grass: ['#4a5226', '#66702e', '#878e3a', '#c4bc56'],
+  earth: ['#30241c', '#54402e', '#7c603e', '#a6885a'],
   pad: ['#24543a', '#357244', '#52924e', '#92bf62'],
   reed: ['#3f4a20', '#6b7830', '#a09a3c', '#e2cf6a'],
   weed: ['#3d6a3c', '#5a8a46', '#84ac58'],

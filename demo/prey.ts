@@ -4,10 +4,9 @@ import { MARSH as LOOK } from '../data/place/looks'
 import { wear } from '../world/dragonfly/sprite/sheet'
 import { marsh } from '../world/place/marsh'
 import { KINDS, type Kind } from './kinds'
-import { build, PLANS } from './maps'
 import { bug, canvas } from './paint'
 
-const art = marsh(5).art, mud = build(PLANS[2]).place.art, main = document.querySelector('main')!, BUGS = KINDS.slice(1)
+const art = marsh(47).art, mud = art, main = document.querySelector('main')!, BUGS = KINDS.slice(1)
 const SIT: [number, boolean][] = [[.3, false]]
 
 const LW = 420, LH = 56, SPOTS = [22, 56, 92, 128, 166, 206, 246, 288, 334]
@@ -49,7 +48,7 @@ function life(k: Kind, i: number, t: number) {
 function frame(ms: number) {
   const t = ms / 1000, n = DF.flapFrames
   const [fly, shade] = wear('azure')(DF.headings / 4, Math.floor(t * FLY.beat * n) % n), half = fly.width >> 1
-  lineup.drawImage(art, 150, 130, LW, LH, 0, 0, LW, LH)
+  lineup.drawImage(art, 150, 286, LW, LH, 0, 0, LW, LH)
   KINDS.forEach((k, i) => bug(lineup, k.make, SPOTS[i], 40, 16, 0, k.flap(t, i), t, { shadow: true }))
   lineup.drawImage(shade, 388 - half + 7, 40 - half)
   KINDS.forEach((k, i) => bug(lineup, k.make, SPOTS[i], 40, 16, 0, k.flap(t, i), t))
@@ -63,7 +62,7 @@ function frame(ms: number) {
       bug(g, k.make, m.x, m.y, m.h, m.ang, m.pose, t, { g: m.g })
     } else {
       const a = t * .5 + i, x = 58 + Math.cos(a) * 26, y = 36 + Math.sin(a) * 13, ang = a + Math.PI / 2, pose = k.flap(t, i)
-      g.drawImage(art, 128, 140, CW, CH, 0, 0, CW, CH)
+      g.drawImage(art, 286, 150, CW, CH, 0, 0, CW, CH)
       if (k.lands) bug(g, k.make, 16, 25, 0, -.5, SIT, t)
       bug(g, k.make, x, y + 11, 16, ang, pose, t, { shadow: true })
       bug(g, k.make, x, y + 11, 16, ang, pose, t)
