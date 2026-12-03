@@ -1,18 +1,20 @@
 import { FOREST as C } from '../data/look/palette'
 import type { Dot } from '../world/creatures/strokes'
 
-export type Make = (dot: Dot, f: number, t: number, k?: number) => void
+export type Make = (dot: Dot, f: number, t: number, k?: number, g?: number) => void
 export type Pose = [f: number, blur: boolean][]
-type Look = { shadow?: boolean; white?: boolean; k?: number }
+type Look = { shadow?: boolean; white?: boolean; k?: number; g?: number; bend?: [at: number, ang: number] }
 
-export function bug(g: CanvasRenderingContext2D, make: Make, x: number, y: number, h: number, ang: number, pose: Pose, t: number, { shadow = false, white = false, k = 0 }: Look = {}) {
+export function bug(gx: CanvasRenderingContext2D, make: Make, x: number, y: number, h: number, ang: number, pose: Pose, t: number, { shadow = false, white = false, k = 0, g = 0, bend }: Look = {}) {
   const c = Math.cos(ang), s = Math.sin(ang), x0 = x + (shadow ? h * .45 : 0), y0 = y - (shadow ? 0 : h * .7)
-  for (const [f, blur] of pose) make((a, w, col, thin = false) => {
+  const bc = bend ? Math.cos(bend[1]) : 1, bs = bend ? Math.sin(bend[1]) : 0
+  for (const [f] of pose) make((a, w, col, thin = false) => {
+    if (bend && a < bend[0]) [a, w] = [bend[0] + (a - bend[0]) * bc - w * bs, (a - bend[0]) * bs + w * bc]
     const px = Math.round(x0 + c * a - s * w), py = Math.round(y0 + s * a + c * w)
-    if ((shadow || blur) && thin && px + py & 1) return
-    g.fillStyle = shadow ? C.deep : white ? C.white : col
-    g.fillRect(px, py, 1, 1)
-  }, f, t, k)
+    if (shadow && thin && px + py & 1) return
+    gx.fillStyle = shadow ? C.deep : white ? C.white : col
+    gx.fillRect(px, py, 1, 1)
+  }, f, t, k, g)
 }
 
 export function canvas(into: Element, w: number, h: number, zoom: number) {
@@ -22,19 +24,4 @@ export function canvas(into: Element, w: number, h: number, zoom: number) {
   const g = c.getContext('2d')!
   g.imageSmoothingEnabled = false
   return g
-}
-
-const tints = new Map<HTMLCanvasElement, Record<string, HTMLCanvasElement>>()
-
-export function tint(img: HTMLCanvasElement, col: string) {
-  const all = tints.get(img) ?? tints.set(img, {}).get(img)!
-  if (all[col]) return all[col]
-  const c = document.createElement('canvas')
-  Object.assign(c, { width: img.width, height: img.height })
-  const g = c.getContext('2d')!
-  g.drawImage(img, 0, 0)
-  g.globalCompositeOperation = 'source-atop'
-  g.fillStyle = col
-  g.fillRect(0, 0, c.width, c.height)
-  return all[col] = c
 }

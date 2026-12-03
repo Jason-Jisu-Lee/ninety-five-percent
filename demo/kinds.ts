@@ -3,28 +3,20 @@ import { MARSH } from './bugs'
 import type { Make, Pose } from './paint'
 
 type Flap = (t: number, i: number) => Pose
-export type Attack = 'sting' | 'twist' | 'kick' | 'thrash'
-export type Kind = { name: string; make: Make; flap: Flap; rear: number; front: number; attack: Attack; lands: boolean; about: string }
+export type Attack = 'sting' | 'lunge'
+export type Kind = { name: string; make: Make; flap: Flap; rate: string; front: number; rear?: number; attack: Attack; waist: number; weapon: boolean; ground: boolean; lands: boolean; about: string }
 
 const flick = (beat: number): Flap => (t, i) => [[(t * beat + i * .37) % 1 >= .5 ? .45 : 1, false]]
-const blur: Flap = () => [[1, true], [.45, true]]
 const smooth = (n: number): Flap => (t, i) => [[.725 + .275 * Math.sin(t * 2 * Math.PI * n + i), false]]
 
-export const FLAPS: [how: string, who: string][] = [
-  ['Fast flick, as before', 'Bumblebee, Wasp. Small wings, open and folded 14 times a second'],
-  ['Blur', 'Cicada, Locust, Mantis, Hornet. Real wings beat 20 to 100+ times a second, which the eye sees as a blur'],
-  ['Slow smooth flap, 3 a second', 'Giant water bug. A heavy, clumsy flier'],
-  ['Shell open, wings blurred', 'Stag beetle, Rhinoceros beetle. Hard wing covers held open and still, flying wings blurred under them, as beetles really fly'],
-]
-
 export const KINDS: Kind[] = [
-  { name: 'Bumblebee', make: SHAPES.bumblebee, flap: flick(14), rear: 3.6, front: 4.2, attack: 'sting', lands: true, about: 'Stings with its tail' },
-  { name: 'Cicada', make: MARSH.cicada, flap: blur, rear: 6, front: 4, attack: 'thrash', lands: true, about: 'Thrashes and beats its wings into the dragonfly' },
-  { name: 'Locust', make: MARSH.locust, flap: blur, rear: 7, front: 7, attack: 'kick', lands: true, about: 'Kicks back with its big hind legs' },
-  { name: 'Wasp', make: SHAPES.wasp, flap: flick(14), rear: 6, front: 4.5, attack: 'sting', lands: false, about: 'Stings with its tail' },
-  { name: 'Mantis', make: MARSH.mantis, flap: blur, rear: 8.5, front: 8.5, attack: 'twist', lands: true, about: 'Twists around and strikes with its front arms' },
-  { name: 'Giant water bug', make: MARSH.waterbug, flap: smooth(3), rear: 6.5, front: 6, attack: 'twist', lands: true, about: 'Twists around, grabs and stabs' },
-  { name: 'Hornet', make: MARSH.hornet, flap: blur, rear: 8, front: 5.7, attack: 'sting', lands: false, about: 'Stings with its tail' },
-  { name: 'Stag beetle', make: MARSH.stagbeetle, flap: blur, rear: 6.6, front: 9.4, attack: 'twist', lands: true, about: 'Twists around and clamps its jaws' },
-  { name: 'Rhinoceros beetle', make: MARSH.rhinobeetle, flap: blur, rear: 8.2, front: 11, attack: 'twist', lands: true, about: 'Twists around and rams with its horn' },
+  { name: 'Bumblebee', make: SHAPES.bumblebee, flap: flick(14), rate: 'as before', front: 4.2, rear: 3.6, attack: 'sting', waist: -.5, weapon: false, ground: false, lands: true, about: 'Curls its tail forward and stings' },
+  { name: 'Cicada', make: MARSH.cicada, flap: smooth(6), rate: '6 a second', front: 4, attack: 'lunge', waist: 0, weapon: false, ground: false, lands: true, about: 'Rams the dragonfly with its heavy head' },
+  { name: 'Locust', make: MARSH.locust, flap: smooth(5), rate: '5 a second', front: 4.8, attack: 'lunge', waist: 0, weapon: false, ground: false, lands: true, about: 'Lunges and bites' },
+  { name: 'Wasp', make: SHAPES.wasp, flap: flick(14), rate: 'as before', front: 4.5, rear: 6, attack: 'sting', waist: -.2, weapon: false, ground: false, lands: false, about: 'Curls its tail forward and stings' },
+  { name: 'Mantis', make: MARSH.mantis, flap: smooth(4), rate: '4 a second', front: 8.4, attack: 'lunge', waist: 0, weapon: true, ground: true, lands: true, about: 'Snaps its front arms out and grabs' },
+  { name: 'Giant water bug', make: MARSH.waterbug, flap: smooth(3.6), rate: '3.6 a second', front: 6, attack: 'lunge', waist: 0, weapon: true, ground: false, lands: true, about: 'Grabs with its front legs and stabs with its beak' },
+  { name: 'Hornet', make: MARSH.hornet, flap: smooth(6), rate: '6 a second', front: 5.7, rear: 8, attack: 'sting', waist: -.2, weapon: false, ground: false, lands: false, about: 'Curls its tail forward and stings' },
+  { name: 'Stag beetle', make: MARSH.stagbeetle, flap: smooth(4.5), rate: '4.5 a second', front: 9.4, attack: 'lunge', waist: 0, weapon: true, ground: true, lands: true, about: 'Clamps its jaws shut' },
+  { name: 'Rhinoceros beetle', make: MARSH.rhinobeetle, flap: smooth(4.5), rate: '4.5 a second', front: 11, attack: 'lunge', waist: 0, weapon: true, ground: true, lands: true, about: 'Rams with its horn' },
 ]
