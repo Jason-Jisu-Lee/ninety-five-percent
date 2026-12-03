@@ -3,7 +3,7 @@ import { FOREST as C } from '../data/look/palette'
 import { bands, INK, line, oval, pair, type Dot } from '../world/creatures/strokes'
 
 const AMBER = '#d9952f'
-type Shape = (dot: Dot, f: number, t: number, k?: number, g?: number) => void
+type Shape = (dot: Dot, f: number, t: number, k?: number, g?: number, side?: number) => void
 
 function wing(dot: Dot, s: number, f: number, a0: number, c0: number, long: number, back: number, chord: number, col: string, edge = col) {
   for (let j = chord; j >= 0; j -= .5) line(dot, a0 - j * .3, s * c0, a0 - back * f - j, s * (c0 + (long - j * .45) * f), j < .5 ? edge : col, true)
@@ -13,6 +13,15 @@ const legs = (dot: Dot, g: number, col: string, list: number[][]) => list.forEac
   const step = g * (i % 2 ? 1 : -1) * s * .9
   line(dot, a0, s * c0, a1 + step, s * c1, col, true)
 }))
+
+const flight = (dot: Dot, f: number, c0: number, long: number, chord: number) => pair(s => {
+  wing(dot, s, f, -.5, c0, long, 3, chord, '#ecd9a4', '#a8823e')
+  for (const [back, far] of [[1.6, .78], [chord * .75, .5]]) line(dot, -.5, s * c0, -.5 - 3 * f - back, s * (c0 + long * far * f), '#b8944e', true)
+})
+
+const shell = (dot: Dot, a0: number, c0: number, a1: number, c1: number, wide: number, col: string, lit: string) => pair(s => {
+  for (let j = 0; j < wide; j += .5) line(dot, a0 - j * .35, s * (c0 + j * .9), a1 - j * .2, s * (c1 + j * .9), j > wide - 1 ? lit : col)
+})
 
 const reach = (k: number, rest: number[], open: number[], shut: number[]) => rest.map((v, i) => v + ((k < 0 ? open : shut)[i] - v) * Math.abs(k))
 
@@ -45,7 +54,7 @@ const locust: Shape = (dot, f) => {
   })
 }
 
-const mantis: Shape = (dot, f, _t, k = 0, g = 0) => {
+const mantis: Shape = (dot, f, _t, k = 0, g = 0, side = 0) => {
   const fly = f > .35
   if (fly) pair(s => {
     wing(dot, s, f, -1.5, 1, 7.5, 2.5, 5.5, '#dcecc4', '#a6c48a')
@@ -59,7 +68,7 @@ const mantis: Shape = (dot, f, _t, k = 0, g = 0) => {
   })
   for (const c of [-.5, 0, .5]) line(dot, -.5, c, 4.5, c, c ? '#4d9a3a' : '#6cbf4a')
   pair(s => {
-    const [ex, ey, tx, ty] = reach(k, [5.4, 2.4, 7.6, 1], [6.4, 5, 10, 5.6], [7.4, 2.8, 11.4, .8])
+    const [ex, ey, tx, ty] = reach(side && s !== side ? 0 : k, [5.4, 2.4, 7.6, 1], [5.6, 6.4, 8.6, 8.6], [7.8, 1.4, 11.8, -1.6])
     line(dot, 4.2, s * .7, ex, s * ey, '#6cbf4a')
     line(dot, ex, s * ey, tx, s * ty, '#a6e07a')
     dot(tx - .6, s * (ty - .5), '#c8f09a')
@@ -120,11 +129,15 @@ export const MARSH: Record<string, Shape> = {
   },
   stagbeetle(dot, f, _t, k = 0, g = 0) {
     const open = f > .35
-    if (open) pair(s => wing(dot, s, f, 0, 2.6, 7, 2.5, 3.5, C.husk))
+    if (open) flight(dot, f, 2.2, 8.5, 4.5)
     legs(dot, open ? 0 : g, '#33180f', [[1.5, 2.6, 2.5, 4.4], [-1, 2.8, -1.5, 4.6], [-3.5, 2.6, -5.5, 4.2]])
-    oval(dot, -2.6, 0, 4, 2.9, open ? '#33180f' : '#6a2e1e')
-    if (open) pair(s => oval(dot, -1.6, s * 3.6, 3.2, 1, '#6a2e1e'))
-    else line(dot, -6.4, 0, 1, 0, '#33180f')
+    if (open) {
+      oval(dot, -3, 0, 3.4, 2, bands('#a05c30', '#6a341c', 1.2))
+      shell(dot, 1.2, 1.8, -3.6, 5.2, 3, '#6a2e1e', '#94482a')
+    } else {
+      oval(dot, -2.6, 0, 4, 2.9, '#6a2e1e')
+      line(dot, -6.4, 0, 1, 0, '#33180f')
+    }
     oval(dot, 2.2, 0, 1.4, 2.7, '#4a2016')
     oval(dot, 4, 0, 1, 2.2, '#33180f')
     pair(s => {
@@ -136,11 +149,15 @@ export const MARSH: Record<string, Shape> = {
   },
   rhinobeetle(dot, f, _t, k = 0, g = 0) {
     const open = f > .35
-    if (open) pair(s => wing(dot, s, f, 0, 3.6, 8.5, 3, 4.5, C.husk))
+    if (open) flight(dot, f, 3, 10.5, 5.5)
     legs(dot, open ? 0 : g, '#1c1210', [[2.5, 3.4, 4, 5.6], [-1, 4, -1.5, 6], [-4.5, 3.6, -7, 5.4]])
-    oval(dot, -3.2, 0, 5, 4.1, open ? '#2e1810' : (a, c) => Math.abs(c) > 1.2 && Math.abs(c) < 2.4 && a > -6.5 && a < -.5 ? '#7a4426' : '#472618')
-    if (open) pair(s => oval(dot, -2.2, s * 4.8, 4, 1.2, '#472618'))
-    else line(dot, -8, 0, 1.5, 0, '#1c1210')
+    if (open) {
+      oval(dot, -3.6, 0, 4.4, 2.9, bands('#84492a', '#4e2816', 1.4))
+      shell(dot, 1.6, 2.6, -4.8, 7, 4, '#472618', '#7a4426')
+    } else {
+      oval(dot, -3.2, 0, 5, 4.1, (a, c) => Math.abs(c) > 1.2 && Math.abs(c) < 2.4 && a > -6.5 && a < -.5 ? '#7a4426' : '#472618')
+      line(dot, -8, 0, 1.5, 0, '#1c1210')
+    }
     oval(dot, 3, 0, 2, 3.5, '#2e1810')
     line(dot, 2.4, 0, 4.6, 0, '#7a4426')
     oval(dot, 5.4, 0, 1, 1.5, '#1c1210')

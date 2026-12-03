@@ -54,7 +54,7 @@ const ACTS: Record<string, Act> = {
   'Bleed': { hit: 9, bonus: 1, slide: 0, run: .9 + BLEED.time + .3, foe: () => [0, 0], scene: bled },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },
 }
-const PROPS = ['pads', 'reeds', 'flowers', 'stones', 'log'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
+const PROPS = ['pads', 'reeds', 'flowers', 'stones'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
 let playing = '', from = 0, heard = -1
 
 function roost() {

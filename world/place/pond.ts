@@ -27,7 +27,6 @@ export function pond(seed: number) {
   ;[[2.5, .56, 7], [-.95, .52, 5], [1.25, .56, 6]].forEach(([a, k, n]) => K.pads(...rim(a, k), n))
   K.pads(...rim(.1, .66), 3, false)
   K.stones(...coast(2.2, .03), 4)
-  K.log(rim(.95, .72)[0] - 10, rim(.95, .72)[1], 72, -5)
   ;[[42, 114, 5, [0, 1, 5, 3]], [66, 326, 6, [1, 0, 2, 3]], [522, 338, 6, [5, 0, 1, 3]], [608, 200, 3, [2, 0]], [604, 92, 3, [0, 5]], [336, 352, 3, [1, 3]]].forEach(([x, y, n, kinds]) => K.blooms(x as number, y as number, n as number, kinds as number[]))
   K.stones(590, 300, 2)
   for (let i = 0, n = 0; i < 400 && n < 26; i++) {

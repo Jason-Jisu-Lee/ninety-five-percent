@@ -9,7 +9,7 @@ import { props } from './props'
 import { sparks } from './sparks'
 import { water } from './water'
 
-type Zone = { kind: 'pads' | 'reeds' | 'flowers' | 'stones' | 'log' | 'open' | 'mud' | 'weed' | 'shade'; x: number; y: number; rx: number; ry: number }
+type Zone = { kind: 'pads' | 'reeds' | 'flowers' | 'stones' | 'open' | 'mud' | 'weed' | 'shade'; x: number; y: number; rx: number; ry: number }
 export type Perch = { x: number; y: number; h: number }
 export type Place = {
   art: HTMLCanvasElement; look: Look; zones: Zone[]; perches: Perch[]; flowers: number[][]; sites: number[][]; swarms: number[][]; cover: number[][]; rafts: number[][]; sparks: number[][]

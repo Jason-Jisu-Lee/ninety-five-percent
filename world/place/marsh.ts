@@ -32,7 +32,7 @@ export function marsh(seed: number) {
     if (i < 2) K.stones(x, y + Math.round(o.ry * .3), 3)
     if (wade < H - 10) K.reeds(x, wade + 6, i < 2 ? 6 : 3)
   })
-  afloat(K, 4, 40).forEach(([x, y], i) => i === 1 ? K.snag(x, y + 8) : i === 3 ? K.log(x - 20, y, 44, K.pick([4, -5])) : K.pads(x, y, 5 + (R() * 3 | 0), i % 2 === 0))
+  afloat(K, 4, 40).forEach(([x, y], i) => K.pads(x, y, 5 + (R() * 3 | 0), i % 2 === 0))
   const beds: number[][] = []
   for (let n = 0; n < 900 && beds.length < BEDS; n++) {
     const x = 30 + Q() * (W - 60), y = 40 + Q() * (H - 80)

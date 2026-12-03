@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Marsh map</title>
+<link rel="icon" href="data:,">
+<script>Storage.prototype.setItem = () => {}</script>
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.45 ui-monospace,Consolas,monospace}
+main{width:1280px;margin:0 auto;padding:18px 0 60px}
+h1{font-size:20px;color:#c9a45c;margin:0 0 6px}
+p{margin:0 0 4px;color:#c9c0b2}
+p b{color:#c9a45c;margin-right:10px}
+section{margin-top:14px}
+.map{position:relative;margin-top:12px;width:1280px;height:720px;border:2px solid #33403c}
+.map canvas{display:block;width:1280px;height:720px;image-rendering:pixelated}
+.map i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:13px;line-height:18px;width:18px;text-align:center;border-radius:9px;background:#100d0b;color:#c9a45c;border:1px solid #c9a45c}
+</style>
+<main>
+<h1>Marsh map: the oak and 6 additions</h1>
+<p>The Marsh oak, 34% smaller and moved up into the top left corner. Stump and log are gone.</p>
+<p>Anything under the leaves, shadows included, now shows through at about a third strength.</p>
+<p>Each gold number marks an addition. Tell me the numbers to keep or remove.</p>
+</main>
+<script type="module" src="./map.ts"></script>
