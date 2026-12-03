@@ -8,7 +8,7 @@ function wing(dot: Dot, s: number, f: number, a0: number, c0: number, long: numb
   for (let j = chord; j >= 0; j -= .5) line(dot, a0 - j * .3, s * c0, a0 - back * f - j, s * (c0 + (long - j * .45) * f), j < .5 ? edge : col, true)
 }
 
-export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
+export const MARSH: Record<string, (dot: Dot, f: number, t: number, k?: number) => void> = {
   cicada(dot, f) {
     if (f > .35) pair(s => {
       wing(dot, s, f, 0, 2, 4.5, 2.5, 2, WING.fill)
@@ -25,14 +25,15 @@ export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
       line(dot, 2, s * 2.8, -3, s * 2.6, AMBER, true)
     })
   },
-  locust(dot, f) {
+  locust(dot, f, _t, k = 0) {
     if (f > .35) pair(s => {
       wing(dot, s, f, 0, 1.2, 6.5, 3.5, 4.5, '#f2e6a8')
       wing(dot, s, f, 2.5, 1.2, 7, 2, 1, '#9c7a3e')
     })
     pair(s => {
-      line(dot, 0, s * 1.4, -2.5, s * 3.4, '#a37f42')
-      line(dot, -2.5, s * 3.4, -7.5, s * 2, '#7a5c2e')
+      const kx = -2.5 - k, ky = 3.4 - .4 * k
+      line(dot, 0, s * 1.4, kx, s * ky, '#a37f42')
+      line(dot, kx, s * ky, -7.5 - 5 * k, s * (2 - 1.2 * k), k ? '#5c4422' : '#7a5c2e')
     })
     oval(dot, -1.5, 0, 5.5, 1.4, bands('#d8b66c', '#b08a48', 1.5))
     line(dot, -6, 0, 1, 0, '#8a6a36')
@@ -43,7 +44,7 @@ export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
       line(dot, 6.6, s * .6, 9, s * 2.2, '#7a5c2e', true)
     })
   },
-  mantis(dot, f) {
+  mantis(dot, f, _t, k = 0) {
     if (f > .35) pair(s => wing(dot, s, f, -1.5, 1.5, 7, 3, 4, '#d6f0b4', '#a6e07a'))
     pair(s => {
       line(dot, -1, s, -3.5, s * 4, '#3f7a34', true)
@@ -53,25 +54,28 @@ export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
     line(dot, -8.5, 0, -1, 0, '#a6e07a')
     for (const c of [-.5, 0, .5]) line(dot, -.5, c, 4.5, c, '#4d9a3a')
     pair(s => {
-      line(dot, 4, s * .8, 5.5, s * 3.2, '#6cbf4a')
-      line(dot, 5.5, s * 3.2, 8.5, s * 1.4, '#a6e07a')
-      dot(8, s * .8, '#a6e07a')
+      const ex = 5.5 + 1.5 * k, ey = 3.2 + .8 * k, tx = 8.5 + 3.5 * k, ty = 1.4 + 1.8 * k
+      line(dot, 4, s * .8, ex, s * ey, '#6cbf4a')
+      line(dot, ex, s * ey, tx, s * ty, '#a6e07a')
+      dot(tx - .5, s * (ty - .6), '#a6e07a')
     })
     oval(dot, 5.8, 0, .8, 1.5, '#6cbf4a')
     pair(s => dot(6, s * 1.8, '#e6ff7a'))
   },
-  waterbug(dot, f) {
+  waterbug(dot, f, _t, k = 0) {
     if (f > .35) pair(s => wing(dot, s, f, 0, 3, 6.5, 2.5, 3.5, WING.fill, '#a08a62'))
     pair(s => {
       line(dot, -1, s * 3, -4.5, s * 5.5, '#4a3524', true)
       line(dot, 1, s * 3, 1.5, s * 5.2, '#4a3524', true)
-      line(dot, 3.4, s * 2, 6.6, s * 3.6, '#5c432c')
-      line(dot, 6.6, s * 3.6, 8, s * 1.4, '#8a6a44')
+      const ex = 6.6 + k, ey = 3.6 - .8 * k
+      line(dot, 3.4, s * 2, ex, s * ey, '#5c432c')
+      line(dot, ex, s * ey, 8 + 1.8 * k, s * (1.4 - 1.2 * k), '#8a6a44')
     })
     oval(dot, -1.5, 0, 5, 3.5, (a, c) => Math.abs(c) > 2.6 || a < -5.4 ? '#a08a62' : '#6e5236')
     line(dot, -6, 0, 0, 0, '#4a3524')
     pair(s => line(dot, 0, 0, 2.6, s * 2.6, '#4a3524'))
     oval(dot, 4, 0, 1, 1.7, '#4a3524')
+    if (k) line(dot, 4.6, 0, 5.4 + k, 0, '#8a6a44')
     pair(s => dot(4.4, s * 1.6, INK))
   },
   hornet(dot, f) {
@@ -86,7 +90,7 @@ export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
     oval(dot, 4.5, 0, 1.2, 1.7, '#e8843a')
     pair(s => dot(4.8, s * 1.6, INK))
   },
-  stagbeetle(dot, f) {
+  stagbeetle(dot, f, _t, k = 0) {
     const open = f > .35
     if (open) pair(s => wing(dot, s, f, 0, 2.6, 7, 2.5, 3.5, C.husk))
     pair(s => {
@@ -100,12 +104,13 @@ export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
     oval(dot, 2.2, 0, 1.4, 2.7, '#4a2016')
     oval(dot, 4, 0, 1, 2.2, '#33180f')
     pair(s => {
-      line(dot, 4.6, s * 1.8, 7.6, s * 3, '#c4532f')
-      line(dot, 7.6, s * 3, 9.4, s * 1.2, '#c4532f')
-      dot(6.8, s * 1.6, '#c4532f')
+      const my = 3 - 1.8 * k, tx = 9.4 - .4 * k, ty = 1.2 - 1.1 * k
+      line(dot, 4.6, s * 1.8, 7.6, s * my, '#c4532f')
+      line(dot, 7.6, s * my, tx, s * ty, '#c4532f')
+      dot(6.8, s * (1.6 - .4 * k), '#c4532f')
     })
   },
-  rhinobeetle(dot, f) {
+  rhinobeetle(dot, f, _t, k = 0) {
     const open = f > .35
     if (open) pair(s => wing(dot, s, f, 0, 3.6, 8.5, 3, 4.5, C.husk))
     pair(s => {
@@ -119,7 +124,8 @@ export const MARSH: Record<string, (dot: Dot, f: number, t: number) => void> = {
     oval(dot, 3, 0, 2, 3.5, '#2e1810')
     line(dot, 2.4, 0, 4.6, 0, '#7a4426')
     oval(dot, 5.4, 0, 1, 1.5, '#1c1210')
-    for (const c of [-.5, 0, .5]) line(dot, 5.5, c, 9.5, c, '#2e1810')
-    pair(s => line(dot, 9.5, 0, 11, s * 1.5, '#2e1810'))
+    const tip = 9.5 + 2 * k
+    for (const c of [-.5, 0, .5]) line(dot, 5.5, c, tip, c, '#2e1810')
+    pair(s => line(dot, tip, 0, tip + 1.5, s * 1.5, '#2e1810'))
   },
 }
