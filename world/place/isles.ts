@@ -7,8 +7,8 @@ import { shape, tidy, type Mask } from './land'
 type Oval = { x: number; y: number; rx: number; ry: number }
 
 export const CW = 80, CH = 45
-export const ovals = (list: Oval[], s: number, grain = 4, base = .75, wild = .6) =>
-  tidy((i, j) => list.some(o => ((i * 8 + 4 - o.x) / o.rx) ** 2 + ((j * 8 + 4 - o.y) / o.ry) ** 2 < base + vnoise(i / grain, j / grain, s) * wild), CW, CH)
+export const ovals = (list: Oval[], s: number, grain = 4, base = .75, wild = .6, c = 8) =>
+  tidy((i, j) => list.some(o => ((i * c + c / 2 - o.x) / o.rx) ** 2 + ((j * c + c / 2 - o.y) / o.ry) ** 2 < base + vnoise(i / grain, j / grain, s) * wild), W / c, H / c)
 export const fine = (cell: (i: number, j: number) => boolean) => shape(cell, 8, 3)
 
 export function mats(K: Kit, list: Oval[], land: Mask, s: number) {

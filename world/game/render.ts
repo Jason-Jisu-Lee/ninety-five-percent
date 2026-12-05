@@ -23,8 +23,13 @@ import { cut } from '../hunt/cut'
 import type { hunt } from '../hunt/hunt'
 import type { Member } from '../hunt/sim'
 import { glints } from '../place/glints'
+import { UNDER } from '../place/grove'
+import { H, W } from '../../data/look/screen'
+import { ctx, mk } from '../../core/screen/canvas'
 import { place } from '../place/place'
 import { stems } from '../place/stems'
+
+const veil = ctx(mk(W, H))
 
 function pose(m: Member) {
   const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean)
@@ -55,6 +60,24 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
     drawn.add(h)
     if (!low) drawPrey(g, h, clock)
     if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / PREY[h.kind].hp, LIFE, UI.foe)
+  }
+  const { roof, hid } = place()
+  if (roof && hid) {
+    const near = (x: number, y: number) => [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]].some(([dx, dy]) => hid(x + dx, y + dy)), low = seen.filter(p => near(p.x, p.y - p.h * .35)), up = crew.filter(c => near(c.m.fly.x, c.m.fly.y - c.m.fly.h * .35))
+    g.drawImage(roof, 0, 0)
+    if (low.length || up.length) {
+      veil.clearRect(0, 0, W, H)
+      for (const p of low) drawPrey(veil, p, clock, true)
+      for (const c of up) veil.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
+      for (const p of low) drawPrey(veil, p, clock)
+      for (const c of up) veil.drawImage(c.spr, c.x - c.half, c.y - c.half)
+      veil.globalCompositeOperation = 'destination-in'
+      veil.drawImage(roof, 0, 0)
+      veil.globalCompositeOperation = 'source-over'
+      g.globalAlpha = UNDER
+      g.drawImage(veil.canvas, 0, 0)
+      g.globalAlpha = 1
+    }
   }
   for (const p of seen) if (p.bleed > 0 && p !== hot && !drawn.has(p)) bar(g, Math.round(p.x), Math.round(p.y - p.h * .7) - 9, Math.max(0, p.hp) / PREY[p.kind].hp, LIFE, UI.foe)
   if (live) for (const p of new Set([sim.herd.mark, marked, hot])) if (p) marks(g, Math.round(p.x) + (p === marked ? jig : 0), Math.round(p.y - p.h * .7), p === marked && (ready || sim.primed) ? squeeze(span(p), sim.primed ? sim.tight : sim.span()) : span(p), p === marked && !sim.hand ? UI.aim : UI.foe)

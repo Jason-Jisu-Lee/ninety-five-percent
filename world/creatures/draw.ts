@@ -1,3 +1,4 @@
+import { dither } from '../../core/draw/dither'
 import { exact, rgb, type Ctx } from '../../core/screen/canvas'
 import { FOREST as C } from '../../data/look/palette'
 import { PREY } from '../../data/enemies/enemies'
@@ -33,7 +34,7 @@ function plot(g: Ctx, p: Pose, shadow: boolean, batch: boolean) {
   const c = Math.cos(p.ang), s = Math.sin(p.ang), x0 = p.x + (shadow ? p.h * .45 : 0), y0 = p.y - (shadow ? 0 : p.h * .7)
   return (along: number, across: number, col: string, thin = false, up = 0) => {
     const x = Math.round(x0 + c * along - s * across), y = Math.round(y0 + s * along + c * across - up), fill = shadow ? C.deep : p.flash > 0 ? C.white : p.gold && !thin ? gilt(col) : col
-    if (shadow && thin && x + y & 1) return
+    if (shadow && !dither(x, y, thin ? .25 : .5)) return
     if (batch && x > -4096 && x < 4096 && y > -4096 && y < 4096) return void dots.set(x + 4096 << 14 | y + 4096, fill)
     g.fillStyle = fill
     g.fillRect(x, y, 1, 1)

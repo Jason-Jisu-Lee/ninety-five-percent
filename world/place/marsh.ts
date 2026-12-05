@@ -4,16 +4,18 @@ import { HUD } from '../../data/game/map'
 import { H, W } from '../../data/look/screen'
 import { MARSH } from '../../data/place/looks'
 import { mud, pebble, pools } from './cover'
+import { grove } from './grove'
 import { afloat, CH, CW, edge, fine, mats, ovals, tufts } from './isles'
 import { kit } from './kit'
-import { tidy } from './land'
+import { shape, tidy } from './land'
 import { blades, RUSH } from './reeds'
 import { STONE } from './rocks'
 
 const BEDS = 7
 const LAND = [{ x: 120, y: 170, rx: 200, ry: 190 }, { x: 580, y: 200, rx: 130, ry: 160 }, { x: 380, y: 40, rx: 70, ry: 40 }]
 const FLATS = [{ x: 176, y: 112, rx: 72, ry: 38, k: 1.2, more: 1 }, { x: 110, y: 264, rx: 46, ry: 24, k: .7, bare: 1 }, { x: 572, y: 240, rx: 56, ry: 40, more: 2, bare: 1, plain: 1 }, { x: 250, y: 286, rx: 26, ry: 15 }, { x: 520, y: 96, rx: 30, ry: 18, k: .8, plain: 1 }]
-const WEEDS = [{ x: 400, y: 230, rx: 40, ry: 40 }]
+const SPLAT = [{ x: 246, y: 288, rx: 17, ry: 11 }, { x: 268, y: 280, rx: 11, ry: 8 }, { x: 228, y: 293, rx: 9, ry: 6 }]
+const WEEDS =[{ x: 400, y: 230, rx: 40, ry: 40 }]
 
 export function marsh(seed: number) {
   const K = kit(seed, MARSH, .55), { R } = K, Q = rng(seed + 77), s = seed % 997
@@ -24,7 +26,10 @@ export function marsh(seed: number) {
     for (let r = 0; r < 3; r++) for (let i = r - 3; i < 4 - r; i++) K.b.dim(x + i, y + 1 + r)
     blades(K.b, RUSH[kind % RUSH.length], x, y, green, flip)
   })
-  K.queue(-2, () => mud(K.b, fine(ovals(FLATS, s + 6, 3)), K.L))
+  K.queue(-2, () => {
+    const flat = fine(ovals(FLATS.filter(m => m.rx > 26), s + 6, 3)), splat = shape(ovals(SPLAT, s + 6, 5, .75, .6, 4), 4, 2)
+    mud(K.b, flat.map((v, i) => v | splat[i]), K.L)
+  })
   K.queue(-1.5, () => pools(K.b, lobes, K.L))
   for (const m of FLATS) {
     const big = m.rx > 40, wet = Array.from({ length: big ? 1 + (Q() * 3 | 0) : +(Q() < .6) }, () => {
@@ -80,5 +85,5 @@ export function marsh(seed: number) {
   }
   beds.forEach(([x, y], i) => K.blooms(x, y, 4, [[1, 3, 0, 2], [2, 1, 5, 3], [0, 5, 1, 3]][i % 3]))
   K.zone('open', 420, H / 2, 60, 40)
-  return K.done()
+  return grove(K.done())
 }

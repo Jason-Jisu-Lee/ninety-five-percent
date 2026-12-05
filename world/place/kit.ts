@@ -14,6 +14,8 @@ export type Perch = { x: number; y: number; h: number }
 export type Place = {
   art: HTMLCanvasElement; look: Look; zones: Zone[]; perches: Perch[]; flowers: number[][]; sites: number[][]; swarms: number[][]; cover: number[][]; rafts: number[][]; sparks: number[][]
   wet(x: number, y: number, far?: number): boolean
+  roof?: HTMLCanvasElement
+  hid?(x: number, y: number): boolean
 }
 
 function base(seed: number, L: Look, scale: number) {
