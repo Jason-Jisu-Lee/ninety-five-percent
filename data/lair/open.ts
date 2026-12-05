@@ -3,7 +3,7 @@ import { ARMED, BIG } from '../game/quests'
 export const COUNT = ['Dragonfly'], WAVE: Record<number, string> = { 2: 'marsh' }
 export const AFTER: Record<string, string> = {
   ...Object.fromEntries(['Perch Hunter', 'Chain Dart', 'Wing Clip', 'Refuel', 'Auto Dart', 'Double Bite', 'Death Grip', 'Marked Prey', 'Swarm', 'Appetite', 'Clean Kill'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED,
-  ...Object.fromEntries(['Wildlife', 'Fast Recovery', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'Molts', 'Second Wind', 'Bleed', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood', 'First Blood'].map(n => [n, BIG])), 'Slow Mend': 'marsh',
+  ...Object.fromEntries(['Wildlife', 'Fast Recovery', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'Molts', 'Second Wind', 'Bleed', 'Sixth Sense', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood', 'First Blood'].map(n => [n, BIG])), 'Slow Mend': 'marsh',
 }, GROWN = 'mayfly'
 export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Ambush'] }
 export const KEEP = 4, TIERS: Record<string, string[]> = { 'Low Tier Pond Prey': ['moth', 'mayfly'], 'Mid Tier Pond Prey': ['ladybug', 'butterfly'], 'High Tier Pond Prey': ['junebeetle', 'bumblebee'] }

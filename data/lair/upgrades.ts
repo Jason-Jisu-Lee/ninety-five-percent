@@ -31,6 +31,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Double Bite': ['twice', .1],
   'Death Grip': ['grip', 1],
   'Bleed': ['bleed', 1],
+  'Sixth Sense': ['sixth', 1],
   'Dragonfly': ['mates', 1],
   'Marked Prey': ['lead', 1],
   'Pack Hunt': ['pack', 1],

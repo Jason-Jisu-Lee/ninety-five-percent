@@ -5,7 +5,7 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve } from '../../core/draw/dissolve'
 import { own, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { BLEED, DART } from '../../data/dragonfly/fight'
+import { BLEED, DART, EXTRA } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { cast, PREY } from '../../data/enemies/enemies'
 import { FOREST, UI } from '../../data/look/palette'
@@ -28,7 +28,7 @@ import { chain, CHAIN } from './chain'
 
 type Act = {
   hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; pivot?: boolean; run?: number; perch?: number; gone?: boolean
-  bites?: number[]; adds?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
+  bites?: number[]; adds?: number[]; times?: number[]; pop?: [number, string]; bar?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
 }
 
 const BW = 176, BH = 112, MID = 60, X = 394, Y = 44, RUN = 2.2, FADE = .4, WAIT = 1, EDGE = .25, GLIDE = .6, STOP = 1, TURN = .4, SIT = 30, RISE = .35, LOW = Math.round(MID + FLY.height * .7), stage = ctx(mk(BW, BH))
@@ -52,6 +52,7 @@ const ACTS: Record<string, Act> = {
   'Double Bite': { hit: 1.4, bonus: 1, slide: 10, bites: [0, .15], foe: t => near(t, 1.4) },
   'Death Grip': { hit: 1, bonus: 1, slide: 10, run: 3.6, bites: [0, 1, 2], foe: t => near(t, 1), bar: t => Math.max(0, .06 - t * .04) },
   'Bleed': { hit: 9, bonus: 1, slide: 0, run: .9 + BLEED.time + .3, foe: () => [0, 0], scene: bled },
+  'Sixth Sense': { hit: 1, bonus: 1, slide: 10, run: 5.5, bites: [0, .7, 1.4, 2.1, 2.8, 3.5], times: [1, 1, 1, 1, 1, EXTRA.sixth], foe: t => near(t, 1) },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },
 }
 const PROPS = ['pads', 'reeds', 'flowers', 'stones'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
@@ -98,9 +99,9 @@ function frame(act: Act, t: number) {
   }
   if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 26 - (t - act.pop[0]) * 14), UI.vigor, 'c', UI.panel)
   ;(act.bites ?? [0]).forEach((b, i) => {
-    const s = t - act.hit - b, was = act.adds?.[i - 1] ?? 0, add = act.adds?.[i] ?? 0, base = own('power'), total = base * act.bonus + add, x = Math.round(ex) + (act.bar ? 14 : 0), y = Math.round(ey - 12 - s * 22)
+    const s = t - act.hit - b, was = act.adds?.[i - 1] ?? 0, add = act.adds?.[i] ?? 0, base = own('power'), many = act.times?.[i] ?? 1, total = base * act.bonus * many + add, x = Math.round(ex) + (act.bar ? 14 : 0), y = Math.round(ey - 12 - s * 22)
     if (s < 0 || s >= .7) return
-    if (act.bonus > 1 || add > was) pair(stage, num(total), num(base) + '+' + num(total - base), x, y)
+    if (act.bonus > 1 || add > was || many > 1) pair(stage, num(total), num(base) + '+' + num(total - base), x, y)
     else text(stage, num(total), x, y, UI.text, 'c', UI.panel)
   })
   return stage.canvas
