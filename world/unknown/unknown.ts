@@ -12,7 +12,7 @@ import { slash } from './slash'
 const spot = (m: Member) => [m.fly.x, m.fly.y - m.fly.h * .7]
 
 export function unknown(warn: () => void) {
-  let phase = 0, x = 0, y = 0, ang = 0, t = 0, was = 0, lead = 0
+  let phase = 0, x = 0, y = 0, ang = 0, t = 0, was = 0, lead = 0, still = 0
   const fx = slash(), due = () => save.quest > QUESTS.findIndex(q => q.kind === U.after)
   return {
     step(crew: Member[], dt: number, lap: number) {
@@ -24,10 +24,11 @@ export function unknown(warn: () => void) {
       if (!phase && lap >= U.at - lead && due()) phase = 1, warn()
       if (phase === 1 && lap >= U.at) {
         const left = Math.random() < .5
-        ;[phase, x, y, ang] = [2, left ? -R : W + R, U.edge + Math.random() * (H - U.edge * 2), left ? 0 : Math.PI]
+        ;[phase, x, y, ang, still] = [2, left ? -R : W + R, U.edge + Math.random() * (H - U.edge * 2), left ? 0 : Math.PI, U.linger]
       }
       if (phase < 2 || phase > 3) return
-      const prey = crew.reduce<Member | null>((a, m) => !a || Math.hypot(spot(m)[0] - x, spot(m)[1] - y) < Math.hypot(spot(a)[0] - x, spot(a)[1] - y) ? m : a, null)
+      if (phase === 2 && (still -= dt) > 0) return void (x += ((x < W / 2 ? U.peek : W - U.peek) - x) * Math.min(1, dt * 2))
+      const prey = crew.filter(m => !m.away).reduce<Member | null>((a, m) => !a || Math.hypot(spot(m)[0] - x, spot(m)[1] - y) < Math.hypot(spot(a)[0] - x, spot(a)[1] - y) ? m : a, null)
       if (prey) ang = wrap(turn(ang, Math.atan2(spot(prey)[1] - y, spot(prey)[0] - x), U.turn * dt))
       else phase = 3
       x += Math.cos(ang) * U.speed * dt

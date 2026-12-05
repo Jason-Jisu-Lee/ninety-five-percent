@@ -28,7 +28,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Wing Clip': ['clip', 1],
   'Refuel': ['fuel', 1],
   'Second Wind': ['wind', 1],
-  'Double Bite': ['twice', .1],
+  'Double Bite': ['twice', .2],
   'Death Grip': ['grip', 1],
   'Bleed': ['bleed', 1],
   'Sixth Sense': ['sixth', 1],
@@ -56,6 +56,6 @@ const COST: Record<string, number[]> = {
   ...Object.fromEntries(Object.entries(TIERS).map(([name, kinds]) => [name, [kinds.reduce((n, k) => n + PREY[k as Kind].unlock, 0) * KEEP]])),
 }
 
-export const FLAT = ['Thick Skin'], HEAD: Record<string, number> = { 'Double Bite': .1 }
+export const FLAT = ['Thick Skin']
 export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG] }
 export const UPGRADES: Record<string, [stat: Stat, each: number, cost: number[]]> = Object.fromEntries(Object.entries(GIVES).map(([name, give]) => [name, [...give, COST[name] ?? []]]))

@@ -2,11 +2,11 @@ import { ARMED, BIG } from '../game/quests'
 
 export const COUNT = ['Dragonfly'], WAVE: Record<number, string> = { 2: 'marsh' }
 export const AFTER: Record<string, string> = {
-  ...Object.fromEntries(['Perch Hunter', 'Chain Dart', 'Wing Clip', 'Refuel', 'Auto Dart', 'Double Bite', 'Death Grip', 'Marked Prey', 'Swarm', 'Appetite', 'Clean Kill'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED,
-  ...Object.fromEntries(['Wildlife', 'Fast Recovery', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'Molts', 'Second Wind', 'Bleed', 'Sixth Sense', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood', 'First Blood'].map(n => [n, BIG])), 'Slow Mend': 'marsh',
+  ...Object.fromEntries(['Perch Hunter', 'Chain Dart', 'Wing Clip', 'Refuel', 'Auto Dart', 'Double Bite', 'Death Grip', 'Marked Prey', 'Swarm', 'Appetite', 'Clean Kill', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'First Blood'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED,
+  ...Object.fromEntries(['Wildlife', 'Fast Recovery', 'Molts', 'Second Wind', 'Bleed', 'Sixth Sense', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood'].map(n => [n, BIG])), 'Slow Mend': 'marsh',
 }, GROWN = 'mayfly'
 export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Ambush'] }
-export const KEEP = 4, TIERS: Record<string, string[]> = { 'Low Tier Pond Prey': ['moth', 'mayfly'], 'Mid Tier Pond Prey': ['ladybug', 'butterfly'], 'High Tier Pond Prey': ['junebeetle', 'bumblebee'] }
+export const KEEP = 3, TIERS: Record<string, string[]> = { 'Low Tier Pond Prey': ['moth', 'mayfly'], 'Mid Tier Pond Prey': ['ladybug', 'butterfly'], 'High Tier Pond Prey': ['junebeetle', 'bumblebee'] }
 export const REQUIRES: Record<string, string[]> = {
   Dragonfly: ['Auto Target', 'Auto Dart'], 'Sharper Jaws': ['Sharp Jaws'], 'Stronger Heart': ['Strong Heart'], 'Longer Wings': ['Long Wings'], 'More Efficient Lungs': ['Efficient Lungs'],
   Drain: ['Siphon'], 'Golden Luck': ['Drain'], 'Golden Blood': ['Drain'], 'Second Helping': ['Siphon'], 'Mid Tier Pond Prey': ['Low Tier Pond Prey'], 'High Tier Pond Prey': ['Mid Tier Pond Prey', 'Strong Heart'], 'Strong Heart': ['Sharp Jaws'], 'Marked Prey': ['Auto Target'], 'Nectar Mist Spray': ['Nectar Mist'],

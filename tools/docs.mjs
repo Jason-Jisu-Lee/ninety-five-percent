@@ -18,13 +18,13 @@ function enemies(file) {
     const e = Object.fromEntries(Object.values(LINES).map(k => [k, WORDS.includes(k) ? '' : 0])), seen = []
     for (const line of items(rest)) {
       const at = line.indexOf(':'), label = line.slice(0, at).trim(), value = line.slice(at + 1).trim(), key = LINES[label]
-      if (at < 0 || !key) throw Error(`docs/enemies.md, ${name}: "${line}" is not a line this file knows. Known lines: ${Object.keys(LINES).join(', ')}`)
+      if (at < 0 || !key) throw Error(`docs/prey.md, ${name}: "${line}" is not a line this file knows. Known lines: ${Object.keys(LINES).join(', ')}`)
       const share = value.match(/^(\d+) in (\d+)$/)
-      if (!WORDS.includes(key) && !share && !/^(yes|no|none|-?\d*\.?\d+)$/.test(value)) throw Error(`docs/enemies.md, ${name}: ${label} needs a number, got "${value}"`)
+      if (!WORDS.includes(key) && !share && !/^(yes|no|none|-?\d*\.?\d+)$/.test(value)) throw Error(`docs/prey.md, ${name}: ${label} needs a number, got "${value}"`)
       e[key] = WORDS.includes(key) ? value === 'none' ? '' : value : share ? +share[1] / +share[2] : value === 'yes' ? 1 : +value || 0
       seen.push(label)
     }
-    for (const label of NEEDED) if (!seen.includes(label)) throw Error(`docs/enemies.md, ${name}: the ${label} line is missing`)
+    for (const label of NEEDED) if (!seen.includes(label)) throw Error(`docs/prey.md, ${name}: the ${label} line is missing`)
     return [name.trim().toLowerCase().replace(/[^a-z]/g, ''), { name: name.trim(), ...e }]
   }))
 }
@@ -59,7 +59,7 @@ const rows = v => Array.isArray(v) ? '[\n' + v.map(x => '  ' + JSON.stringify(x)
   : '{\n' + Object.entries(v).map(([k, x]) => `  ${JSON.stringify(k)}: ${JSON.stringify(x)}`).join(',\n') + '\n}\n'
 
 export function sync(root) {
-  for (const [doc, out, read] of [['enemies', 'data/enemies/list.json', enemies], ['Lair', 'data/lair/list.json', lair]]) {
+  for (const [doc, out, read] of [['prey', 'data/enemies/list.json', enemies], ['Lair', 'data/lair/list.json', lair]]) {
     const from = join(root, 'docs', doc + '.md'), to = join(root, out)
     if (!existsSync(from)) continue
     const made = rows(read(from))
