@@ -8,6 +8,7 @@ import { BASE, QUIET, STAT, type Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import { ALSO, FLAT, UPGRADES } from '../../data/lair/upgrades'
 import { note } from '../parts/note'
+import { parts, sum } from '../text/sum'
 import { text, width } from '../text/text'
 import { before } from './rules'
 
@@ -44,13 +45,8 @@ export function stats(x: number, y: number) {
         const ry = y + 12 + i * 10, lit = s === stat || also?.[0] === s, base = value(BASE[s], BASE.speed), now = value(STAT[s] + add(s), speed)
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)
         if (!(on && i === over && !lit && now !== base)) return text(g, num(now) + unit, x + WIDE, ry, lit && next ? UI.gold : UI.text, 'r')
-        const fl = value(BASE[s] + flat(s), BASE.speed) - base, parts = [['(' + num(base), UI.text], ['+' + num(now - base - fl), UI.accent], ['+' + num(fl), UI.gold], [')' + unit, UI.text]].filter(p => p[0] !== '+0')
-        let px = x + WIDE - width(parts.map(p => p[0]).join(''))
-        for (const [t, c] of parts) {
-          text(g, t[0], px, ry, UI.text)
-          text(g, t.slice(1), px + width(t[0]) + 1, ry, c)
-          px += width(t) + 1
-        }
+        const fl = value(BASE[s] + flat(s), BASE.speed) - base
+        sum(g, parts(base, now - base - fl, fl, unit), x + WIDE, ry)
       })
     },
     tip(g: Ctx) {

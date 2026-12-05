@@ -24,7 +24,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   }
   const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0, first = own('first') && !herd.firsts.has(h.kind)
   herd.firsts.add(h.kind)
-  const pay = +((k.blood * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
+  const pay = +((k.blood * (1 + own('greed')) * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
   save.blood += pay
   save.earned += pay
   save.haul += pay

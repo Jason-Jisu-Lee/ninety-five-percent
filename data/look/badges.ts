@@ -44,6 +44,7 @@ export const BADGES: Record<string, string[]> = {
   Siphon: SMALL,
   Drain: LARGE,
   'Clean Kill': ['', '..........#..', '.........#...', '........#....', '.......#.....', '......#......', '.....#...r...', '....#...rrr..', '...#...rprrr.', '..#....rrrdr.', '.#......rrr..'],
+  Greed: ['..........g..', '.........ggg.', '........g.g.g', '....r.....g..', '...rrr....g..', '..rrrrr...g..', '.rprrrrr.....', '.rprrrrr.....', '.rrrrrdr.....', '..rrrdr......', '...rrr.......'],
   'Second Helping': ['', '', '.rrrr....rrrr', 'rrrrrr.rrrrrr', 'rprrrr.rprrrr', 'rrrrrr.rrrrrr', 'rrrrdr.rrrrdr', '.rrrr...rrrr.'],
   'First Blood': ['', '..g..........', '.ggg.........', '..g....r.....', '......rrr....', '.....rrrrr...', '....rprrrrr..', '....rprrrrr..', '....rrrrrdr..', '.....rrrdr...', '......rrr....'],
   'Golden Luck': ['', '...gg...gg...', '..gggg.gggg..', '..gggg.gggg..', '...ggg.ggg...', '.....ggg.....', '...ggg.ggg...', '..gggg.gggg..', '..gggg.gggg..', '...gg.g.gg...', '......gg.....', '.......gg....'],
