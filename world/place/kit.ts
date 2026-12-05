@@ -37,7 +37,7 @@ function base(seed: number, L: Look, scale: number) {
     done(): Place {
       later.sort((p, q) => p[0] - q[0]).forEach(([, draw]) => draw())
       const seen = ([x, y]: number[]) => x >= EDGE && x < W - EDGE && y >= EDGE && y < H - EDGE && !HUD.some(([l, t, r, d]) => x >= l && x < r && y >= t && y < d)
-      return { art: b.done(), look: L, zones, perches, flowers: flowers.filter(seen), sites, swarms, cover, rafts, sparks: sparks(b, R, L), wet }
+      return { art: b.done(), look: L, zones, perches, flowers: flowers.filter(seen), sites, swarms, cover, rafts, sparks: sparks(b, R, L, zones.filter(z => z.kind === 'mud').map(z => [z.x, z.y, z.rx * 1.5, z.ry * 1.5])), wet }
     },
   }
 }

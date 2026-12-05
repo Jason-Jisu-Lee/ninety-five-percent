@@ -4,6 +4,7 @@ export const POND = {
   water: ['#0f2c40', '#163c53', '#1d5068', '#2a6a80', '#8fd0cc'],
   grass: ['#235239', '#2f6b41', '#3c7f49', '#62a855'],
   earth: ['#33252a', '#57423a', '#7a6148', '#a08a62'],
+  silt: '#695242',
   pad: ['#1f5a44', '#2f7a4e', '#4a9a58', '#86c56f'],
   reed: ['#1e4c38', '#34774a', '#5c9f52', '#a6cc6c'],
   stone: ['#3c464e', '#5f6b74', '#8b979a', '#c3cac4'],
@@ -21,12 +22,13 @@ export const MARSH: Look = {
   water: ['#152d3c', '#1d4152', '#28586a', '#3a7584', '#b8dcc4'],
   grass: ['#4a5226', '#66702e', '#878e3a', '#c4bc56'],
   earth: ['#30241c', '#54402e', '#7c603e', '#a6885a'],
+  silt: '#695037',
   pad: ['#24543a', '#357244', '#52924e', '#92bf62'],
   reed: ['#3f4a20', '#6b7830', '#a09a3c', '#e2cf6a'],
   weed: ['#3d6a3c', '#5a8a46', '#84ac58'],
 }
 
-export const ramps = (L: Look) => [L.water, L.grass, L.earth, L.pad, L.reed, L.stone, L.wood, L.head, L.shade, [L.water[1], ...L.weed]]
+export const ramps = (L: Look) => [L.water, L.grass, L.earth, L.pad, L.reed, L.stone, L.wood, L.head, L.shade, [L.water[1], ...L.weed], [L.earth[1], L.silt]]
 export const key = (L: Look) => {
   const k: Record<string, string> = { ...L.tints }
   for (const [ramp, ids] of [[L.pad, '1234'], [L.reed, '5678'], [L.stone, 'abcd'], [L.wood, 'efgz'], [L.head, 'hij'], [L.earth, 'mnkt']] as const) [...ids].forEach((ch, i) => k[ch] = ramp[i])
