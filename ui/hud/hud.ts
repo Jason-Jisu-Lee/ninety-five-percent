@@ -29,7 +29,7 @@ import { now } from '../track/track'
 
 const GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: Tool[], peek: () => void, molt: () => void) {
+export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], peek: () => void, molt: () => void) {
   const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), parts = [levels, songs, bar, home, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p !== home || age() >= 0
