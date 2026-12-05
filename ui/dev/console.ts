@@ -23,6 +23,7 @@ export function devConsole(tools: Tool[]) {
     ;[s.x, s.y] = [clamp(s.x, 0, W - wide()), clamp(s.y, 0, H - tall())]
     localStorage.setItem(KEY, JSON.stringify(s))
   }
+  if (tools.length) keep()
   return {
     hover(x: number, y: number) {
       if (held) [s.x, s.y] = [clamp(Math.round(x - held[0]), 0, W - wide()), clamp(Math.round(y - held[1]), 0, H - tall())]

@@ -8,7 +8,9 @@ import { settle, where } from '../place/place'
 import { lair } from './notices'
 import { restart, run } from './run'
 
-const SLOT = 'ninety-five-percent-dev', said = { word: '', until: 0 }
+const SLOT = 'ninety-five-percent-objectives', said = { word: '', until: 0 }
+const book: Record<number, Record<string, any>> = import.meta.env.DEV ? JSON.parse(localStorage.getItem(SLOT) ?? '{}') : {}
+let pick = +(Object.keys(book)[0] ?? -1)
 const say = (word: string) => Object.assign(said, { word, until: performance.now() + 900 })
 const label = (name: string, words: string[]) => () => performance.now() < said.until && words.includes(said.word) ? said.word : name
 
@@ -35,12 +37,13 @@ export const tools: Tool[] = import.meta.env.DEV ? [
   }],
   [view.name, view.next],
   [label('Save', ['Saved']), () => {
-    localStorage.setItem(SLOT, JSON.stringify({ ...save, morph, strain }))
+    book[pick = save.quest] = JSON.parse(JSON.stringify({ ...save, morph, strain }))
+    localStorage.setItem(SLOT, JSON.stringify(book))
     say('Saved')
   }],
   [label('Load', ['Loaded', 'Empty']), () => {
-    const { got = 0, morph: grown, strain: adds, ...kept } = JSON.parse(localStorage.getItem(SLOT) ?? '{}')
-    if (!kept.started) return void say('Empty')
+    if (!book[pick]) return void say('Empty')
+    const { got = 0, morph: grown, strain: adds, ...kept } = structuredClone(book[pick])
     shed()
     Object.assign(morph, grown)
     Object.assign(strain, adds)
@@ -50,6 +53,10 @@ export const tools: Tool[] = import.meta.env.DEV ? [
     settle()
     restart(false, true)
     say('Loaded')
+  }],
+  [() => pick < 0 ? 'Obj -' : 'Obj ' + (pick + 1), () => {
+    const all = Object.keys(book).map(Number)
+    pick = all[(all.indexOf(pick) + 1) % all.length] ?? -1
   }],
 ] : []
 
