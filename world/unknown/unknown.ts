@@ -12,14 +12,16 @@ import { slash } from './slash'
 const spot = (m: Member) => [m.fly.x, m.fly.y - m.fly.h * .7]
 
 export function unknown(warn: () => void) {
-  let phase = 0, x = 0, y = 0, ang = 0, t = 0
+  let phase = 0, x = 0, y = 0, ang = 0, t = 0, was = 0, lead = 0
   const fx = slash(), due = () => save.quest > QUESTS.findIndex(q => q.kind === U.after)
   return {
     step(crew: Member[], dt: number, lap: number) {
       t += dt
       fx.step(dt)
-      if (lap < U.at - U.warn) phase = 0
-      if (!phase && lap >= U.at - U.warn && due()) phase = 1, warn()
+      if (!lead || lap < was) lead = U.warn[0] + Math.random() * (U.warn[1] - U.warn[0])
+      was = lap
+      if (lap < U.at - lead) phase = 0
+      if (!phase && lap >= U.at - lead && due()) phase = 1, warn()
       if (phase === 1 && lap >= U.at) {
         const left = Math.random() < .5
         ;[phase, x, y, ang] = [2, left ? -R : W + R, U.edge + Math.random() * (H - U.edge * 2), left ? 0 : Math.PI]

@@ -10,7 +10,7 @@ import { settle, where } from '../place/place'
 import { lair } from './notices'
 import { restart, run } from './run'
 
-const SLOT = 'ninety-five-percent-objectives', said = { word: '', until: 0 }
+const SLOT = 'ninety-five-percent-objectives', SKIP = [2, 3, 5, 6, 8, 10, 12, 13, 15], said = { word: '', until: 0 }
 const book: Record<number, Record<string, any>> = import.meta.env.DEV ? JSON.parse(localStorage.getItem(SLOT) ?? '{}') : {}
 let pick = -1
 
@@ -28,7 +28,7 @@ function load() {
   say('Loaded')
 }
 
-const slots: Tool[] = QUESTS.map((_, i) => [() => 'Obj ' + (i + 1), () => {
+const slots: Tool[] = QUESTS.map((_, i) => i).filter(i => !SKIP.includes(i + 1)).map(i => [() => 'Obj ' + (i + 1), () => {
   pick = i
   if (book[i]) load()
 }, () => i === pick ? UI.accent : book[i] ? UI.text : UI.dim])

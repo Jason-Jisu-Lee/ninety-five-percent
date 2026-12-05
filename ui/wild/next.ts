@@ -7,6 +7,7 @@ import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { NEEDS } from '../../data/lair/open'
 import { WILD, type Wild } from '../../data/game/wild'
+import { where } from '../../world/place/place'
 import { foe } from '../enemy/card'
 import { demand } from '../parts/demand'
 import { details, DW } from '../parts/details'
@@ -19,7 +20,7 @@ const lacking = (w: Wild) => `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] >
 const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
 const X = W - 8 - CW * 2 - GAP
 export const SLOTS = [X, H - PEEK, CW * 2 + GAP, PEEK - 4]
-const now = () => save.fed ? WILD[save.got] : undefined
+const now = () => save.fed && !(WILD[save.got]?.kind && WILD[save.got].stage > where.stage) ? WILD[save.got] : undefined
 const after = () => now()?.kind ? WILD[save.got + 1] : undefined
 const spot = () => X + +!after() * (CW + GAP)
 

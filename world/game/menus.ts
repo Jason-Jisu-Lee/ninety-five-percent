@@ -3,7 +3,6 @@ import { sound } from '../../audio/player/sound'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { barred, lacks, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
-import { RECALL } from '../../data/game/map'
 import { NEEDS } from '../../data/lair/open'
 import { WILD } from '../../data/game/wild'
 import { front } from '../../ui/front/front'
@@ -63,7 +62,7 @@ export const ui = hud(() => {
   const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
   ui.close()
   warn ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
-}, tools, () => void (G.cast >= 0 && G.cast < RECALL.tap && save.fed && !run.sim.away && lair.open(0, undefined, true)), () => molt.open())
+}, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => molt.open())
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

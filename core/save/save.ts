@@ -1,7 +1,7 @@
 import { FIGHT } from '../../data/dragonfly/fight'
 import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
-import { ALSO, FLAT, UPGRADES } from '../../data/lair/upgrades'
+import { ALSO, FLAT, HEAD, UPGRADES } from '../../data/lair/upgrades'
 import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'ninety-five-percent'
@@ -36,6 +36,7 @@ export function grow() {
   Object.assign(STAT, BASE)
   for (const [name, [stat]] of Object.entries(UPGRADES)) STAT[stat] += gain(name) * level(name)
   for (const [name, [stat, each]] of Object.entries(ALSO)) STAT[stat] += each * level(name)
+  for (const [name, add] of Object.entries(HEAD)) STAT[UPGRADES[name][0]] += add * +!!level(name)
   for (const [stat, add] of Object.entries(strain)) STAT[stat as Stat] += add
   for (const [stat, most] of Object.entries(CAP)) STAT[stat as Stat] = Math.min(STAT[stat as Stat], most)
 }
