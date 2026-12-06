@@ -1,27 +1,34 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Purchase fanfare</title>
+<title>Molt purchase</title>
 <link rel="icon" href="data:,">
 <script>Storage.prototype.setItem = () => {}</script>
 <style>
 html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
 main{width:1620px;margin:0 auto;padding:12px 0 20px}
-p{margin:0 0 8px;color:#c9c0b2}
-.sounds{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+p{margin:0 0 4px;color:#c9c0b2}
+.sounds{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+.secs{display:flex;gap:10px;margin-top:10px}
 button{text-align:left;padding:8px 10px;border:2px solid #33403c;background:#100d0b;color:#e9e2d4;font:inherit;cursor:pointer}
 button:hover{border-color:#8f877b}
 button.on{border-color:#c9a45c}
 b{color:#c9a45c;margin-right:10px}
 small{display:block;color:#8f877b;font-size:13px;line-height:1.35;margin-top:4px}
 .grid{display:grid;grid-template-columns:repeat(2,800px);gap:14px 20px;margin-top:14px}
-h2{font-size:16px;font-weight:normal;margin:0 0 5px}
-h2 span{color:#8f877b;margin-left:14px}
+h2,h3{font-size:16px;font-weight:normal;margin:0 0 5px}
+h3{margin-top:14px}
+h2 span,h3 span{color:#8f877b;margin-left:14px}
+i{font-style:normal;margin-left:14px}
 canvas{display:block;width:800px;height:450px;image-rendering:pixelated;cursor:pointer}
+canvas.row{width:588px;height:51px;cursor:default}
 </style>
 <main>
-<p>Click a sound to hear it. Click a picture to replay it with the selected sound.</p>
+<p>Click a sound to hear it.</p>
+<p>Click a picture to replay it with the selected sound.</p>
+<p>4 s, 5 s and 6 s set how long the body takes to change.</p>
 <div class="sounds"></div>
+<div class="secs"></div>
 <div class="grid"></div>
 </main>
-<script type="module" src="./fanfare/page.ts"></script>
+<script type="module" src="./molt/page.ts"></script>
