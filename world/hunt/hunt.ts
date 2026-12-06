@@ -9,7 +9,7 @@ import { PREY } from '../../data/enemies/enemies'
 import { MOVES } from '../../data/enemies/moves'
 import { HOME } from '../../data/game/map'
 import { MOLT } from '../../data/game/molts'
-import { W } from '../../data/look/screen'
+import { H, W } from '../../data/look/screen'
 import { place } from '../place/place'
 import { scout } from './auto'
 import { bleed } from './bleed'
@@ -21,7 +21,9 @@ export function hunt(lead?: Sim) {
   const s = sim(lead), { fly, prey, fx } = s
   function grab(t: number) {
     const [hx, hy] = s.ahead(DF.headAt), p = s.mark
-    if (!p || p.free > 0 || s.gripped(p) || Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
+    if (!p || p.free > 0 || s.gripped(p)) return
+    const [px, py] = s.crew.some(m => m.held === p) ? [clamp(p.x, 0, W), clamp(p.y, fly.h * .7, H + fly.h * .7)] : [p.x, p.y]
+    if (Math.hypot(px - hx, py - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
     ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch'), +behind * own('prowl') + +s.primed * own('lash')]
     ;[p.rise, p.swing] = [MOVES[PREY[p.kind].shape]?.walk && p.h < 6 ? 0 : 1, 1]
@@ -47,7 +49,7 @@ export function hunt(lead?: Sim) {
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
     s.miss += dt
-    ;[s.health, s.cap] = [s.health + cap - s.cap, cap]
+    if (cap !== s.cap) [s.health, s.cap] = [+(s.health + cap - s.cap).toFixed(2), cap]
     s.heal = s.health < cap ? s.heal + dt : 0
     if (s.heal >= LIFE.mend) [s.heal, s.health] = [0, Math.min(cap, s.health + own('mend'))]
     if (s.herd.mark && !prey.list.includes(s.herd.mark)) s.herd.mark = null
@@ -60,7 +62,7 @@ export function hunt(lead?: Sim) {
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
     const shared = !!s.mark && s.gripped(s.mark)
     s.ready = !s.held && !s.rest && !s.away && !shared && s.cool <= 0 && s.fit()
-    if (own('autodart') && !s.used && s.ready) s.dart()
+    if (own('autodart') && !s.used && s.ready && fly.reach(...fly.aim(s.mark!)) >= top * DART.speed) s.dart()
     if (s.away) {
       fly.ang = turn(fly.ang, s.herd.onward ? 0 : Math.PI, FLY.swing * dt)
       fly.seek(s.herd.onward ? W + 99 : -99, fly.y, Math.min(top * FLY.dash, FLY.flee), dt)

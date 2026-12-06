@@ -16,7 +16,7 @@ export function flight(x: number, y: number) {
   const reach = (tx: number, ty: number) => veer() * Math.hypot(tx - f.x, ty - f.y) / (2 * Math.abs(Math.sin(wrap(Math.atan2(ty - f.y, tx - f.x) - f.ang))) + 1e-6)
   const aim = (p: { x: number; y: number; vx: number; vy: number }) => {
     const lead = Math.min(FLY.lead, Math.hypot(p.x - f.x, p.y - f.y) / top())
-    return [p.x + p.vx * lead, p.y + p.vy * lead]
+    return [p.x + p.vx * lead, p.y + p.vy * lead] as const
   }
   function seek(tx: number, ty: number, max: number, dt: number, th = FLY.height, arc = false, rush = false) {
     const d = Math.hypot(tx - f.x, ty - f.y), want = Math.atan2(ty - f.y, tx - f.x), was = f.ang, rate = veer()
@@ -33,6 +33,7 @@ export function flight(x: number, y: number) {
   return Object.assign(f, {
     top,
     veer,
+    reach,
     seek,
     aim,
     chase(p: { x: number; y: number; vx: number; vy: number; h: number }, max: number, dt: number) {

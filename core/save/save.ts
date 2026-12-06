@@ -2,6 +2,7 @@ import { FIGHT } from '../../data/dragonfly/fight'
 import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
 import { ALSO, FLAT, UPGRADES } from '../../data/lair/upgrades'
+import { ADAPT, rise } from '../../data/game/adapt'
 import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'ninety-five-percent'
@@ -30,11 +31,13 @@ export const price = (name = '') => UPGRADES[name]?.[2][level(name)]
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * (SHARE.includes(UPGRADES[name][0]) && !FLAT.includes(name) ? BASE[UPGRADES[name][0]] : 1) : 0
 
 export const strain: Partial<Record<Stat, number>> = { ...kin }
-export const morph = { n: 0, ...was }
+export const morph = { n: 0, t: 0, ...was }
 
 export function grow() {
   Object.assign(STAT, BASE)
-  for (const [name, [stat]] of Object.entries(UPGRADES)) STAT[stat] += gain(name) * level(name)
+  for (const [name, [stat]] of Object.entries(UPGRADES)) if (!FLAT.includes(name)) STAT[stat] += gain(name) * level(name)
+  for (const s of ADAPT.stats) STAT[s] = +(STAT[s] * (1 + STAT.adapt * rise(morph.t))).toFixed(2)
+  for (const name of FLAT) STAT[UPGRADES[name][0]] = +(STAT[UPGRADES[name][0]] + gain(name) * level(name)).toFixed(2)
   for (const [name, [stat, each]] of Object.entries(ALSO)) STAT[stat] += each * level(name)
   for (const [stat, add] of Object.entries(strain)) STAT[stat as Stat] += add
   for (const [stat, most] of Object.entries(CAP)) STAT[stat as Stat] = Math.min(STAT[stat as Stat], most)

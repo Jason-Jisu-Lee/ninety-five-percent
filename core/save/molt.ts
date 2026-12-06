@@ -20,7 +20,7 @@ export function take(m: Molt) {
 }
 
 export function shed() {
-  morph.n = 0
+  morph.n = morph.t = 0
   for (const s of Object.keys(strain)) delete strain[s as keyof typeof strain]
   grow()
 }

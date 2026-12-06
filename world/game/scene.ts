@@ -2,6 +2,7 @@ import { hush } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
+import { adapt } from '../../core/save/adapt'
 import { molting, shed } from '../../core/save/molt'
 import { level, own, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
@@ -9,6 +10,7 @@ import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { DART } from '../../data/dragonfly/fight'
+import { STAT } from '../../data/dragonfly/stats'
 import { NEWS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
 import { narrate } from '../../ui/hint/narrate'
@@ -23,12 +25,20 @@ import { depart, halt, layers, story, title, top, ui } from './menus'
 import { ask, card, fate, herald, lair, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
-import { onward, restart, run } from './run'
+import { onward, restart, roam, run } from './run'
 import { place, settle, where } from '../place/place'
 import { unknown } from '../unknown/unknown'
 import { G } from './state'
 
 const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(() => ui.warn())
+
+function hold(dt: number) {
+  const { ghost, spray } = STAT
+  Object.assign(STAT, { ghost: 0, spray: 0 })
+  run.sim.prey.step(dt, G.clock += dt, [])
+  Object.assign(STAT, { ghost, spray })
+  G.dusk = Math.max(0, G.dusk - dt / DUSK)
+}
 
 export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),
@@ -44,6 +54,7 @@ export const stage1: Scene = {
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
     if (fate.on() || omen.on()) return save.time += dt, sim.idle(dt, G.clock += dt)
+    if (roam.shown()) return save.time += dt, hold(dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
@@ -82,7 +93,7 @@ export const stage1: Scene = {
       if (darting()) G.back = -DUSK
     }))))
     save.time += dt * run.rate
-    save.lap += dt * run.rate
+    adapt(save.lap += dt * run.rate)
     if ((G.kept += dt) < 5) return
     G.kept = 0
     store()

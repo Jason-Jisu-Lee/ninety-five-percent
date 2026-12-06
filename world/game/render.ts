@@ -92,7 +92,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   if (live && hot) tag(g, hot, span(hot), sim.crew.some(c => c.held === hot && c.fly.y < hot.y), teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16, sim.crew.some(c => c.held === hot))
   if (!live) return
   for (const c of crew) {
-    if (c.m.health < c.m.cap) bar(g, c.x, c.y - 26, Math.max(0, c.m.health / c.m.cap), LIFE, UI.ally)
+    if (c.m.health < c.m.cap) bar(g, c.x, c.y - 26, Math.max(0, c.m.health / c.m.cap), LIFE, UI.life)
     bar(g, c.x, c.y - 23, c.m.stamina / 100, 18, c.m.stamina < STAMINA.tired ? C.pink : UI.vigor)
   }
 }

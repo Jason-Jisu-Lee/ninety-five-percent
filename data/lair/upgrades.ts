@@ -52,6 +52,8 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Overkill': ['overkill', 1],
   'Trophy': ['trophy', 1],
   'Calm Water': ['calm', 1],
+  'Adaptation': ['adapt', 1],
+  'Migration': ['roam', 1],
   'Nectar Mist': ['mist', 1],
   'Nectar Mist Spray': ['spray', 1],
   'Low Tier Pond Prey': ['wild', 2],

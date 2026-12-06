@@ -61,7 +61,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const up = ease(h.rise ?? 1), wind = SWING.hit * SWING.time
   fly.seek(fly.x, fly.y, 0, dt, SWING.low + (FLY.height - SWING.low) * up)
   const pack = crew.filter(m => m.held === h).sort((a, b) => a.took - b.took), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
-  if (j < 1) Object.assign(h, { x: mx, y: my, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
+  if (j < 1) Object.assign(h, { x: mx, y: my, vx: Math.cos(fly.ang) * fly.speed, vy: Math.sin(fly.ang) * fly.speed, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
   else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
   if (j < 1 && k.power && h.fights && up >= 1) {
     if (k.sting ? h.struck && !h.spent && h.swing! >= SWING.hit : (s.strike -= dt) <= 0) {

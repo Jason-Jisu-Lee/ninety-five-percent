@@ -6,6 +6,7 @@ export const UI = {
   faint: '#59635c',
   accent: '#7fb062',
   ally: '#8fc4c2',
+  life: '#6bd26a',
   foe: '#d8442c',
   aim: '#8fd3ff',
   gold: '#c9a45c',
