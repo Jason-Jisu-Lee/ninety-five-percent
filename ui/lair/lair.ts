@@ -1,10 +1,11 @@
 import { sound } from '../../audio/player/sound'
 import { shake } from '../../core/math/shake'
-import { afford, buy, level, price, progress, store } from '../../core/save/save'
+import { afford, buy, level, price, progress, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES } from '../../data/lair/open'
+import { UPGRADES } from '../../data/lair/upgrades'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -19,31 +20,36 @@ import { head, RULES } from './head'
 import { CH, CW, NAME, row } from './row'
 import { before, early as fresh, freeze, listed, seen, veiled as hid } from './rules'
 import { moves, skill } from './skill'
+import { sorter } from './sort'
 import { stats, WIDE } from './stats'
 
 const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE = RULES[1] + 16, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 6
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 6, SY = 14
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
 export function lairScreen(peek = import.meta.env.DEV) {
-  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, knob = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: () => T) => {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
   }
-  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
+  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
-  const items = kept(() => [...tabs()[tab].items.filter(it => known(it)), ...tabs()[tab].items.filter(it => peek && !known(it))])
-  const room = () => Math.max(0, items().length - ROWS)
-  const cell = (i: number) => [LX, TOP + (i - top) * PY], shows = (i: number) => i >= top && i < top + ROWS
   const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
   const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
   const needs = (name: string) => far(name) ? ONCE[name][1] : `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
-  const closed = (i: number) => !known(items()[i]) || short(items()[i]?.name).length > 0
-  const cost = (i: number) => closed(i) ? undefined : price(items()[i]?.name), can = (i: number) => afford(cost(i))
+  const bill = (it?: { name: string; tier: number }) => it && known(it) && !short(it.name).length ? price(it.name) : undefined
+  const full = (name: string) => level(name) >= (UPGRADES[name]?.[2].length || Infinity)
+  const rank = () => [true, false].flatMap(k => tabs()[tab].items.filter(it => known(it) === k && (k || peek) && !(save.hide && full(it.name)))
+    .sort((a, b) => save.cheap && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || a.name.localeCompare(b.name)))
+  let list: ReturnType<typeof rank> = []
+  const items = () => list, arrange = () => void (pass++, list = rank())
+  const room = () => Math.max(0, items().length - ROWS)
+  const cell = (i: number) => [LX, TOP + (i - top) * PY], shows = (i: number) => i >= top && i < top + ROWS
+  const cost = (i: number) => bill(items()[i]), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
   const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
-  const pick = (t: number) => [tab, top, hot, read] = [t, 0, -1, -1]
+  const pick = (t: number) => ([tab, top, hot, read] = [t, 0, -1, -1], arrange())
   const keyword = (i: number) => words(items()[i], SIDE, R - SIDE)
   const settle = () => {
     read = hot >= 0 ? read !== hot && aim && keyword(read).length && clock() - eyed < DWELL ? read : hot : px >= LX && keyword(read).length ? read : -1
@@ -66,6 +72,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
     open(s: number, done?: () => void, view = false) {
       ;[shown, look, tries, warned, side, tab, top, hot, read, led, freed, miss, then] = [true, view, 0, -9, s, 0, 0, -1, -1, false, -9, -9, done]
       freeze(view)
+      arrange()
       if (!s) spot()
     },
     roll(d: number) {
@@ -86,16 +93,18 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (hot >= 0 && hot !== was) sound('tap')
       if (hot >= 0 && !side && clock() - eyed >= LOOK) noted(items()[hot].name)
       pin = hot >= 0 && inside(x, y, cell(hot)[0] + CW - 15, cell(hot)[1] + 3, 11, 11)
-      const [tabbed, gone] = [over, go]
+      const [tabbed, gone, turned] = [over, go, knob]
       over = tabs().findIndex((_, i) => inside(x, y, ...slot(i) as [number, number, number, number]))
       go = inside(x, y, R - BW, BY, BW, BH)
-      if (over >= 0 && over !== tabbed || go && !gone) sound('hover')
+      knob = shelf.at(x, y)
+      if (over >= 0 && over !== tabbed || go && !gone || shelf.live(knob) && knob !== turned) sound('hover')
       table.hover(body() ? x : -1, y)
-      return go || over >= 0 || !held && can(hot)
+      return go || over >= 0 || shelf.live(knob) || !held && can(hot)
     },
     click() {
       pass++
       if (over >= 0) pick(over)
+      else if (shelf.live(knob)) shelf.flip(knob), pick(tab)
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && sound('tired')
@@ -133,6 +142,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       })
       for (let j = listed(side, true).length - tabs().length; j--;) icon(g, 'lock', TX, TY + (tabs().length + j) * TP - 8, UI.faint)
       text(g, tabs()[tab].note, LX, 48, UI.dim)
+      shelf.draw(g, knob)
       items().forEach((it, i) => {
         if (!shows(i)) return
         const shut = known(it) && short(it.name).length > 0

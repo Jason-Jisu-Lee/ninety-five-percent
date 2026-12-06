@@ -1,7 +1,7 @@
 import { cast, PREY, type Kind } from '../../data/enemies/enemies'
 import { BARRED, NEEDS } from '../../data/lair/open'
 import { WILD, type Wild } from '../../data/game/wild'
-import { afford, level, save, spend, store } from './save'
+import { afford, level, own, save, spend, store } from './save'
 
 const top = (stage: number) => cast(stage).reduce((a, b) => PREY[b].unlock > PREY[a].unlock ? b : a)
 
@@ -14,7 +14,7 @@ export const lacks = (w?: Wild) => !!w?.kind && !!NEEDS[w.kind] && level(NEEDS[w
 export function unlock() {
   const w = WILD[save.got]
   if (!w || !afford(w.cost) || barred(w) || lacks(w)) return
-  save.got++
+  save.got += 1 + +!w.kind * own('marsh')
   spend(w.cost)
   save.far = Math.max(save.far, w.stage)
   store()

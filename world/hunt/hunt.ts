@@ -3,12 +3,14 @@ import { between } from '../../core/math/between'
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { AUTO, EXTRA, FIGHT, DART, WIND } from '../../data/dragonfly/fight'
-import { CM, FLY, STAMINA } from '../../data/dragonfly/flight'
+import { AUTO, EXTRA, FIGHT, DART, LIFE, WIND } from '../../data/dragonfly/fight'
+import { CM, FLY, PACE, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES } from '../../data/enemies/moves'
 import { HOME } from '../../data/game/map'
+import { MOLT } from '../../data/game/molts'
 import { W } from '../../data/look/screen'
+import { place } from '../place/place'
 import { scout } from './auto'
 import { bleed } from './bleed'
 import { eat } from './eat'
@@ -30,6 +32,7 @@ export function hunt(lead?: Sim) {
     if (s.jolt && !s.held && own('again')) s.cool = 0
   }
   function act(dt: number, t: number) {
+    fly.pace = (1 + Math.min(PACE.most, PACE.form * (s.crew.length - 1)) * own('form')) * (1 + +(s.gust > 0) * PACE.tail * own('tail'))
     const top = fly.top(), cap = own('health')
     s.bite -= dt
     s.hurt -= dt
@@ -37,6 +40,7 @@ export function hunt(lead?: Sim) {
     s.cool -= dt
     s.wind -= dt
     s.lull -= dt
+    s.gust -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
     if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
     s.had = s.held
@@ -44,8 +48,9 @@ export function hunt(lead?: Sim) {
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
     s.miss += dt
-    s.since += dt
     ;[s.health, s.cap] = [s.health + cap - s.cap, cap]
+    s.heal = s.health < cap ? s.heal + dt : 0
+    if (s.heal >= LIFE.mend) [s.heal, s.health] = [0, Math.min(cap, s.health + own('mend'))]
     if (s.herd.mark && !prey.list.includes(s.herd.mark)) s.herd.mark = null
     if (s.led && s.mark !== s.herd.mark) [s.mark, s.hand, s.led] = [null, false, false]
     if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]
@@ -66,8 +71,9 @@ export function hunt(lead?: Sim) {
     else if (s.mark && !shared) fly.chase(s.mark, top * (s.boost > 0 ? DART.speed : 1), dt)
     else s.roam(dt)
     fly.step(dt, t)
+    if (fly.out && !s.away && fly.x >= 0) fly.out = false
     if (fly.perched || s.away) return
-    s.stamina = clamp(s.stamina - STAMINA.drain / own('stamina') * dt, 0, 100)
+    s.stamina = clamp(s.stamina - STAMINA.drain / own('stamina') * (place().wet(fly.x, fly.y) ? 1 - PACE.calm * own('calm') : 1) * dt, 0, 100)
     if (own('wind') && s.wind <= 0 && s.stamina <= WIND.at && !s.rest) [s.wind, s.gasp] = [WIND.cool, WIND.time]
     if (s.gasp > 0) [s.gasp, s.stamina] = [s.gasp - dt, Math.min(100, s.stamina + WIND.add / WIND.time * dt)]
     if (s.stamina > 0) s.clutch = 0
@@ -75,7 +81,6 @@ export function hunt(lead?: Sim) {
       if (s.stamina > 0 || (s.clutch += dt) < EXTRA.grip * own('grip')) return
       s.drop()
     }
-    s.health = Math.min(cap, s.health + own('mend') * dt)
     if (s.rest) return
     if (s.stamina <= 0) [s.mark, s.hand, s.rest, s.spent] = own('auto') || s.mate ? [null, false, s.near(), true] : [s.mark, !!s.mark, s.near(), true]
     else grab(t)
@@ -97,10 +102,16 @@ export function hunt(lead?: Sim) {
     step(dt: number, t: number) {
       prey.step(dt, t, s.crew)
       for (const m of [...s.crew]) m.act(dt, t)
+      for (let i = s.herd.eggs.length; i--;) if ((s.herd.eggs[i] -= dt) <= 0 && !s.away) {
+        s.herd.eggs.splice(i, 1)
+        const f = hunt(s).fly
+        Object.assign(f, { x: -FLY.gone, y: HOME.y, ang: 0, out: true, speed: f.top() * FLY.cruise })
+      }
       bleed(s, dt, t)
       fx.step(dt)
     },
     flock: () => s.crew.forEach(m => m.home()),
+    renew: () => s.crew.forEach(m => Object.assign(m, { health: Math.min(m.cap, m.health + own('health') * MOLT.renew * own('renew')), stamina: Math.min(100, m.stamina + 100 * MOLT.renew * own('renew')) })),
     gone: () => s.crew.every(m => s.herd.onward ? m.fly.x >= W + FLY.gone : m.fly.x <= -FLY.gone),
   })
   s.crew.push(h)

@@ -8,7 +8,7 @@ import { owns } from '../../core/save/wild'
 import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
-import { DART, STREAK } from '../../data/dragonfly/fight'
+import { DART } from '../../data/dragonfly/fight'
 import { NEWS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
 import { narrate } from '../../ui/hint/narrate'
@@ -94,7 +94,7 @@ export const stage1: Scene = {
     if (G.fade > 0) title.draw(g, G.fade)
     else if (!home) {
       if (G.bird > 0) shadow(g, G.bird)
-      ui.draw(g, run.paused, run.sim, run.sim.chain, 1 - run.sim.since / STREAK.time, darting() && !save.fed ? -1 : Math.min(born(), G.back))
+      ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
       if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
       if (G.bird > 0) narrate(g, G.bird)
       if (G.dusk > 0) veil(g, Math.min(1, G.dusk))

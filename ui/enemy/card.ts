@@ -1,5 +1,6 @@
 import { num, whole } from '../../core/math/num'
 import { own } from '../../core/save/save'
+import { prize } from '../../core/save/trophy'
 import { CM } from '../../data/dragonfly/flight'
 import { PREY, type Kind } from '../../data/enemies/enemies'
 import { GHOST } from '../../data/game/ghost'
@@ -15,8 +16,8 @@ const plus = (): Part[] => own('bounty') ? [['+' + num(own('bounty')), UI.gold]]
 
 export function foe(kind: Kind, hp = PREY[kind].hp, ghost?: Prey['ghost'], gold = false): Details {
   const k = PREY[kind], top = ghost?.top ?? k.hp, hit = ghost?.hit ?? k.power, ink = ghost ? GHOST.ink : gold ? FOREST.yellow : undefined, rich = gold ? own('rich') : 1
-  const pay = (k.blood * (1 + own('greed')) * rich + own('bounty')) * (ghost ? GHOST.pay : 1), body = parts(k.blood, k.blood * own('greed'), 0)
-  const split: Part[] | undefined = ghost ? [...parts(k.blood, k.blood * own('greed'), own('bounty')), ['x' + GHOST.pay, GHOST.ink]] : gold ? [...body, ['x' + num(rich), FOREST.yellow], ...plus()] : own('bounty') || own('greed') ? parts(k.blood, k.blood * own('greed'), own('bounty')) : undefined
+  const pay = (k.blood * (1 + own('greed') + prize(kind)) * rich + own('bounty')) * (ghost ? GHOST.pay : 1), body = (flat: number) => parts(k.blood, k.blood * own('greed'), flat, '', k.blood * prize(kind))
+  const split: Part[] | undefined = ghost ? [...body(own('bounty')), ['x' + GHOST.pay, GHOST.ink]] : gold ? [...body(0), ['x' + num(rich), FOREST.yellow], ...plus()] : own('bounty') || own('greed') || prize(kind) ? body(own('bounty')) : undefined
   return {
     name: (ghost ? 'Ghost ' : gold ? 'Golden ' : '') + k.name, col: ink ?? UI.text, about: k.text, skills: traits(k),
     rows: [

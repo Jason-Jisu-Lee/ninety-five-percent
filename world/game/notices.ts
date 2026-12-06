@@ -18,7 +18,7 @@ const caught = () => Object.values(save.caught).reduce((a, b) => a + b, 0)
 const pool = (run: number) => [...START.lines, ...save.best > 0 ? [`Best run so far: ${Math.round(save.best).toLocaleString('en-US')} lifeblood`] : [], ...caught() ? [`${caught().toLocaleString('en-US')} prey caught, all time`] : [], ...run > 1 ? [`Run ${run}`] : []]
 let after = () => {}
 
-export const ask = dialog(), card = enemyCard(), self = flyCard(), molt = moltPick(), lair = lairScreen()
+export const ask = dialog(), card = enemyCard(), self = flyCard(), molt = moltPick(() => run.sim.renew()), lair = lairScreen()
 
 const calls = [0, .6].map(edge => story([LINE], () => after(), edge, edge, READ))
 export const omen = { on: () => calls.some(c => c.on()), next: () => calls.forEach(c => c.next()), update: (dt: number) => calls.forEach(c => c.update(dt)), draw: (g: Ctx) => calls.forEach(c => c.draw(g)) }

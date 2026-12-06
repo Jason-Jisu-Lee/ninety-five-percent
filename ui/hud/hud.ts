@@ -48,11 +48,11 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
     },
     click: (x: number, y: number, b = 0) => dev.click(x, y) || parts.some(p => live(p) && p.click(x, y)) || mist.click(x, y, b),
     lift: () => (dev.lift(), home.lift()),
-    draw(g: Ctx, paused: boolean, sim?: Sim, bonus = 0, left = 0, born = 9) {
+    draw(g: Ctx, paused: boolean, sim?: Sim, born = 9) {
       const u = age()
       if (u >= 0 && u < .3 && !out) sound('cork')
       out = u >= 0
-      const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, bonus, left, lit() || flash())
+      const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, lit() || flash())
       if (sim) cd.draw(g, sim, 24 + width(String(Math.round(shown))))
       change(g, shown, edge + 6, 19)
       life(g, edge)

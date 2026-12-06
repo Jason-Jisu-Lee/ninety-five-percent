@@ -11,7 +11,7 @@ import { wrap } from '../text/wrap'
 
 const CW = 112, CH = 56, GAP = 8, Y = H - CH >> 1, GUARD = 300
 
-export function moltPick() {
+export function moltPick(after: () => void) {
   let cards: Molt[] = [], sel = -1, since = 0
   const left = (i: number) => (W - cards.length * (CW + GAP) + GAP >> 1) + i * (CW + GAP)
   const at = (x: number, y: number) => y >= Y && y < Y + CH ? cards.findIndex((_, i) => x >= left(i) && x < left(i) + CW) : -1
@@ -19,6 +19,7 @@ export function moltPick() {
   const pick = (i: number) => {
     if (!cards[i] || performance.now() - since < GUARD) return
     take(cards[i])
+    after()
     cards = []
   }
   return {

@@ -5,7 +5,7 @@ import { text, width } from './text'
 
 export type Part = [string, string]
 
-export const parts = (base: number, more: number, flat: number, unit = ''): Part[] => ([['(' + num(base), UI.text], ['+' + num(more), UI.accent], ['+' + num(flat), UI.gold], [')' + unit, UI.text]] as Part[]).filter(p => p[0] !== '+0')
+export const parts = (base: number, more: number, flat: number, unit = '', prize = 0): Part[] => ([['(' + num(base), UI.text], ['+' + num(more), UI.accent], ['+' + num(prize), UI.ally], ['+' + num(flat), UI.gold], [')' + unit, UI.text]] as Part[]).filter(p => p[0] !== '+0')
 
 export function sum(g: Ctx, all: Part[], right: number, y: number) {
   let px = right - width(all.map(p => p[0]).join(''))

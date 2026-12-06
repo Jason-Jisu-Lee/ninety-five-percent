@@ -6,8 +6,8 @@ import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'ninety-five-percent'
 const fresh = () => ({
-  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false,
-  time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, levels: {} as Record<string, number>,
+  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, hide: false,
+  time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
   known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false,
 })
 
@@ -57,7 +57,7 @@ export function store() {
 }
 
 export function adopt(kept: Partial<typeof save> = {}) {
-  Object.assign(save, fresh(), kept, { vol: save.vol, fx: save.fx, mute: save.mute })
+  Object.assign(save, fresh(), kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, hide: save.hide })
   grow()
   store()
 }
