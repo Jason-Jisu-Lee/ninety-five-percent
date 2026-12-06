@@ -22,6 +22,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Ambush': ['ambush', 1],
   'Dive Strike': ['dive', 1],
   'Auto Target': ['auto', 1],
+  'Quick Target': ['quick', 1],
   'Auto Dart': ['autodart', 1],
   'Perch Hunter': ['perch', 1],
   'Chain Dart': ['again', 1],

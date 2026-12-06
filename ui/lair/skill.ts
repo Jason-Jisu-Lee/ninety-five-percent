@@ -55,6 +55,7 @@ const ACTS: Record<string, Act> = {
   'Sixth Sense': { hit: 1, bonus: 1, slide: 10, run: 5.5, bites: [0, .7, 1.4, 2.1, 2.8, 3.5], times: [1, 1, 1, 1, 1, EXTRA.sixth], foe: t => near(t, 1) },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },
 }
+ACTS['Quick Target'] = ACTS['Auto Target']
 const PROPS = ['pads', 'reeds', 'flowers', 'stones'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
 let playing = '', from = 0, heard = -1
 

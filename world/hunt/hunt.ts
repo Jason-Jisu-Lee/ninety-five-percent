@@ -3,7 +3,7 @@ import { between } from '../../core/math/between'
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { EXTRA, FIGHT, DART, WIND } from '../../data/dragonfly/fight'
+import { AUTO, EXTRA, FIGHT, DART, WIND } from '../../data/dragonfly/fight'
 import { CM, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES } from '../../data/enemies/moves'
@@ -35,6 +35,10 @@ export function hunt(lead?: Sim) {
     s.boost -= dt
     s.cool -= dt
     s.wind -= dt
+    s.lull -= dt
+    const robot = own('auto') || s.mate, wait = robot && !own('quick')
+    if (wait && s.had && !s.held) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
+    s.had = s.held
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
@@ -46,12 +50,12 @@ export function hunt(lead?: Sim) {
     if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]
     if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
     if (!s.mark) s.hand = false
-    const auto = (own('auto') || s.mate) && !s.hand && !s.away && !s.rest
+    const auto = robot && !s.hand && !s.away && !s.rest && (!wait || !s.held && s.lull <= 0)
     if (auto && !s.primed) s.mark = scout(s)
     if (auto && !s.held && !s.mark && s.stamina < 100 && scout(s, true)) s.rest = s.near()
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
-    const wait = !!s.mark && s.gripped(s.mark)
-    s.ready = !s.held && !s.rest && !s.away && !wait && s.cool <= 0 && s.fit()
+    const shared = !!s.mark && s.gripped(s.mark)
+    s.ready = !s.held && !s.rest && !s.away && !shared && s.cool <= 0 && s.fit()
     if (own('autodart') && !s.used && s.ready) s.dart()
     if (s.away) {
       fly.ang = turn(fly.ang, s.herd.onward ? 0 : Math.PI, FLY.swing * dt)
@@ -59,7 +63,7 @@ export function hunt(lead?: Sim) {
     }
     else if (s.held) eat(s, s.held, dt, t)
     else if (s.rest) perch(s, s.rest, dt)
-    else if (s.mark && !wait) fly.chase(s.mark, top * (s.boost > 0 ? DART.speed : 1), dt)
+    else if (s.mark && !shared) fly.chase(s.mark, top * (s.boost > 0 ? DART.speed : 1), dt)
     else s.roam(dt)
     fly.step(dt, t)
     if (fly.perched || s.away) return
