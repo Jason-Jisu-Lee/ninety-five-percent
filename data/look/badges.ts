@@ -1,7 +1,8 @@
+import { GHOST } from '../game/ghost'
 import { MIST } from '../game/mist'
 import { ORB, UI } from './palette'
 
-export const INK: Record<string, string> = { '#': UI.text, o: UI.dim, r: ORB['#'], p: ORB.o, d: ORB.d, g: UI.gold, k: '#8f7642', b: UI.aim, c: '#7fd4f2', t: '#4f9bb8', y: UI.vigor, m: MIST.ink[1], w: MIST.ink[2] }
+export const INK: Record<string, string> = { '#': UI.text, o: UI.dim, r: ORB['#'], p: ORB.o, d: ORB.d, g: UI.gold, k: '#8f7642', b: UI.aim, c: '#7fd4f2', t: '#4f9bb8', y: UI.vigor, m: MIST.ink[1], w: MIST.ink[2], v: GHOST.ink, u: '#7f8fb8' }
 
 const MIST_ART = ['', '....w..g.....', '..g....m..w..', '.....g...g...', '.m..w.g.w..m.', '...g.m.m.g...', '.w.g.wgw.g.w.', '...g.m.m.g...', '.m..w.g.w..m.', '.....g...g...', '..w....m..g..', '.....g..w....']
 const JAWS = ['', '.##.......##.', '###.......###', '##.........##', '##.........##', '##.........##', '###.......###', '.###.....###.', '..###...###..', '...##...##...', '....#...#....']
@@ -54,6 +55,7 @@ export const BADGES: Record<string, string[]> = {
   'Nectar Mist': MIST_ART,
   'Nectar Mist Spray': MIST_ART.map(row => row.replaceAll('g', 'b')),
   Abundance: ['..........g..', '.........ggg.', '..#.#.....g..', '...o.........', '##.o.##......', '###o###......', '.##o##...#.#.', '..#.#.....o..', '........##o##', '........##o##', '.........#.#.'],
+  'Ghost Prey': ['.....v...v...', '..v.....v....', '.....vvv.....', '....vvvvv....', '..v.vuvuv.v..', '.v..vvvvv..v.', '..v.vuvuv.v..', '....vvvvv....', '.....vvv.....', '......v......'],
   'Low Tier Pond Prey': ['', '', '', '', '......#......', '.....###.....', '....##.##....', '...##...##...', '..##.....##..'],
   'Mid Tier Pond Prey': ['', '', '......#......', '.....###.....', '....##.##....', '...##.#.##...', '..##.###.##..', '....##.##....', '...##...##...', '..##.....##..'],
   'High Tier Pond Prey': ['......g......', '.....ggg.....', '....gg.gg....', '...gg.g.gg...', '..gg.ggg.gg..', '....gg.gg....', '...gg.g.gg...', '..gg.ggg.gg..', '....gg.gg....', '...gg...gg...', '..gg.....gg..'],

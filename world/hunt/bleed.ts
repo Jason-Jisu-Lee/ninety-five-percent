@@ -1,5 +1,6 @@
 import { BLEED } from '../../data/dragonfly/fight'
 import { PREY } from '../../data/enemies/enemies'
+import { top } from '../creatures/ghost'
 import { slay } from './eat'
 import type { Sim } from './sim'
 
@@ -8,7 +9,7 @@ export function bleed(s: Sim, dt: number, t: number) {
     if (p.bleed <= 0) continue
     const was = p.bleed, k = PREY[p.kind]
     p.bleed -= dt
-    p.hp -= k.hp * BLEED.share * Math.min(dt, was) / BLEED.time
+    p.hp -= top(p) * BLEED.share * Math.min(dt, was) / BLEED.time
     if (Math.floor(was / BLEED.drip) !== Math.floor(p.bleed / BLEED.drip)) s.fx.drip(p.x + Math.random() * 2 - 1, p.y, p.h)
     if (p.hp > 0) continue
     if (p.wings) s.fx.shed(p.x, p.y, p.h, k.wing)

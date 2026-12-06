@@ -53,7 +53,6 @@ export function hunt(lead?: Sim) {
     if (!s.mark) s.hand = false
     const auto = robot && !s.hand && !s.away && !s.rest && (!wait || !s.held && s.lull <= 0)
     if (auto && !s.primed) s.mark = scout(s)
-    if (auto && !s.held && !s.mark && s.stamina < 100 && scout(s, true)) s.rest = s.near()
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
     const shared = !!s.mark && s.gripped(s.mark)
     s.ready = !s.held && !s.rest && !s.away && !shared && s.cool <= 0 && s.fit()

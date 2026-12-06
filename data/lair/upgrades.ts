@@ -39,6 +39,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Second Helping': ['tenth', 1],
   'Fruit Fly Swarm': ['nest', 1],
   'Abundance': ['flock', 1],
+  'Ghost Prey': ['ghost', 1],
   'Nectar Mist': ['mist', 1],
   'Nectar Mist Spray': ['spray', 1],
   'Low Tier Pond Prey': ['wild', 2],

@@ -1,9 +1,11 @@
 import { dither } from '../../core/draw/dither'
-import { exact, rgb, type Ctx } from '../../core/screen/canvas'
+import { ctx, exact, mk, rgb, type Ctx } from '../../core/screen/canvas'
+import { GHOST } from '../../data/game/ghost'
 import { FOREST as C } from '../../data/look/palette'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES, SWING } from '../../data/enemies/moves'
 import { blow } from './blow'
+import { seen, top } from './ghost'
 import type { Prey } from './prey'
 import { SHAPES } from './shapes'
 import { INK } from './strokes'
@@ -14,7 +16,7 @@ type Pose = { x: number; y: number; h: number; ang: number; flash: number; seed:
 const gilded: Record<string, string> = {}
 const gilt = (col: string) => gilded[col] ??= rgb(col).reduce((a, b) => a + b) < 300 ? C.husk : C.yellow
 
-export const cells = (p: Prey) => PREY[p.kind].power ? PREY[p.kind].len : Math.max(1, Math.ceil(PREY[p.kind].len * p.hp / PREY[p.kind].hp))
+export const cells = (p: Prey) => PREY[p.kind].power ? PREY[p.kind].len : Math.max(1, Math.ceil(PREY[p.kind].len * p.hp / top(p)))
 export const reach = (p: Prey) => PREY[p.kind].power && MOVES[PREY[p.kind].shape]?.front || cells(p) / 2
 export const under = (p: Prey) => MOVES[PREY[p.kind].shape]?.attack === 'lift' && (p.swing ?? 1) < SWING.hit
 
@@ -63,7 +65,42 @@ function drawBug(g: Ctx, k: Bug, p: Pose, n: number, t: number, shadow: boolean,
     if (k.wide < 3 || i >= 1 && i < n - 1 || Math.abs(w) < edge) dot(i - n / 2, w, i >= n - 1 ? k.eye : k.band && i & 1 ? k.band : k.body)
 }
 
+const SIDE = 64, veil = ctx(mk(SIDE, SIDE)), frac = (n: number) => n - Math.floor(n)
+
+function spirit(g: Ctx, p: Prey, t: number, shadow: boolean) {
+  const k = PREY[p.kind], f = seen(p)
+  g.save()
+  if (shadow) {
+    g.globalAlpha *= GHOST.shade * f
+    drawBug(g, k, p, cells(p), t, true, false)
+    return g.restore()
+  }
+  const ox = Math.round(p.x) - SIDE / 2, oy = Math.round(p.y - p.h * .7) - SIDE / 2
+  veil.setTransform(1, 0, 0, 1, 0, 0)
+  veil.clearRect(0, 0, SIDE, SIDE)
+  veil.setTransform(1, 0, 0, 1, -ox, -oy)
+  drawBug(veil, k, p, cells(p), t, false, true)
+  flush(veil)
+  veil.setTransform(1, 0, 0, 1, 0, 0)
+  veil.globalCompositeOperation = 'source-atop'
+  veil.globalAlpha = GHOST.pale
+  veil.fillStyle = GHOST.ink
+  veil.fillRect(0, 0, SIDE, SIDE)
+  veil.globalAlpha = 1
+  veil.globalCompositeOperation = 'source-over'
+  g.globalAlpha *= GHOST.see * f
+  g.drawImage(veil.canvas, ox, oy)
+  g.fillStyle = GHOST.ink
+  for (let i = 0; i < GHOST.wisps; i++) {
+    const u = t + i / GHOST.wisps + p.seed, age = frac(u), n = Math.floor(u) * 7 + i
+    g.globalAlpha = .8 * (1 - age) * f
+    g.fillRect(Math.round(p.x + (frac(Math.sin(n) * 43758.5) - .5) * k.len), Math.round(p.y - p.h * .7 - 2 - age * GHOST.rise), 1, 1)
+  }
+  g.restore()
+}
+
 export function drawPrey(g: Ctx, p: Prey, t: number, shadow = false) {
+  if (p.ghost) return spirit(g, p, t, shadow)
   const batch = exact(g)
   drawBug(g, PREY[p.kind], p, cells(p), t, shadow, batch)
   if (batch) flush(g)

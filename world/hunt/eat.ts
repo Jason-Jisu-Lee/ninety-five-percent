@@ -6,10 +6,12 @@ import { BLEED, EXTRA, FIGHT, STREAK } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { SWING } from '../../data/enemies/moves'
+import { GHOST } from '../../data/game/ghost'
 import { MIST } from '../../data/game/mist'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
 import { ease } from '../creatures/blow'
 import { reach } from '../creatures/draw'
+import { power, top } from '../creatures/ghost'
 import type { Prey } from '../creatures/prey'
 import type { Sim } from './sim'
 
@@ -24,7 +26,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   }
   const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0, first = own('first') && !herd.firsts.has(h.kind)
   herd.firsts.add(h.kind)
-  const pay = +((k.blood * (1 + own('greed')) * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * (h.lure ? MIST.pay : 1)).toFixed(2)
+  const pay = +((k.blood * (1 + own('greed')) * (h.gold ? own('rich') : 1) * (1 + +bit * s.chain) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * (h.lure ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1)).toFixed(2)
   save.blood += pay
   save.earned += pay
   save.haul += pay
@@ -42,7 +44,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
 }
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark, mult = 1 + +marked * own('lead') * EXTRA.mark, clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), bite = (own('power') * (1 + s.extra + sixth) + s.plus + clip) * mult, hit = Math.max(0, k.power - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark, mult = 1 + +marked * own('lead') * EXTRA.mark, clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), bite = (own('power') * (1 + s.extra + sixth) + s.plus + clip) * mult, hit = Math.max(0, power(h) - own('armor'))
   const strike = () => {
     s.health -= hit
     s.hurt = FIGHT.flash
@@ -72,7 +74,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   s.extra = s.plus = 0
   s.keen = false
   s.clip++
-  const whole = h.hp >= k.hp
+  const whole = h.hp >= top(h)
   h.hp -= bite
   h.flash = .1
   s.steps += +step

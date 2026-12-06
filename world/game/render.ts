@@ -3,7 +3,6 @@ import type { Ctx } from '../../core/screen/canvas'
 import { own, save } from '../../core/save/save'
 import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
-import { PREY } from '../../data/enemies/enemies'
 import { MIST } from '../../data/game/mist'
 import { FOREST as C, UI } from '../../data/look/palette'
 import { tag } from '../../ui/enemy/tag'
@@ -15,6 +14,7 @@ import { rear } from '../../ui/parts/rear'
 import { marks } from '../../ui/parts/marks'
 import { squeeze } from '../../ui/parts/squeeze'
 import { drawPrey, under } from '../creatures/draw'
+import { top } from '../creatures/ghost'
 import { specks } from '../creatures/mist'
 import type { Prey } from '../creatures/prey'
 import { span } from '../creatures/span'
@@ -59,7 +59,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
     if (!h || drawn.has(h)) continue
     drawn.add(h)
     if (!low) drawPrey(g, h, clock)
-    if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / PREY[h.kind].hp, LIFE, UI.foe)
+    if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / top(h), LIFE, UI.foe)
   }
   const { roof, hid } = place()
   if (roof && hid) {
@@ -79,7 +79,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
       g.globalAlpha = 1
     }
   }
-  for (const p of seen) if (p.bleed > 0 && p !== hot && !drawn.has(p)) bar(g, Math.round(p.x), Math.round(p.y - p.h * .7) - 9, Math.max(0, p.hp) / PREY[p.kind].hp, LIFE, UI.foe)
+  for (const p of seen) if (p.bleed > 0 && p !== hot && !drawn.has(p)) bar(g, Math.round(p.x), Math.round(p.y - p.h * .7) - 9, Math.max(0, p.hp) / top(p), LIFE, UI.foe)
   if (live) for (const p of new Set([sim.herd.mark, marked, hot])) if (p) marks(g, Math.round(p.x) + (p === marked ? jig : 0), Math.round(p.y - p.h * .7), p === marked && (ready || sim.primed) ? squeeze(span(p), sim.primed ? sim.tight : sim.span()) : span(p), p === marked && !sim.hand ? UI.aim : UI.foe)
   const m = sim.mark
   if (live && own('ambush') && m && !held && m.free <= 0 && sim.span() <= AMBUSH.near && sim.behind(m)) rear(g, Math.round(m.x), Math.round(m.y - m.h * .7), sim.toward(m), UI.foe)

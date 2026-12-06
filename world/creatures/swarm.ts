@@ -1,8 +1,10 @@
 import { own } from '../../core/save/save'
 import { PREY, type Kind } from '../../data/enemies/enemies'
 import { CARRY, SWARM } from '../../data/game/map'
+import { GHOST } from '../../data/game/ghost'
 import { MIST } from '../../data/game/mist'
 import { H, W } from '../../data/look/screen'
+import { haunt } from './ghost'
 import { heal } from './heal'
 import { move } from './move'
 import { place, where } from '../place/place'
@@ -13,8 +15,8 @@ const FAR = { x: -999, y: -999 }
 type Mist ={ kind: Kind; x: number; y: number; from: number; until: number; done: boolean }
 
 export function swarm(kinds: Kind[]) {
-  const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number; lure?: boolean }[] = []
-  let now = 0, mist: Mist | null = null, next = -1
+  const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number; lure?: boolean }[] = [], have = new Set<Kind>()
+  let now = 0, mist: Mist | null = null, next = -1, haunted = -1
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
     const k = PREY[kind], side = R() * 4 | 0, u = R()
@@ -34,9 +36,10 @@ export function swarm(kinds: Kind[]) {
   }
   const drop = (p: Prey, t: number) => {
     list.splice(list.indexOf(p), 1)
-    if (!p.spare || p.lure) due.push({ kind: p.kind, at: t + PREY[p.kind].back * (p.spare ? MIST.slow : 1) * (.7 + R() * .6), lure: p.spare })
+    if (!p.ghost && (!p.spare || p.lure)) due.push({ kind: p.kind, at: t + PREY[p.kind].back * (p.spare ? MIST.slow : 1) * (.7 + R() * .6), lure: p.spare })
   }
   const bring = (kind: Kind, edge: boolean) => {
+    have.add(kind)
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
     else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count) + (PREY[kind].zone === 'swarm' ? own('nest') * SWARM.flies : +(PREY[kind].stage < 2) * own('flock')); i++) add(kind, edge)
   }
@@ -76,6 +79,11 @@ export function swarm(kinds: Kind[]) {
         next = t + MIST.every
         spray()
       }
+      if (own('ghost') && have.size && t >= (haunted < 0 ? haunted = t + GHOST.every : haunted)) {
+        haunted = t + GHOST.every
+        const { kind, ghost } = haunt(have)
+        Object.assign(add(kind, false), { ghost, hp: ghost.top, gold: false, stray: false })
+      }
       for (let i = due.length; i--;) {
         if (t < due[i].at) continue
         const d = due.splice(i, 1)[0]
@@ -86,6 +94,10 @@ export function swarm(kinds: Kind[]) {
         const p = list[i], { x, y } = p, held = crew.some(m => m.held === p)
         p.age += dt
         p.flash -= dt
+        if (p.ghost && !held && (p.ghost.left -= dt) <= 0) {
+          drop(p, t)
+          continue
+        }
         if (held) [p.mend, p.calm] = [0, 0]
         if (held || !dt) continue
         heal(p, dt)

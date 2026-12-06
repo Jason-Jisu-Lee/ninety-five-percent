@@ -4,6 +4,7 @@ import type { Ctx } from '../../core/screen/canvas'
 import { PREY } from '../../data/enemies/enemies'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import { top } from '../../world/creatures/ghost'
 import type { Prey } from '../../world/creatures/prey'
 import { LIFE } from '../parts/bar'
 import { key } from '../parts/key'
@@ -18,6 +19,6 @@ export function tag(g: Ctx, p: Prey, reach: number, under: boolean, tap = false,
   g.fillStyle = UI.line
   g.fillRect(bx, y + 14, LIFE, 2)
   g.fillStyle = UI.foe
-  g.fillRect(bx, y + 14, Math.ceil(LIFE * clamp(p.hp / k.hp)), 2)
+  g.fillRect(bx, y + 14, Math.ceil(LIFE * clamp(p.hp / top(p))), 2)
   if (own('auto') || !busy && (!save.fed || p.kind !== 'fruitfly')) key(g, at, y + 3, 'A', tap)
 }

@@ -1,8 +1,5 @@
-import { own } from '../../core/save/save'
-import { AUTO, FIGHT } from '../../data/dragonfly/fight'
-import { STAMINA } from '../../data/dragonfly/flight'
+import { AUTO } from '../../data/dragonfly/fight'
 import { H, W } from '../../data/look/screen'
-import { odds } from '../creatures/odds'
 import type { Prey } from '../creatures/prey'
 import type { Sim } from './sim'
 
@@ -17,9 +14,8 @@ function way(s: Sim, p: Prey) {
   return Math.min(arc(side), arc(-side))
 }
 
-export function scout(s: Sim, full = false) {
-  const left = (full ? AUTO.rested : s.stamina) / STAMINA.drain * own('stamina'), done = (p: Prey) => Math.ceil(p.hp / own('power')) * FIGHT.bite / own('bite') <= left
-  const fit = (p: Prey | null): p is Prey => !!p && p !== s.held && !s.taken(p) && p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H && done(p) && odds(p.kind, own('power'), +s.health.toFixed(2), own('armor'), own('bite')) >= FIGHT.sure
+export function scout(s: Sim) {
+  const fit = (p: Prey | null): p is Prey => !!p && !p.ghost && p !== s.held && !s.taken(p) && p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H
   const now = fit(s.mark) ? way(s, s.mark) : Infinity
   let best: Prey | null = null, least = now * (s.held ? AUTO.keep : AUTO.swap)
   for (const p of s.prey.list) {
