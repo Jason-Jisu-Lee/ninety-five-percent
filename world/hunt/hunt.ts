@@ -32,7 +32,7 @@ export function hunt(lead?: Sim) {
     if (s.jolt && !s.held && own('again')) s.cool = 0
   }
   function act(dt: number, t: number) {
-    fly.pace = (1 + Math.min(PACE.most, PACE.form * (s.crew.length - 1)) * own('form')) * (1 + +(s.gust > 0) * PACE.tail * own('tail'))
+    fly.pace = 1 + Math.min(PACE.most, PACE.form * (s.crew.length - 1)) * own('form')
     const top = fly.top(), cap = own('health')
     s.bite -= dt
     s.hurt -= dt
@@ -40,7 +40,6 @@ export function hunt(lead?: Sim) {
     s.cool -= dt
     s.wind -= dt
     s.lull -= dt
-    s.gust -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
     if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
     s.had = s.held

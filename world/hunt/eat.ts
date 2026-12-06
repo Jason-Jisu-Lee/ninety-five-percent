@@ -4,7 +4,7 @@ import { own, progress, save } from '../../core/save/save'
 import { prize } from '../../core/save/trophy'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, FRENZY, PAY } from '../../data/dragonfly/fight'
-import { FLY, PACE, STAMINA } from '../../data/dragonfly/flight'
+import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { SWING } from '../../data/enemies/moves'
 import { GHOST } from '../../data/game/ghost'
@@ -24,7 +24,6 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   const { fx, crew, herd } = s, k = PREY[h.kind]
   if (bit) {
     s.stamina = Math.min(100, s.stamina + own('fuel') * STAMINA.drain / own('stamina'))
-    s.gust = PACE.gust
     s.rage = t + own('frenzy') * FRENZY.time
     s.health = Math.min(s.cap, s.health + own('rush'))
   }

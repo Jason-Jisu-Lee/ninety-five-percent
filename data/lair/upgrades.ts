@@ -43,7 +43,6 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Spare Egg': ['egg', 1],
   'Clean Molt': ['renew', 1],
   'Quick Reflexes': ['dodge', .05],
-  'Tailwind': ['tail', 1],
   'Counter': ['counter', 1],
   'Frenzy': ['frenzy', 1],
   'Blood Rush': ['rush', 1],

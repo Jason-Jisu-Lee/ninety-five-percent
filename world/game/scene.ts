@@ -3,7 +3,7 @@ import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
 import { molting, shed } from '../../core/save/molt'
-import { level, progress, save, store } from '../../core/save/save'
+import { level, own, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
@@ -72,7 +72,7 @@ export const stage1: Scene = {
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
     if (sim.herd.lost) sound('fall')
-    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(['A dragonfly has fallen', '', 'It will come back next run', 'If all of your dragonflies fall, you will lose 95% of your lifeblood'], [['Got it', () => {}]])
+    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(["You've lost a dragonfly", '', own('egg') ? 'Fallen Dragonflies return on the next run unless they can be revived' : 'Fallen dragonflies always return on the next run', 'If all of your dragonflies fall, you will lose 95% of your lifeblood'], [['Got it', () => {}]])
     if (sim.herd.fell) mourn()
     sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
