@@ -24,6 +24,7 @@ export function hunt(lead?: Sim) {
     ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch'), +behind * own('prowl') + +s.primed * own('lash')]
     ;[p.rise, p.swing] = [MOVES[PREY[p.kind].shape]?.walk && p.h < 6 ? 0 : 1, 1]
     fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
+    s.mine = s.hand
     ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
     if (s.jolt) eat(s, p, 0, t)
     if (s.jolt && !s.held && own('again')) s.cool = 0
@@ -37,7 +38,7 @@ export function hunt(lead?: Sim) {
     s.wind -= dt
     s.lull -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
-    if (wait && s.had && !s.held) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
+    if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
     s.had = s.held
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
