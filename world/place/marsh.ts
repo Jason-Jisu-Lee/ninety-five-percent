@@ -4,14 +4,15 @@ import { HUD } from '../../data/game/map'
 import { H, W } from '../../data/look/screen'
 import { MARSH } from '../../data/place/looks'
 import { mud, pebble, pools } from './cover'
-import { grove } from './grove'
+import { grove, TOPS } from './grove'
 import { afloat, CH, CW, edge, fine, mats, ovals, tufts } from './isles'
 import { kit } from './kit'
 import { shape, tidy } from './land'
+import { patch } from './patch'
 import { blades, RUSH } from './reeds'
 import { STONE } from './rocks'
 
-const BEDS = 7
+const BEDS = 5
 const LAND = [{ x: 120, y: 170, rx: 200, ry: 190 }, { x: 580, y: 200, rx: 130, ry: 160 }, { x: 380, y: 40, rx: 70, ry: 40 }]
 const FLATS = [{ x: 176, y: 112, rx: 72, ry: 38, k: 1.2, more: 1 }, { x: 110, y: 264, rx: 46, ry: 24, k: .7, bare: 1 }, { x: 572, y: 240, rx: 56, ry: 40, more: 2, bare: 1, plain: 1 }, { x: 250, y: 286, rx: 26, ry: 15 }, { x: 520, y: 96, rx: 30, ry: 18, k: .8, plain: 1 }]
 const SPLAT = [{ x: 246, y: 288, rx: 17, ry: 11 }, { x: 268, y: 280, rx: 11, ry: 8 }, { x: 228, y: 293, rx: 9, ry: 6 }]
@@ -81,9 +82,9 @@ export function marsh(seed: number) {
   const beds: number[][] = []
   for (let n = 0; n < 900 && beds.length < BEDS; n++) {
     const x = 30 + Q() * (W - 60), y = 40 + Q() * (H - 80)
-    if (K.dry(x, y, 14) && FLATS.every(m => Math.hypot(m.x - x, (m.y - y) * 1.3) > m.rx + 12) && beds.every(([bx, by]) => Math.hypot(bx - x, by - y) > 64) && !HUD.some(([l, t, r, d]) => x >= l - 20 && x < r + 20 && y >= t - 20 && y < d + 20)) beds.push([Math.round(x), Math.round(y)])
+    if (K.dry(x, y, 18) && FLATS.every(m => Math.hypot(m.x - x, (m.y - y) * 1.3) > m.rx + 16) && beds.every(([bx, by]) => Math.hypot(bx - x, by - y) > 90) && TOPS.every(([s, , tx, ty]) => Math.hypot(tx - x, ty - y) > s / 2 + 15) && !HUD.some(([l, t, r, d]) => x >= l - 24 && x < r + 24 && y >= t - 24 && y < d + 24)) beds.push([Math.round(x), Math.round(y)])
   }
-  beds.forEach(([x, y], i) => K.blooms(x, y, 4, [[1, 3, 0, 2], [2, 1, 5, 3], [0, 5, 1, 3]][i % 3]))
+  beds.forEach(([x, y], i) => patch(K, x, y, i))
   K.zone('open', 420, H / 2, 60, 40)
   return grove(K.done())
 }
