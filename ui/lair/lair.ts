@@ -41,7 +41,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
   const bill = (it?: { name: string; tier: number }) => it && known(it) && !short(it.name).length ? price(it.name) : undefined
   const full = (name: string) => level(name) >= (UPGRADES[name]?.[2].length || Infinity)
   const rank = () => [true, false].flatMap(k => tabs()[tab].items.filter(it => known(it) === k && (k || peek) && !(save.hide && full(it.name)))
-    .sort((a, b) => save.cheap && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || a.name.localeCompare(b.name)))
+    .sort((a, b) => save.cheap && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || 0))
   let list: ReturnType<typeof rank> = []
   const items = () => list, arrange = () => void (pass++, list = rank())
   const room = () => Math.max(0, items().length - ROWS)
@@ -104,7 +104,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
     click() {
       pass++
       if (over >= 0) pick(over)
-      else if (shelf.live(knob)) shelf.flip(knob), pick(tab)
+      else if (shelf.live(knob)) shelf.flip(knob), arrange(), [top, hot, read] = [Math.min(top, room()), -1, -1]
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && sound('tired')

@@ -42,7 +42,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Ghost Prey': ['ghost', 1],
   'Spare Egg': ['egg', 1],
   'Clean Molt': ['renew', 1],
-  'Quick Reflexes': ['dodge', .05],
+  'Evasion': ['dodge', .05],
   'Counter': ['counter', 1],
   'Frenzy': ['frenzy', 1],
   'Blood Rush': ['rush', 1],
@@ -65,6 +65,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Clean Kill': ['clean', 1],
   'Greed': ['greed', .25],
   'First Blood': ['first', 1],
+  'Marked Bounty': ['wanted', 1],
   'Golden Luck': ['gold', .02],
   'Golden Blood': ['rich', .2],
 }

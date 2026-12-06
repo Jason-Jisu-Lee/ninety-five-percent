@@ -5,7 +5,7 @@ import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
 import { text, width } from '../text/text'
 
-const SAY = 'Sort', WAYS = ['Name', 'Cost'], HIDE = 'Hide Completed', H = 13, PAD = 5, BOX = 11, GAP = 4
+const SAY = 'Sort', WAYS = ['Order', 'Cost'], HIDE = 'Hide Completed', H = 13, PAD = 5, BOX = 11, GAP = 4
 
 export function sorter(x: number, r: number, y: number) {
   const ws = WAYS.map(w => width(w) + PAD * 2), sx = x + width(SAY) + GAP + 1, cx = r - width(HIDE) - GAP - BOX
