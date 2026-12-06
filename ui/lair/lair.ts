@@ -18,7 +18,7 @@ import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
 import { CH, CW, NAME, row } from './row'
 import { before, early as fresh, freeze, listed, seen, veiled as hid } from './rules'
-import { skill } from './skill'
+import { moves, skill } from './skill'
 import { stats, WIDE } from './stats'
 
 const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE = RULES[1] + 16, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
@@ -120,7 +120,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       g.fillStyle = UI.night
       g.fillRect(0, 0, W, H)
       g.globalAlpha = 1
-      if (born()) skill(g, it?.name)
+      if (born() || moves(it?.name)) skill(g, it?.name)
       else if (body()) table.draw(g, it?.name)
       else g.drawImage(mark, SIDE + (R - SIDE - mark.width >> 1), -20)
       head(g, TITLES[side], side)

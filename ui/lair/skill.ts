@@ -25,6 +25,7 @@ import { pair } from '../text/pair'
 import { text } from '../text/text'
 import { bled } from './bled'
 import { chain, CHAIN } from './chain'
+import { spook } from './spook'
 
 type Act = {
   hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; pivot?: boolean; run?: number; perch?: number; gone?: boolean
@@ -54,7 +55,9 @@ const ACTS: Record<string, Act> = {
   'Bleed': { hit: 9, bonus: 1, slide: 0, run: .9 + BLEED.time + .3, foe: () => [0, 0], scene: bled },
   'Sixth Sense': { hit: 1, bonus: 1, slide: 10, run: 5.5, bites: [0, .7, 1.4, 2.1, 2.8, 3.5], times: [1, 1, 1, 1, 1, EXTRA.sixth], foe: t => near(t, 1) },
   'Hover Stop': { hit: 1.5, bonus: 1, slide: 0, pivot: true, foe: () => [90, 0] },
+  'Ghost Prey': { hit: 9, bonus: 1, slide: 0, run: 4, foe: () => [0, 0], scene: spook },
 }
+export const moves = (name = '') => !!ACTS[name]
 ACTS['Quick Target'] = ACTS['Auto Target']
 const PROPS = ['pads', 'reeds', 'flowers', 'stones'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
 let playing = '', from = 0, heard = -1
