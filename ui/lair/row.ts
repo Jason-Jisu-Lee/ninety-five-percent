@@ -1,7 +1,7 @@
 import { level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
-import { COUNT } from '../../data/lair/open'
+import { COUNT, SPECIAL } from '../../data/lair/open'
 import { UPGRADES } from '../../data/lair/upgrades'
 import { badge } from '../parts/badge'
 import { frame } from '../parts/frame'
@@ -11,12 +11,12 @@ import { text, width } from '../text/text'
 export const CW = 196, CH = 17, NAME = 22
 
 export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: number, hot: boolean, known: boolean, c: number | undefined, ok: boolean, shut: boolean, jig: number) {
-  const p = String(c), n = level(it.name), of = UPGRADES[it.name]?.[2].length ?? 0
+  const p = String(c), n = level(it.name), of = UPGRADES[it.name]?.[2].length ?? 0, rare = SPECIAL.includes(it.name)
   frame(g, x, y, CW, CH, hot)
   g.fillStyle = FOREST.pink
   if (!known) g.fillRect(x, y, 2, CH)
   badge(g, it.name, x + 5, y + 2)
-  text(g, it.name, x + NAME, y + 12, it.off ? UI.soon : !known ? FOREST.pink : shut ? UI.text : UPGRADES[it.name] && !c ? UI.dim : hot ? UI.gold : UI.text)
+  text(g, it.name, x + NAME, y + 12, it.off ? UI.soon : !known ? FOREST.pink : UPGRADES[it.name] && !c && !shut ? UI.dim : rare ? UI.rare : hot && !shut ? UI.gold : UI.text)
   if (shut) icon(g, 'lock', x + CW - 13 + jig, y + 5, jig ? UI.text : UI.faint)
   if (n && COUNT.includes(it.name)) text(g, String(n + 1), x + NAME + 5 + width(it.name), y + 12, UI.dim)
   else if (n && of > 1) text(g, `${n}/${of}`, x + NAME + 5 + width(it.name), y + 12, UI.dim)
