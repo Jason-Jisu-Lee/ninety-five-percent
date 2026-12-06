@@ -1,7 +1,5 @@
 import becoming from '../../assets/audio/soundtrack/01_becoming_1.ogg'
-import anthem from '../../assets/audio/soundtrack/02_ninety_five.ogg'
-import wing from '../../assets/audio/soundtrack/03_on_the_wing.ogg'
-import back from '../../assets/audio/soundtrack/04_take_it_back.ogg'
+import anthem from '../../assets/audio/soundtrack/02_raising_a_dragonfly.ogg'
 import slowed from '../../assets/audio/soundtrack/05_becoming_2.ogg'
 import again from '../../assets/audio/soundtrack/06_you_again.ogg'
 import summer from '../../assets/audio/soundtrack/08_summers_end.ogg'
@@ -10,8 +8,8 @@ import gliding from '../../assets/audio/soundtrack/10_gliding_along_the_horizon.
 import together from '../../assets/audio/soundtrack/11_together.ogg'
 import searching from '../../assets/audio/soundtrack/12_searching_along_the_horizon.ogg'
 
-export const START = 'Take It Back', FRONT = [['Becoming I', becoming]]
+export const FRONT = [['Becoming I', becoming]]
 export const GAME = [
-  ['Ninety-Five', anthem], ['On the Wing', wing], ['Take It Back', back], ['Becoming II', slowed], ['You Again', again], ["Summer's End", summer],
+  ['Raising a Dragonfly', anthem], ['Becoming II', slowed], ['You Again', again], ["Summer's End", summer],
   ['Another Flight', another], ['Gliding Along the Horizon', gliding], ['Together', together], ['Searching Along the Horizon', searching],
 ]

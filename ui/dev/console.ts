@@ -7,7 +7,7 @@ import { text } from '../text/text'
 
 export type Tool = [label: () => string, run: () => void, tone?: () => string]
 
-const COLS = 4, CW = 44, CH = 13, GAP = 2, PAD = 3, BAR = 9, FOLD = 11, SMALL = 28, SEE = .5, KEY = 'ninety-five-percent-console', sheet = ctx(mk(W, H))
+const COLS = 4, CW = 44, CH = 13, GAP = 2, PAD = 3, BAR = 9, FOLD = 11, SMALL = 28, SEE = .5, KEY = 'raising-a-dragonfly-console', sheet = ctx(mk(W, H))
 
 export function devConsole(tools: (Tool | null)[]) {
   const full = () => [COLS * (CW + GAP) - GAP + PAD * 2, BAR + Math.ceil(tools.length / COLS) * (CH + GAP) + PAD - GAP + 1]

@@ -13,7 +13,7 @@ function line(g: Ctx, str: string, x: number, y: number, s: number) {
 
 export const logo = once(() => {
   const c = mk(204, 64), g = ctx(c)
-  line(g, 'RAISING', 2, 2, 3)
+  line(g, 'RAISING A', 2, 2, 3)
   line(g, 'DRAGONFLY', 2, 34, 3)
   return c
 })

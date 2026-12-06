@@ -1,6 +1,6 @@
 import { save, store } from '../../core/save/save'
 import { hear } from './hear'
-import { FRONT, GAME, START } from './tracks'
+import { FRONT, GAME } from './tracks'
 
 export const GAP = 2600, FADE = 1500
 const bins = new Uint8Array(512), LOUD = .6
@@ -20,8 +20,8 @@ function shuffle(n: number[]) {
 
 function begin(next: typeof list) {
   list = next
-  at = Math.max(0, list.findIndex(t => t[0] === START))
-  bag = shuffle(list.map((_, i) => i).filter(i => i !== at))
+  bag = shuffle(list.map((_, i) => i))
+  at = bag.shift()!
 }
 
 function after() {

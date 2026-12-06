@@ -5,7 +5,7 @@ import { ALSO, FLAT, UPGRADES } from '../../data/lair/upgrades'
 import { ADAPT, rise } from '../../data/game/adapt'
 import { QUESTS } from '../../data/game/quests'
 
-const KEY = 'ninety-five-percent'
+const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, hide: false,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,

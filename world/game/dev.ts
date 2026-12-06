@@ -10,8 +10,8 @@ import { settle, where } from '../place/place'
 import { lair } from './notices'
 import { restart, run } from './run'
 
-const SLOT = 'ninety-five-percent-objectives', SKIP = [2, 3, 5, 6, 8, 10, 12, 13, 15], said = { word: '', until: 0 }
-const book: Record<number, Record<string, any>> = import.meta.env.DEV ? JSON.parse(localStorage.getItem(SLOT) ?? '{}') : {}
+const SLOT = 'raising-a-dragonfly-objectives', SKIP = [2, 3, 5, 6, 8, 10, 12, 13, 15], said = { word: '', until: 0 }
+const book: Record<number, Record<string, any>> = import.meta.env.DEV ? JSON.parse(localStorage.getItem(SLOT) ?? Object.entries(localStorage).find(([k]) => k.endsWith('-objectives'))?.[1] ?? '{}') : {}
 let pick = -1
 
 function load() {
