@@ -16,16 +16,14 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
   p.free -= dt
   p.fear -= dt
   p.tired -= dt
-  if (p.leave && k.zone === 'swarm') p.gx += p.leave * k.speed * dt
-  else if (p.leave) [p.gx, p.gy] = [p.leave < 0 ? -60 : W + 60, p.y]
   if (k.zone === 'swarm') {
     const far = 1 + 9 * Math.exp(-p.age * 1.6), n = (o: number) => (vnoise(t * 1.4 + p.seed * 50, o, 3) - .5) * 2 * SWARM.r * far
     p.x = p.gx + (vnoise(t * .12 + p.gx, 1, 8) - .5) * SWARM.drift * 2 + n(0)
     p.y = p.gy + (vnoise(t * .12 + p.gx, 5, 8) - .5) * SWARM.drift + n(7) * .7
     p.h = k.h + Math.sin(t * 3 + p.seed * 9) * 2
-    return !!p.leave && (p.x < -24 || p.x > W + 24)
+    return false
   }
-  if (k.stay && !p.spare && p.age > k.stay) [p.gx, p.gy] = [p.x < W / 2 ? -60 : W + 60, p.y]
+  if (k.stay && p.age > k.stay) [p.gx, p.gy] = [p.x < W / 2 ? -60 : W + 60, p.y]
   const dx = p.x - tx, dy = p.y - ty, near = Math.hypot(dx, dy), gd = Math.hypot(p.gx - p.x, p.gy - p.y), sat = p.wait > 0 && gd < 4
   if (near < k.flee * (sat && k.land ? .7 : 1) && p.tired <= 0) {
     const a = Math.atan2(dy, dx) + (R() < .5 ? 1 : -1) * (1 + R() * .6)
@@ -34,7 +32,7 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
     p.wait = 0
     if (k.dodge) [p.gx, p.gy, p.ang] = [clamp(p.x + Math.cos(a) * k.dodge, 12, W - 12), clamp(p.y + Math.sin(a) * k.dodge, 24, H - 8), a]
   }
-  const sit = p.stray || p.spare ? 0 : k.sit, land = !!k.land && !p.stray && !p.spare
+  const sit = p.stray ? 0 : k.sit, land = !!k.land && !p.stray
   let want = Math.atan2(p.gy - p.y, p.gx - p.x), sp = k.speed * (sit ? Math.min(1, .25 + gd / 24) : 1), low = false
   if (!k.dodge && (p.fear > 0 || near < k.flee * 1.5)) {
     let reach = k.cover

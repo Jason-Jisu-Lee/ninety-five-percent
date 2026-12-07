@@ -34,7 +34,6 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p !== home || age() >= 0
   return {
-    close: wild.close,
     balk: wild.balk,
     cancel: () => mist.cancel(),
     warn: dread.begin,

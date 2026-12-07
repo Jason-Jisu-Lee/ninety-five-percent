@@ -33,9 +33,9 @@ export function restart(edge = false, keep = false, crew = own('mates') + 1) {
 }
 
 export function onward() {
-  const alive = run.sim.crew.map(({ health, stamina }) => ({ health, stamina })), { kills, eggs } = run.sim.herd
+  const alive = run.sim.crew.map(({ health, stamina }) => ({ health, stamina })), { kills, eggs, mists } = run.sim.herd
   settle()
   restart(true, true, alive.length)
   run.sim.crew.forEach((m, i) => Object.assign(m, alive[i]))
-  Object.assign(run.sim.herd, { kills, eggs })
+  Object.assign(run.sim.herd, { kills, eggs, mists })
 }

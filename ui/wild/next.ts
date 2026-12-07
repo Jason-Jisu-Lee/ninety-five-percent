@@ -31,7 +31,6 @@ export function nextWild(buy: () => void) {
   const on = (x: number, y: number, wide: number) => !!now() && x >= spot() && x < spot() + wide && y >= H - tall(label(now()!)) - RISE
   const inside = (x: number, y: number) => open && x >= box[0] - REACH && x < box[0] + DW + REACH && y >= box[1] - REACH && y < box[1] + box[2] + REACH
   return {
-    close: () => void (open = hot = false),
     balk: () => void (no = performance.now() / 1000),
     hover(x: number, y: number) {
       const was = hot

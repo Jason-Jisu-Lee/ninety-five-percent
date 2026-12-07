@@ -21,7 +21,7 @@ export function foe(kind: Kind, hp = PREY[kind].hp, ghost?: Prey['ghost'], gold 
   return {
     name: (ghost ? 'Ghost ' : gold ? 'Golden ' : '') + k.name, col: ink ?? UI.text, about: '', skills: traits(k),
     rows: [
-      ...(k.power ? [['Damage', num(hit), 'Damage per attack', ghost ? more(k.power, hit) : undefined, ghost && ink], k.sting ? ['Attack speed', 'once', `${k.many} have ${Math.round((k.odds || 1) * 100)}% chance to sting once in their lifetime`] : ['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']] as Details['rows'] : []),
+      ...(k.power ? [['Damage', num(hit), 'Damage per attack', ghost ? more(k.power, hit) : undefined, ghost && ink], ...k.sting ? [] : [['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']]] as Details['rows'] : []),
       ['Health', hp < top ? `${Math.max(0, Math.min(Math.ceil(hp), Math.round(top) - 1))} / ${Math.round(top)}` : String(Math.round(top)), 'Hit points', ghost ? more(k.hp, top) : undefined, ghost && ink],
       ['Speed', whole(k.speed / CM) + ' cm/s', 'Flying speed'],
       [ORB_ROW, num(pay), 'Lifeblood Count', split, ink],

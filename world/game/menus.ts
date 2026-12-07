@@ -3,7 +3,6 @@ import { sound } from '../../audio/player/sound'
 import { afford, fall, progress, save, wipe } from '../../core/save/save'
 import { barred, lacks, unlock } from '../../core/save/wild'
 import { PREY } from '../../data/enemies/enemies'
-import { NEEDS } from '../../data/lair/open'
 import { WILD } from '../../data/game/wild'
 import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
@@ -54,13 +53,9 @@ export const ui = hud(() => {
   run.paused = !run.paused
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
-  const kind = w?.kind
   if (barred(w)) return void sound('tired')
   if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
-  const warn = !!kind && !!PREY[kind].power && !NEEDS[kind]
-  if (run.sim.away || !warn || !afford(w.cost)) return grow()
-  ui.close()
-  ask.open(['This prey attacks. Continue?'], [['Continue', grow], ['Cancel', () => {}]])
+  grow()
 }, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => molt.open())
 
 function grow() {

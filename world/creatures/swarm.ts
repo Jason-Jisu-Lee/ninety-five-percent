@@ -12,10 +12,10 @@ import { errand, type Prey } from './prey'
 
 const FAR = { x: -999, y: -999 }
 
-type Mist ={ kind: Kind; x: number; y: number; from: number; until: number; done: boolean }
+type Mist = { x: number; y: number; from: number; until: number }
 
 export function swarm(kinds: Kind[]) {
-  const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number; lure?: boolean }[] = [], have = new Set<Kind>()
+  const R = Math.random, list: Prey[] = [], due: { kind: Kind; at: number }[] = [], have = new Set<Kind>()
   let now = 0, mist: Mist | null = null, next = -1, haunted = -1
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
@@ -28,28 +28,14 @@ export function swarm(kinds: Kind[]) {
     list.push(p)
     return p
   }
-  const spare = (m: Mist) => {
-    const p = Object.assign(add(m.kind, true), { lure: [m.x, m.y], spare: true, stray: false }), d = [m.x, W - m.x, m.y, H - m.y], side = d.indexOf(Math.min(...d))
-    if (PREY[m.kind].zone === 'swarm') return void ([p.gx, p.gy] = [m.x, m.y])
-    ;[p.x, p.y] = [side === 0 ? -16 : side === 1 ? W + 16 : m.x + (R() - .5) * 60, side === 2 ? -16 : side === 3 ? H + 16 : m.y + (R() - .5) * 60]
-    errand(p)
-  }
   const drop = (p: Prey, t: number) => {
     list.splice(list.indexOf(p), 1)
-    if (!p.ghost && (!p.spare || p.lure)) due.push({ kind: p.kind, at: t + PREY[p.kind].back * (p.spare ? MIST.slow : 1) * (.7 + R() * .6), lure: p.spare })
+    if (!p.ghost) due.push({ kind: p.kind, at: t + PREY[p.kind].back * (.7 + R() * .6) })
   }
   const bring = (kind: Kind, edge: boolean) => {
     have.add(kind)
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
     else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count) + (PREY[kind].zone === 'swarm' ? own('nest') * SWARM.flies : +(PREY[kind].stage < 2) * own('flock')); i++) add(kind, edge)
-  }
-  const lure = (kind: Kind, x: number, y: number) => {
-    mist = { kind, x, y, from: now, until: now + MIST.last, done: false }
-    for (let i = 0; i < MIST.lure; i++) spare(mist)
-  }
-  const spray = () => {
-    const all = [...new Set(list.map(p => p.kind))], e = MIST.edge + MIST.reach
-    lure(all[R() * all.length | 0], e + R() * (W - 2 * e), e + R() * (H - 2 * e))
   }
   for (const kind of kinds) bring(kind, false)
   return {
@@ -58,7 +44,6 @@ export function swarm(kinds: Kind[]) {
       return mist
     },
     join: (kind: Kind) => bring(kind, true),
-    lure,
     kill: drop,
     at(x: number, y: number, keep: Prey | null) {
       let best: Prey | null = null, near = 0
@@ -70,15 +55,12 @@ export function swarm(kinds: Kind[]) {
     },
     step(dt: number, t: number, crew: { fly: { x: number; y: number }; held: Prey | null }[]) {
       now = t
-      if (mist && !mist.done && t >= mist.until) {
-        mist.done = true
-        for (const p of list) if (p.spare) [p.lure, p.leave] = [undefined, p.x < W / 2 ? -1 : 1]
-        for (let i = due.length; i--;) if (due[i].lure) due.splice(i, 1)
-      }
       if (own('spray') && list.length && t >= (next < 0 ? next = t + MIST.first : next)) {
+        const e = MIST.edge + MIST.reach
         next = t + MIST.every
-        spray()
+        mist = { x: e + R() * (W - 2 * e), y: e + R() * (H - 2 * e), from: t, until: t + MIST.last }
       }
+      if (mist && t < mist.until) for (const p of list) p.mist ||= Math.hypot(p.x - mist.x, (p.y - p.h * .7 - mist.y) / .6) <= MIST.reach
       if (own('ghost') && have.size && t >= (haunted < 0 ? haunted = t + GHOST.every : haunted)) {
         haunted = t + GHOST.every
         const { kind, ghost } = haunt(have)
@@ -86,9 +68,7 @@ export function swarm(kinds: Kind[]) {
       }
       for (let i = due.length; i--;) {
         if (t < due[i].at) continue
-        const d = due.splice(i, 1)[0]
-        if (!d.lure) add(d.kind, true)
-        else if (mist && !mist.done) spare(mist)
+        add(due.splice(i, 1)[0].kind, true)
       }
       for (let i = list.length; i--;) {
         const p = list[i], { x, y } = p, held = crew.some(m => m.held === p)
