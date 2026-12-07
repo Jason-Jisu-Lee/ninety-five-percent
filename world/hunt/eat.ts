@@ -1,15 +1,17 @@
+import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
 import { between } from '../../core/math/between'
 import { own, progress, save } from '../../core/save/save'
 import { prize } from '../../core/save/trophy'
 import { DF } from '../../data/dragonfly/body'
-import { BLEED, EXTRA, FIGHT, FRENZY, PAY } from '../../data/dragonfly/fight'
+import { BLEED, EXTRA, FIGHT, FRENZY, PAY, ROOM } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { SWING } from '../../data/enemies/moves'
 import { GHOST } from '../../data/game/ghost'
 import { MIST } from '../../data/game/mist'
 import { FOREST as C, ORB, UI } from '../../data/look/palette'
+import { H, W } from '../../data/look/screen'
 import { ease } from '../creatures/blow'
 import { reach } from '../creatures/draw'
 import { power, top } from '../creatures/ghost'
@@ -63,6 +65,11 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const up = ease(h.rise ?? 1), wind = SWING.hit * SWING.time
   fly.seek(fly.x, fly.y, 0, dt, SWING.low + (FLY.height - SWING.low) * up)
   const pack = crew.filter(m => m.held === h).sort((a, b) => a.took - b.took), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
+  if (j < 1) {
+    const sy = fly.y - fly.h * .7, pull = Math.min(1, dt * ROOM.pull)
+    fly.x += (clamp(fly.x, ROOM.side, W - ROOM.side) - fly.x) * pull
+    fly.y += (clamp(sy, ROOM.top, H - ROOM.low) - sy) * pull
+  }
   if (j < 1) Object.assign(h, { x: mx, y: my, vx: Math.cos(fly.ang) * fly.speed, vy: Math.sin(fly.ang) * fly.speed, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
   else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
   if (j < 1 && k.power && h.fights && up >= 1) {
