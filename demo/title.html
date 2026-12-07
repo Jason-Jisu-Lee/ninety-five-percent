@@ -17,10 +17,13 @@ small{display:block;color:#8f877b;font-size:13px;line-height:1.35;margin:3px 0 0
 .bar s{position:absolute;left:35%;top:-3px;bottom:-3px;width:2px;background:#8f877b}
 </style>
 <main>
-<p>Click a row to hear the first 30 seconds.</p>
+<p>Click a row to hear it.</p>
 <p>Click it again to stop.</p>
-<p>Only bars 1 to 4 differ.</p>
-<p>From bar 5 (the mark at 0:10) all four are the same track.</p>
+<p>The top row plays the whole track.</p>
+<p>The other rows play the first 30 seconds.</p>
+<p>In those, only bars 1 to 4 differ.</p>
+<p>From bar 5 (the mark) they are the same track.</p>
+<button data-n="piano"><b>New</b>Opening 2 with piano in place of flute, whole track<small>Piano plays every bar the flute played.</small><small>Long notes get a soft second voice under them so they do not die away.</small><small>First chorus in two voices.</small><small>Second chorus over the guitar an octave below.</small><span class="bar"><i></i><s style="left:9.1%"></s></span></button>
 <button data-n="0"><b>Now</b>As it is now<small>Guitar plays the tune over quiet chords and long bass notes.</small><small>No drums until bar 5.</small><span class="bar"><i></i><s></s></span></button>
 <button data-n="1"><b>1</b>Band from the first beat<small>Guitar tune over the full groove: drums, bass, electric piano.</small><small>Starts a little quieter and grows into bar 5.</small><span class="bar"><i></i><s></s></span></button>
 <button data-n="2"><b>2</b>Flute sings it<small>Flute plays the tune and carries straight on into the verse.</small><small>Guitar picks the chords under it, bass grooves.</small><small>Drums join bar by bar: hi-hat and kick, then snare.</small><span class="bar"><i></i><s></s></span></button>
@@ -50,7 +53,7 @@ rows.forEach((b, n) => {
   }
 })
 const tick = () => {
-  if (cur >= 0) rows[cur].querySelector('i').style.width = `${clips[cur].currentTime / 30 * 100}%`
+  if (cur >= 0) rows[cur].querySelector('i').style.width = `${clips[cur].currentTime / clips[cur].duration * 100}%`
   requestAnimationFrame(tick)
 }
 tick()
