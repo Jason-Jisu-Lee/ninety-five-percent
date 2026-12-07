@@ -75,9 +75,7 @@ export const BADGES: Record<string, string[]> = {
   'Low Tier Pond Prey': LOW,
   'Mid Tier Pond Prey': MID,
   'High Tier Pond Prey': ['......g......', '.....ggg.....', '....gg.gg....', '...gg.g.gg...', '..gg.ggg.gg..', '....gg.gg....', '...gg.g.gg...', '..gg.ggg.gg..', '....gg.gg....', '...gg...gg...', '..gg.....gg..'],
-  'Low Tier Marsh Prey': tint(LOW, 'e'),
-  'Mid Tier Marsh Prey': tint(MID, 'e'),
-  'High Tier Marsh Prey': ['......g......', '.....ggg.....', '....gg.gg....', '...gg.e.gg...', '..gg.eee.gg..', '....ee.ee....', '...ee.e.ee...', '..ee.eee.ee..', '....ee.ee....', '...ee...ee...', '..ee.....ee..'],
+  'Prey Call': ['......g......', '.....ggg.....', '....gg.gg....', '...gg.e.gg...', '..gg.eee.gg..', '....ee.ee....', '...ee.e.ee...', '..ee.eee.ee..', '....ee.ee....', '...ee...ee...', '..ee.....ee..'],
   'Calm Water': ['.......yy....', '......yy.....', '.....yyyy....', '.......yy....', '......yy.....', '.....y.......', '', '', '.ccc....ccc..', 'c...cccc...cc', '', '..ttt....ttt.', 'tt...tttt...t'],
   Migration: ['', '....#####....', '...#.....#...', '..#.......#..', '..#.......#..', '..#.....#####', '..#......###.', '..#.......#..', '', '.kkk.....kkk.', 'kkkkk.t.kkkkk', 'kkkkktttkkkkk'],
 }
