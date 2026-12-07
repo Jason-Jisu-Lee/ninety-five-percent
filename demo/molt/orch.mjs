@@ -66,7 +66,7 @@ function strings({ f, vel, dur }, o) {
   const len = Math.ceil((dur + rel * 6 + .05) * SR), out = new Float32Array(len), K = Math.max(1, Math.min(56, Math.floor(11000 / f)))
   for (let p = 0; p < players; p++) {
     const det = 2 ** ((rnd() - .5) * 2 * cents / 1200), at = Math.floor(rnd() * .025 * SR), vr = 5 + rnd() * 1.4, vo = rnd() * TAU, g = (.8 + .4 * rnd()) / Math.sqrt(players)
-    const own = new Float32Array(len), body = [[380, 700], [900, 1500], [2100, 3400]].map(([a, b]) => biquad('pk', a + rnd() * (b - a), 3 + 2 * rnd(), 4 + 3 * rnd()))
+    const own = new Float32Array(len), h = j => (Math.sin((p + 1) * 12.9898 + j * 78.233) * 43758.5453 % 1 + 1) % 1, body = [[380, 700], [900, 1500], [2100, 3400]].map(([a, b], j) => biquad('pk', a + h(j) * (b - a), 3 + 2 * h(j + 3), 4 + 3 * h(j + 6)))
     const env = t => vel * shape(t, dur, o), wander = drifter(.00006)
     sing(own, at, f, K, (a, e) => {
       const fc = lo + hi * e

@@ -15,7 +15,7 @@ const last = (log, re) => +[...log.matchAll(re)].at(-1)[1]
 
 function limit([l, r], ceil) {
   const n = l.length, L = Math.round(.005 * SR), rel = Math.exp(-1 / (.15 * SR)), ring = new Float32Array(L).fill(1)
-  const need = l.map((x, i) => Math.min(1, ceil / (Math.max(Math.abs(x), Math.abs(r[i])) || 1)))
+  const need = l.map((x, i) => ceil / Math.max(Math.abs(x), Math.abs(r[i]), ceil))
   let held = 1, sum = L, low = 1
   for (let i = 0; i < n; i++) {
     let m = 1

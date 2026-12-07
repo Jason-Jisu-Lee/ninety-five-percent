@@ -1,7 +1,8 @@
 export const SOUNDS: [name: string, game: string, kit: string][] = [
-  ['Held', 'Elden Ring', 'Choir, low strings, horns, timpani roll, tam-tam'],
-  ['Sway', 'Dark Souls', 'Choir, violas, low strings, timpani'],
-  ['Climb', 'Bloodborne', 'Choir, horns, trombones, tuba, low strings, timpani, taiko, bass drum, cymbal, tam-tam'],
-  ['Swarm', 'Hollow Knight', 'Violins trembling near the bridge, violin harmonics, low strings'],
-  ['Creep', 'Dead Space', 'Low choir, timpani, strings tapped with the wood of the bow'],
+  ['Evolution', 'Pokemon', 'Violins over a climbing harp and pizzicato figure, strings'],
+  ['Spirit', 'Ori and the Blind Forest', 'Flute over harp arpeggios and warm strings'],
+  ['Solemn', 'Elden Ring', 'Horn and choir chorale, trombones, low strings'],
+  ['Theme', 'Zelda', 'The title hook, slow, on violins and horn over a falling bass'],
+  ['Awakening', 'Hollow Knight', 'Cello and felt piano, violas, basses, a little eerie'],
+  ['Stillness', 'Okami', 'Shakuhachi, koto, low strings, a little eerie'],
 ]
