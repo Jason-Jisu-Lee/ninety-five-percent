@@ -65,7 +65,7 @@ export const stage1: Scene = {
       watch(sim, dt * run.rate)
       if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
-      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     }
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })

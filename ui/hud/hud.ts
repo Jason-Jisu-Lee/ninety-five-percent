@@ -2,6 +2,7 @@ import { silent, toggle } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import type { Ctx } from '../../core/screen/canvas'
 import { save } from '../../core/save/save'
+import { DEMO } from '../../data/game/demo'
 import { QUESTS, REVEAL } from '../../data/game/quests'
 import { UNKNOWN } from '../../data/game/unknown'
 import { UI } from '../../data/look/palette'
@@ -10,6 +11,7 @@ import type { Sim } from '../../world/hunt/sim'
 import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
 import { cools } from '../cool/cool'
+import { demoButton } from '../demo/button'
 import { devConsole, type Tool } from '../dev/console'
 import { recallButton, SPOT } from '../recall/button'
 import { mistCard } from '../mist/card'
@@ -30,9 +32,9 @@ import { now } from '../track/track'
 const GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], peek: () => void, molt: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), parts = [levels, songs, bar, home, wild, fill, cd], change = gain(), mist = mistCard()
+  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), parts = [levels, songs, bar, home, demo, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
-  const live = (p: typeof parts[number]) => p !== home || age() >= 0
+  const live = (p: typeof parts[number]) => p === home ? age() >= 0 : p !== demo || demo.on()
   return {
     balk: wild.balk,
     cancel: () => mist.cancel(),
@@ -63,10 +65,12 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       bar.draw(g, paused, silent())
       now(g, W - 73)
       if (out) pop(g, u, home.draw, SPOT)
+      if (demo.on()) demo.draw(g)
       songs.draw(g)
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
       cd.tip(g)
+      end.draw(g, paused)
       dread.draw(g, paused)
       dev.draw(g)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)
