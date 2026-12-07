@@ -18,7 +18,7 @@ export function demoButton(done: () => void) {
   let hot = false, no = -9
   const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1, now = () => performance.now() / 1000
   return {
-    on: () => past('molts') && !save.ended,
+    on: () => past('rhinocerosbeetle') && !save.ended,
     hover(x: number, y: number) {
       if (on(x, y) && !hot) sound('hover')
       hot = on(x, y)
