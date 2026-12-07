@@ -4,14 +4,14 @@ import { H, W } from '../../data/look/screen'
 import { panel } from '../../ui/parts/panel'
 import { text, width } from '../../ui/text/text'
 import { disc, out, ring, span } from './draw'
-import { FH, FW, N, Z } from './sprites'
+import { FH, FW, Z } from './sprites'
 
-export const END = 7.5, DONE = 10
-const SAY = 'You feel its body changing', FROM = [137, 288], TO = [320, 166], AT = 1.5, BOX = 2, TYPE = BOX + .2, RATE = 45
-const BW = width(SAY) + 36, BH = 26, BX = (W - BW) >> 1, BY = 262, o = ctx(mk(FW, FH))
+export const END = 7.8, DONE = 10
+const SAY = 'You feel its body changing', FROM = [137, 288], TO = [320, 166], AT = .8, BOX = 2, TYPE = BOX + .2, RATE = 45
+const BW = width(SAY) + 36, BH = 26, BX = (W - BW) >> 1, BY = 262, OH = FH + 3, o = ctx(mk(FW, OH))
 let box: HTMLCanvasElement | undefined
 
-export function moment(g: Ctx, t: number, shut: number, mix: (o: Ctx, p: number) => void) {
+export function moment(g: Ctx, t: number, shut: number, mix: (o: Ctx, f: number) => void) {
   const leave = Math.min(1 - span(t, DONE - .8, DONE), 1 - span(t - shut, 0, .3))
   if (leave <= 0) return
   g.globalAlpha = .72 * span(t, 0, .3) * leave
@@ -30,10 +30,10 @@ export function moment(g: Ctx, t: number, shut: number, mix: (o: Ctx, p: number)
     g.globalAlpha = (1 - burst) * leave
     ring(g, cx, cy, Math.round(40 + 50 * out(burst)), UI.gold)
   }
-  o.clearRect(0, 0, FW, FH)
-  mix(o, Math.max(0, (t - AT) / (END - AT) * (N - 1)))
+  o.clearRect(0, 0, FW, OH)
+  mix(o, Math.max(0, (t - AT) / (END - AT)))
   g.globalAlpha = leave
-  g.drawImage(o.canvas, cx - (FW * k >> 1), cy - (FH * k >> 1), FW * k, FH * k)
+  g.drawImage(o.canvas, cx - (FW * k >> 1), cy - (FH * k >> 1), FW * k, OH * k)
   const pop = span(t, BOX, BOX + .2)
   if (pop > 0) {
     const y = BY + Math.round(6 * (1 - pop)), n = Math.floor((t - TYPE) * RATE)

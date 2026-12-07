@@ -30,9 +30,9 @@ const keys = SOUNDS.map(([name, game, kit], i) => {
 keys[0].classList.add('on')
 
 const grid = document.querySelector('.grid')!
-const pads = BLENDS.map(([name, say], i) => {
+const pads = BLENDS.map(([n], i) => {
   const box = grid.appendChild(document.createElement('section')), c = document.createElement('canvas'), run = runs[i]
-  box.innerHTML = `<div class="bar"><h2><b>${i + 1}</b>${name}<span>${say}</span></h2><button>Replay</button></div>`
+  box.innerHTML = `<div class="bar"><h2><b>${i + 1}</b>${n} stages, 7 s</h2><button>Replay</button></div>`
   box.appendChild(c)
   c.width = 640
   c.height = 360
@@ -56,7 +56,7 @@ const frame = (now: number) => {
   pads.forEach((g, i) => {
     const run = runs[i], t = (now - run.at) / 1000, open = t >= END && t < DONE && run.shut > t ? 'pointer' : 'default'
     if (lair.complete) g.drawImage(lair, 0, 0)
-    moment(g, t, run.shut, BLENDS[i][2])
+    moment(g, t, run.shut, BLENDS[i][1])
     if (g.canvas.style.cursor !== open) g.canvas.style.cursor = open
   })
   if (fade) {

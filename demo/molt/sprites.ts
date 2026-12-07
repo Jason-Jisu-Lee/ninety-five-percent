@@ -33,7 +33,7 @@ function dots(g: Ctx, px: ReturnType<typeof wing>, ink: Record<string, string>, 
 }
 
 function stage(i: number) {
-  const g = ctx(mk(FW, FH)), top = TOP - step(i, 33, 46, 7), back = TOP + step(i, 46, 56, 4), tan = ramp(i, 24, 40)
+  const g = ctx(mk(FW, FH)), top = TOP - step(i, 32, 46, 7), back = TOP + step(i, 46, 56, 4), tan = ramp(i, 24, 40)
   const old = tan ? mix(DULL, TAN, tan) : mix(BASE, DULL, ramp(i, 3, 20)), fold = ramp(i, 0, 18), shrink = ramp(i, 17, 30)
   rows(g, BODY, mix(BRIGHT, BRIGHT, 0), 14, top)
   g.globalAlpha = 1 - ramp(i, 45, 58)
