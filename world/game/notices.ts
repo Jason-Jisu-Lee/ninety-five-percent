@@ -31,7 +31,7 @@ export function herald(then: () => void, soft = false) {
   calls[+soft].begin()
 }
 
-export const fate = story([['All of your dragonflies have fallen', .8, `You have lost ${FIGHT.loss}% of your lifeblood`]], () => {
+export const fate = story([['All of your Dragonflies have fallen', .8, `You have lost ${FIGHT.loss}% of your lifeblood`]], () => {
   run.sim.away = true
   G.dusk = 1
   shed()

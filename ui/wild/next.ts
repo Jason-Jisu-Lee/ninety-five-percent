@@ -15,7 +15,7 @@ import { details, DW } from '../parts/details'
 import { text, width } from '../text/text'
 import { card, GAP, PEEK, RISE, tall } from './card'
 
-const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280, BAR = 'Requires a second dragonfly', STAY = 1.5, FADE = 3
+const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280, BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3
 const lacking = (w: Wild) => early(w) ? NO[0] : `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
 
 const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
