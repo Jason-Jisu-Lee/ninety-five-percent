@@ -55,7 +55,7 @@ export const ui = hud(() => {
   if (barred(w)) return void sound('tired')
   if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
   grow()
-}, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => molt.open())
+}, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => (run.sim.truce(), molt.open()))
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

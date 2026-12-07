@@ -113,6 +113,13 @@ export function hunt(lead?: Sim) {
       fx.step(dt)
     },
     flock: () => s.crew.forEach(m => m.home()),
+    truce() {
+      Object.assign(s.herd, { mark: null, kept: null })
+      for (const m of s.crew) {
+        if (m.held) Object.assign(m.held, { free: 0, bleed: 0, fear: 0 })
+        Object.assign(m, { held: null, mark: null, hand: false, led: false })
+      }
+    },
     renew: () => s.crew.forEach(m => Object.assign(m, { health: Math.min(m.cap, m.health + own('health') * MOLT.renew * own('renew')), stamina: Math.min(100, m.stamina + 100 * MOLT.renew * own('renew')) })),
     gone: () => s.crew.every(m => s.herd.onward ? m.fly.x >= W + FLY.gone : m.fly.x <= -FLY.gone),
   })

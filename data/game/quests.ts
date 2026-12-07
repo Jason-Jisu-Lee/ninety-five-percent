@@ -1,7 +1,7 @@
 import type { Kind } from '../enemies/enemies'
 
 export const REVEAL = 2, ARMED = 'armed', LINGER = 1.5
-export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy' | 'auto' | 'hatch' | 'marsh' | 'molts' | 'evolve' | 'demo' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
+export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy' | 'auto' | 'hatch' | 'marsh' | 'molts' | 'giant' | 'evolve' | 'demo' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 Fruit Flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View Fruit Fly details by clicking it' },
   { kind: 'self', n: 1, blood: 8, text: 'View Dragonfly details' },
@@ -20,6 +20,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy
   { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
   { kind: 'marsh', n: 1, blood: 0, gives: 'Lair Expansion', text: 'Reach Marsh for the first time' },
   { kind: 'molts', n: 1, blood: 0, gives: 'Unlock ???', text: 'Learn Molts from the Lair', hint: '(Costs 10k lifeblood)' },
+  { kind: 'giant', n: 1, blood: 0, gives: '???', text: 'Kill 1 Giant Cicada' },
   { kind: 'evolve', n: 1, blood: 0, gives: '???', text: 'Evolve' },
   { kind: 'rhinocerosbeetle', n: 3, blood: 1, text: 'Kill 3 Rhinoceros Beetle' },
   { kind: 'demo', n: 1, blood: 0, gives: '???', text: 'Complete the demo', hint: '(Costs 200k lifeblood)' },
