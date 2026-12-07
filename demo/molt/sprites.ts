@@ -1,45 +1,56 @@
-import { ctx, mk, rgb } from '../../core/screen/canvas'
+import { ctx, mk, type Ctx } from '../../core/screen/canvas'
+import { ease } from './draw'
+import { BASE, BRIGHT, DULL, PALE, TAN, mix } from './ink'
+import { wing } from './wing'
 
-type Ink = Record<string, string>
-type Part = [rows: string[], ink: Ink, x: number, y: number, n?: number]
+export const N = 64, FW = 33, FH = 38, Z = 4
+const TOP = 7, ORDER = [6, 7, 5, 8, 4, 9, 3, 10, 2, 11, 1, 0]
+const BODY = ['.ehe.', 'fehfe', 'eehee', '.LhL.', 'LLLtt', 'Ltttt', 'ttttt', 'ttttD', 'ttDDD', '.DDD.', '.Laa.', '.Laa.', ...[...'baabaabaabaaapp'].map(c => `..${c}..`)]
+const ramp = (i: number, a: number, b: number) => Math.max(0, Math.min(1, (i - a) / (b - a)))
+const step = (i: number, a: number, b: number, n: number) => Math.round(n * ramp(i, a, b))
 
-const half = (rows: string[]) => rows.map(r => r + '.' + [...r].reverse().join(''))
-const TAIL = [...'baabaabaabaaapp']
-const BODY = ['.ehe.', 'fehfe', 'eehee', '.LhL.', 'LLLtt', 'Ltttt', 'ttttt', 'ttttD', 'ttDDD', '.DDD.', '.Laa.', '.Laa.', ...TAIL.map(c => `..${c}..`)]
-const SPREAD = half(['........cccccc..', '..sscccccfffvv..', 'ccssvvvvvvvvvv..', '.vvfffffffvvvv..', '...vvvvvvvvfvv..', '......cccfvvvfv.', '....sscvvvvffvv.', '..ccsvvvffvvvvv.', '..vvvvvvvvvv....'])
-const FOLD = half(['.............c..', '............cf..', '............cf..', ...Array(8).fill('...........cffv.'), '...........sffv.', '...........sfv..', '............cv..', '............c...'])
-const CRUMPLE = half(['.............v..', '............vf..', '...........vfg..', '...........fcf..', '..........vfgfv.', '..........fcfv..', '...........vf...', '............v...'])
-const SHELL = ['qu...uq', 'uu...uu', 'uok.kou', 'uuk.kuu', '.uk.ku.', '.ok.ko.', '..u.u..', '..u.u..', ...TAIL.map(c => `...${c}...`)]
-const SPLIT = Array(6).fill('x')
+function skin(open: number, one: number, two: number) {
+  return BODY.map((row, r) => {
+    const k = ORDER.indexOf(r), d = k < 0 ? 0 : k < two ? 2 : k < one ? 1 : 0, c = k >= 0 && k < open ? '.' : row[2]
+    return '.'.repeat(2 - d) + row.slice(0, 2) + '.'.repeat(d) + c + '.'.repeat(d) + row.slice(3) + '.'.repeat(2 - d)
+  })
+}
 
-const BASE: Ink = { e: '#2e4c57', f: '#cfe6e4', h: '#5690a5', L: '#a5e1f6', t: '#61a1b8', D: '#385d6a', a: '#7fd4f2', b: '#355966', p: '#243b44', v: '#8fc4c2', c: '#344244', s: '#181e1e' }
-const tone = (s: number, w: number): Ink => ({
-  ...Object.fromEntries(Object.entries(BASE).map(([k, h]) => {
-    const c = rgb(h), l = .299 * c[0] + .587 * c[1] + .114 * c[2]
-    return [k, `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round((m => w < 0 ? m * (1 + w) : m + (255 - m) * w)(l + (v - l) * s)))))})`]
-  })),
-  g: '#ffffff', x: '#eaf7f4',
-})
-const DULL = tone(.4, -.22), BRIGHT = tone(1.1, .12)
-const HUSK: Ink = { q: '#e0c690', u: '#c8a66a', a: '#c8a66a', o: '#8f6c3e', b: '#8f6c3e', p: '#8f6c3e', k: '#4a3520' }
-
-const LAYERS: Part[][] = [
-  [[SPREAD, BASE, 0, 10], [BODY, BASE, 14, 6]],
-  [[FOLD, DULL, 0, 12], [BODY, DULL, 14, 6], [SPLIT, DULL, 16, 10]],
-  [[SHELL, HUSK, 13, 10], [CRUMPLE, BRIGHT, 0, 5], [BODY, BRIGHT, 14, 0, 18]],
-  [[SPREAD, BRIGHT, 0, 4], [BODY, BRIGHT, 14, 0]],
-]
-
-export const F = 33, Z = 4
-
-function paint(layers: Part[], flat?: string) {
-  const g = ctx(mk(F, F))
-  for (const [rows, ink, x, y, n] of layers) rows.slice(0, n).forEach((r, j) => [...r].forEach((ch, i) => {
-    if (!ink[ch]) return
-    g.fillStyle = flat ?? ink[ch]
+function rows(g: Ctx, grid: string[], ink: Record<string, string>, x: number, y: number) {
+  grid.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (ch === '.') return
+    g.fillStyle = ink[ch]
     g.fillRect(x + i, y + j, 1, 1)
   }))
+}
+
+function dots(g: Ctx, px: ReturnType<typeof wing>, ink: Record<string, string>, y: number) {
+  for (const [x, dy, role] of px) {
+    if ((BODY[dy]?.[x - 14] ?? '.') > '.') continue
+    g.fillStyle = ink[role]
+    g.fillRect(x, y + dy, 1, 1)
+  }
+}
+
+function stage(i: number) {
+  const g = ctx(mk(FW, FH)), top = TOP - step(i, 33, 46, 7), back = TOP + step(i, 46, 56, 4), tan = ramp(i, 24, 40)
+  const old = tan ? mix(DULL, TAN, tan) : mix(BASE, DULL, ramp(i, 3, 20)), fold = ramp(i, 0, 18), shrink = ramp(i, 17, 30)
+  rows(g, BODY, mix(BRIGHT, BRIGHT, 0), 14, top)
+  g.globalAlpha = 1 - ramp(i, 45, 58)
+  if (shrink < 1) dots(g, wing(1 - .9 * shrink, fold, (1 - .3 * fold) * (1 - .6 * shrink)), old, back)
+  rows(g, skin(step(i, 14, 24, 12), step(i, 24, 29, 12), step(i, 29, 34, 12)), old, 12, back)
+  g.globalAlpha = 1
+  if (i >= 31) dots(g, wing(.1 + .9 * ease(ramp(i, 31, 63)), 1 - ramp(i, 43, 63), .45 + .55 * ease(ramp(i, 37, 63))), mix(PALE, BRIGHT, ramp(i, 43, 63)), top)
   return g.canvas
 }
 
-export const STAGES = LAYERS.map(l => paint(l)), GHOSTS = LAYERS.map(l => paint(l, BASE.f))
+function pale(c: HTMLCanvasElement) {
+  const g = ctx(mk(FW, FH))
+  g.drawImage(c, 0, 0)
+  g.globalCompositeOperation = 'source-atop'
+  g.fillStyle = '#cfe6e4'
+  g.fillRect(0, 0, FW, FH)
+  return g.canvas
+}
+
+export const STAGES = Array.from({ length: N }, (_, i) => stage(i)), GHOSTS = STAGES.map(pale)

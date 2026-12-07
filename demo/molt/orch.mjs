@@ -1,4 +1,4 @@
-import { biquad, SR } from '../../audio/band/engine.mjs'
+import { biquad, INST, SR } from '../../audio/band/engine.mjs'
 
 const TAU = Math.PI * 2, clamp = x => Math.max(0, Math.min(1, x))
 let seed = 1
@@ -15,7 +15,6 @@ const line = (pts, t) => {
   const [t0, a0] = pts[i - 1], [t1, a1] = pts[i]
   return a0 + (a1 - a0) * (.5 - .5 * Math.cos(Math.PI * (t - t0) / (t1 - t0)))
 }
-const bend = ({ slide }, lag) => slide ? t => 2 ** (line(slide, t - lag) / 12) : () => 1
 
 function sing(out, at, f, K, spec, env, pitch, g) {
   const a = new Float64Array(K + 1)
@@ -42,7 +41,7 @@ function sing(out, at, f, K, spec, env, pitch, g) {
   }
 }
 
-const shape = (t, dur, { att = .05, sfz = 0, rel = .2 }) => (t < att ? Math.sin(Math.PI / 2 * t / att) ** 2 : 1 - sfz + sfz * Math.exp(-(t - att) / .22)) * (t > dur ? Math.exp(-(t - dur) / rel) : 1)
+const shape = (t, dur, { att = .05, rel = .2 }) => (t < att ? Math.sin(Math.PI / 2 * t / att) ** 2 : 1) * (t > dur ? Math.exp(-(t - dur) / rel) : 1)
 
 function brass({ f, vel, dur }, o) {
   const { players = 3, cents = 5, lo = 300, hi = 2400, tilt = .25, rel = .2, vib = 0, scoop = .01, buzz = .1 } = o
@@ -63,22 +62,16 @@ function brass({ f, vel, dur }, o) {
 }
 
 function strings({ f, vel, dur }, o) {
-  const { players = 7, cents = 7, rel = .35, trem = 0, depth = .5, lo = 1000, hi = 3600, vib = .0035, bow = .03, pont = 0 } = o
+  const { players = 7, cents = 7, rel = .35, lo = 1000, hi = 3600, vib = .0035, bow = .03 } = o
   const len = Math.ceil((dur + rel * 6 + .05) * SR), out = new Float32Array(len), K = Math.max(1, Math.min(56, Math.floor(11000 / f)))
   for (let p = 0; p < players; p++) {
     const det = 2 ** ((rnd() - .5) * 2 * cents / 1200), at = Math.floor(rnd() * .025 * SR), vr = 5 + rnd() * 1.4, vo = rnd() * TAU, g = (.8 + .4 * rnd()) / Math.sqrt(players)
     const own = new Float32Array(len), body = [[380, 700], [900, 1500], [2100, 3400]].map(([a, b]) => biquad('pk', a + rnd() * (b - a), 3 + 2 * rnd(), 4 + 3 * rnd()))
-    const E = new Float32Array(len - at + 1)
-    for (let i = 0, next = rnd() * .05, last = -1; i < E.length; i++) {
-      const t = i / SR
-      while (trem && t >= next) last = next, next += 1 / (trem * (.85 + .3 * rnd()))
-      E[i] = vel * shape(t, dur, o) * (!trem ? 1 : 1 - depth + (last < 0 ? 0 : depth * Math.exp(-(t - last) / .03)))
-    }
-    const env = t => E[Math.min(E.length - 1, Math.round(t * SR))], wander = drifter(.00006), glide = bend(o, rnd() * .08)
+    const env = t => vel * shape(t, dur, o), wander = drifter(.00006)
     sing(own, at, f, K, (a, e) => {
       const fc = lo + hi * e
-      for (let k = 1; k <= K; k++) a[k] = k ** (pont - 1) / (1 + (k * f / fc) ** 2.5) * (k > 2 ? 1 : 1 - pont * .8 / k)
-    }, env, t => det * glide(t) * (1 + wander()) * (1 - .006 * Math.exp(-t / .05)) * (1 + vib * clamp((t - .12) / .3) * Math.sin(TAU * vr * t + vo)), g)
+      for (let k = 1; k <= K; k++) a[k] = 1 / k / (1 + (k * f / fc) ** 2.5)
+    }, env, t => det * (1 + wander()) * (1 - .006 * Math.exp(-t / .05)) * (1 + vib * clamp((t - .12) / .3) * Math.sin(TAU * vr * t + vo)), g)
     const hiss = biquad('bp', 3200 + 800 * rnd(), 1.2)
     for (let i = at; i < len; i++) {
       const t = (i - at) / SR
@@ -102,104 +95,13 @@ function choir({ f, vel, dur }, o) {
   for (let s = 0; s < singers; s++) {
     const det = 2 ** ((rnd() - .5) * 2 * cents / 1200), at = Math.floor(rnd() * .04 * SR), vr = 4.8 + rnd(), vo = rnd() * TAU, g = (.8 + .4 * rnd()) / Math.sqrt(singers)
     let drift = 0
-    const glide = bend(o, rnd() * .3)
     sing(dry, at, f, K, a => {
       for (let k = 1; k <= K; k++) a[k] = k ** -1.15
-    }, env, t => det * glide(t) * (1 + (drift += (wn() * .00004 - drift * .0005)) + .007 * clamp((t - .2) / .4) * Math.sin(TAU * vr * t + vo)), g)
+    }, env, t => det * (1 + (drift += (wn() * .00004 - drift * .0005)) + .007 * clamp((t - .2) / .4) * Math.sin(TAU * vr * t + vo)), g)
   }
   for (let i = 0; i < len; i++) dry[i] += breath * wn() * env(i / SR)
   const bank = VOWEL[vowel][f < 165 ? 0 : f < 260 ? 1 : f < 400 ? 2 : 3].map(([F, B, db]) => [biquad('bp', F, F / (B * 1.6)), 10 ** (db / 20)])
   for (let i = 0; i < len; i++) out[i] = bank.reduce((y, [bp, gain]) => y + gain * bp(dry[i]), 0) * 2.2 + .04 * dry[i]
-  return out
-}
-
-function hit(f, v, modes, { glide = .02, gtau = .08, mallet = 900, mtau = .006, mamp = .5, len = 4, tscale = 1 } = {}) {
-  const n = Math.ceil(len * SR), out = new Float32Array(n)
-  for (const [r, amp, tau] of modes) {
-    const fk = f * r, d = Math.exp(-1 / (tau * tscale * SR))
-    if (fk > 12000) continue
-    let ph = rnd() * TAU, e = amp * (r > 1.6 ? v ** 1.6 : v)
-    for (let i = 0; i < n && e > 1e-5; i++) {
-      ph += TAU * fk * (1 + glide * v * Math.exp(-i / SR / gtau)) / SR
-      out[i] += e * Math.sin(ph)
-      e *= d
-    }
-  }
-  const lp = biquad('lp', mallet * (.6 + v), .7), rise = .0015 * SR
-  for (let i = 0; i < .08 * SR; i++) out[i] = out[i] * Math.min(1, i / rise) + mamp * v * lp(wn()) * Math.exp(-i / SR / mtau)
-  return out
-}
-
-function roll(f, vel, dur, modes, opts, { rate = 14, from = .12, curve = 2 }) {
-  const steps = [.3, .55, .8, 1], layers = steps.map(v => hit(f, v, modes, opts)), n = Math.ceil((dur + (opts.len ?? 4)) * SR), out = new Float32Array(n)
-  let t = rnd() * .02, side = 0
-  while (t < dur) {
-    const rel = from + (1 - from) * (t / dur) ** curve, li = Math.min(3, Math.floor(rel * 4)), L = layers[li], s0 = Math.floor(t * SR), g = vel * rel * (side ? .88 : 1) * (.9 + .2 * rnd()) / steps[li]
-    for (let i = 0; i < L.length && s0 + i < n; i++) out[s0 + i] += L[i] * g
-    t += 1 / (rate * (.88 + .24 * rnd()))
-    side ^= 1
-  }
-  return out
-}
-
-const TIMP = [[.62, .4, .1], [1, 1, 1.5], [1.505, .55, .95], [1.98, .38, .7], [2.44, .26, .5], [2.9, .16, .36], [3.36, .1, .26], [3.9, .06, .16], [4.4, .05, .11], [5.1, .035, .08]]
-const BASS = [[1, 1, .9], [1.58, .5, .5], [2.15, .3, .3], [2.7, .2, .2], [3.3, .1, .12]]
-const TAIKO = [[1, 1, .45], [1.52, .55, .25], [2.07, .35, .15], [2.63, .2, .09], [3.2, .12, .06]]
-
-function timp({ f, vel, dur }, o = {}) {
-  const opts = { mallet: 900, mtau: .006, mamp: .45, len: 4, tscale: (110 / f) ** .3 }
-  return o.roll ? roll(f, vel, dur, TIMP, opts, o) : hit(f, vel, TIMP, opts)
-}
-
-function partials(n, len, make) {
-  const out = new Float32Array(Math.ceil(len * SR))
-  for (let j = 0; j < n; j++) {
-    const [fk, amp, bloom, tau] = make(j), w = TAU * fk / SR, cw = Math.cos(w), sw = Math.sin(w), d = Math.exp(-1 / (tau * SR)), b = Math.exp(-1 / (bloom * SR))
-    let c = Math.cos(rnd() * TAU), s = Math.sin(rnd() * TAU), e = amp, u = 1
-    for (let i = 0; i < out.length && e > 1e-6; i++) {
-      out[i] += e * (1 - u) * s
-      const c2 = c * cw - s * sw
-      s = s * cw + c * sw
-      c = c2
-      e *= d
-      u *= b
-    }
-  }
-  return out
-}
-
-function tam({ vel }) {
-  const out = partials(520, 6, () => {
-    const oct = rnd() * 6, fk = 70 * 2 ** oct
-    return [fk, (.4 + rnd()) / Math.sqrt(fk / 70) * .12, .03 + .7 * (oct / 6) ** 1.5 + .15 * rnd(), 3.8 * (70 / fk) ** .25]
-  }), lp = biquad('lp', 400), wash = biquad('bp', 3000, .5), hp = biquad('hp', 1500)
-  for (let i = 0; i < out.length; i++) {
-    const t = i / SR
-    out[i] = vel * (out[i] + .5 * Math.sin(TAU * 52 * t) * Math.exp(-t / .3) * Math.min(1, t / .004) + .5 * lp(wn()) * Math.exp(-t / .05) + .35 * hp(wash(wn())) * (1 - Math.exp(-t / .35)) * Math.exp(-t / 1.6))
-  }
-  return out
-}
-
-function crash({ vel }, o = {}) {
-  const { tau = 1.6 } = o, out = partials(260, 5, () => {
-    const fk = 350 * 2 ** (rnd() * 4.8)
-    return [fk, (.3 + rnd()) * .022, .0008, tau * (1500 / fk) ** .35]
-  }), hp = biquad('hp', 2800), lp = biquad('lp', 11000)
-  for (let i = 0; i < out.length; i++) {
-    const t = i / SR
-    out[i] = vel * (out[i] + lp(hp(wn())) * (.55 * Math.exp(-t / (tau * .45)) + .9 * Math.exp(-t / .02)) * Math.min(1, t / .001))
-  }
-  return out
-}
-
-const WOOD = [[1, 1, .08], [2, .5, .05], [3, .35, .04], [4, .22, .03], [5, .15, .025], [6, .1, .02]]
-
-function legno({ f, vel }, { players = 4 } = {}) {
-  const out = new Float32Array(Math.ceil(.5 * SR))
-  for (let p = 0; p < players; p++) {
-    const b = hit(f * 2 ** (wn() * .01), vel * (.7 + .3 * rnd()), WOOD, { glide: 0, mallet: 2200, mtau: .002, mamp: .7, len: .45 }), s = Math.floor(rnd() * .015 * SR)
-    for (let i = 0; i + s < out.length && i < b.length; i++) out[i + s] += b[i] / Math.sqrt(players)
-  }
   return out
 }
 
@@ -212,8 +114,7 @@ const shaped = fn => (n, o = {}) => {
 export const ORCH = Object.fromEntries(Object.entries({
   horn: (n, o) => brass(n, { players: 4, lo: 220, hi: 1700, tilt: .35, att: .06, scoop: .008, buzz: .05, ...o }),
   trombone: (n, o) => brass(n, { players: 3, lo: 260, hi: 2200, tilt: .2, att: .045, scoop: .012, ...o }),
-  tuba: (n, o) => brass(n, { players: 2, lo: 120, hi: 650, tilt: .4, att: .06, scoop: .006, buzz: .05, ...o }),
-  strings, choir, timp, tam, crash, legno,
-  bass: ({ f, vel }) => hit(f, vel, BASS, { glide: .08, gtau: .05, mallet: 300, mtau: .02, mamp: .9, len: 4 }),
-  taiko: ({ f, vel }) => hit(f, vel, TAIKO, { glide: .2, gtau: .03, mallet: 1800, mtau: .008, mamp: 1.1, len: 3 }),
+  strings, choir,
+  harp: (n, o) => INST.guitar(n, { sustain: 4, bright: .55, ring: .5, pos: .36, ...o }),
+  pizz: (n, o) => INST.guitar(n, { sustain: .7, bright: .22, ring: 0, pos: .3, ...o }),
 }).map(([k, fn]) => [k, shaped(fn)]))

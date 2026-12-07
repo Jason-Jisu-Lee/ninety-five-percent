@@ -1,16 +1,27 @@
-import { ease } from './draw'
-import { GHOSTS, STAGES } from './sprites'
+import type { Ctx } from '../../core/screen/canvas'
+import { GHOSTS, N, STAGES } from './sprites'
 
-export type Shot = [img: HTMLCanvasElement, a: number, dy: number]
+const at = (p: number) => Math.min(N - 1, Math.floor(p))
 
-export const BLENDS: [name: string, say: string, mix: (i: number, u: number) => Shot[]][] = [
-  ['Cross-dissolve', 'the old body fades out as the new one fades in', (i, u) => [[STAGES[i], 1 - ease(u), 0], [STAGES[i + 1], ease(u), 0]]],
-  ['Ghost', 'the old body turns into a pale ghost that drifts back as it fades', (i, u) => {
-    const n = ease(Math.min(1, u * 2))
-    return [[GHOSTS[i], .8 * (1 - ease(u)), Math.round(6 * ease(u))], [STAGES[i], 1 - n, 0], [STAGES[i + 1], n, 0]]
+export const BLENDS: [name: string, say: string, mix: (o: Ctx, p: number) => void][] = [
+  ['Cross-dissolve', 'each stage melts into the next', (o, p) => {
+    const c = at(p), f = c < N - 1 ? p - c : 0
+    o.globalAlpha = 1 - f
+    o.drawImage(STAGES[c], 0, 0)
+    o.globalCompositeOperation = 'lighter'
+    o.globalAlpha = f
+    if (f) o.drawImage(STAGES[c + 1], 0, 0)
+    o.globalCompositeOperation = 'source-over'
+    o.globalAlpha = 1
   }],
-  ['Stepped', 'the same change in 4 held steps, pixel art style', (i, u) => {
-    const s = Math.min(3, Math.floor(u * 4))
-    return [[STAGES[i], 1 - s / 3, 0], [STAGES[i + 1], (s + 1) / 4, 0]]
+  ['Ghost trail', 'the last few stages linger as pale afterimages that fade', (o, p) => {
+    const c = at(p)
+    for (let k = Math.max(0, c - 4); k < c; k++) {
+      o.globalAlpha = .5 * Math.max(0, 1 - (p - k - 1) / 4)
+      o.drawImage(GHOSTS[k], 0, 0)
+    }
+    o.globalAlpha = 1
+    o.drawImage(STAGES[c], 0, 0)
   }],
+  ['Plain steps', 'no blend, one stage after the next, for comparison', (o, p) => o.drawImage(STAGES[at(p)], 0, 0)],
 ]
