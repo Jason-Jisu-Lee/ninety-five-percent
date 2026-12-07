@@ -1,4 +1,5 @@
 import { sound } from '../../audio/player/sound'
+import { short } from '../../core/math/num'
 import { molting, need, ready } from '../../core/save/molt'
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
@@ -30,7 +31,7 @@ export function meter(open: () => void) {
         for (const [x, y, w, h] of [[X - 1, Y - 1, WIDE + 2, 1], [X - 1, Y + 4, WIDE + 2, 1], [X - 1, Y, 1, 4], [X + WIDE, Y, 1, 4]]) g.fillRect(x, y, w, h)
         g.globalAlpha = 1
       }
-      if (hot) note(g, [`${Math.floor(Math.min(save.blood, need()))} / ${need()} Lifeblood`, ...ready() ? ['Click to molt'] : []], X + WIDE + 6, Y - 8)
+      if (hot) note(g, [`${Math.floor(Math.min(save.blood, need()))} / ${short(need())} Lifeblood`, ...ready() ? ['Click to molt'] : []], X + WIDE + 6, Y - 8)
     },
   }
 }

@@ -4,6 +4,7 @@ import { vnoise } from '../../core/math/noise'
 import { H, W } from '../../data/look/screen'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES, SWING } from '../../data/enemies/moves'
+import { GHOST } from '../../data/game/ghost'
 import { SWARM } from '../../data/game/map'
 import { place } from '../place/place'
 import { errand, type Prey } from './prey'
@@ -11,15 +12,15 @@ import { errand, type Prey } from './prey'
 const R = Math.random
 
 export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
-  const k = PREY[p.kind], walk = MOVES[k.shape]?.walk
+  const k = PREY[p.kind], walk = MOVES[k.shape]?.walk, quick = p.ghost ? GHOST.speed : 1
   p.swing = Math.min(1, (p.swing ?? 1) + dt / SWING.time)
   p.free -= dt
   p.fear -= dt
   p.tired -= dt
   if (k.zone === 'swarm') {
-    const far = 1 + 9 * Math.exp(-p.age * 1.6), n = (o: number) => (vnoise(t * 1.4 + p.seed * 50, o, 3) - .5) * 2 * SWARM.r * far
-    p.x = p.gx + (vnoise(t * .12 + p.gx, 1, 8) - .5) * SWARM.drift * 2 + n(0)
-    p.y = p.gy + (vnoise(t * .12 + p.gx, 5, 8) - .5) * SWARM.drift + n(7) * .7
+    const far = 1 + 9 * Math.exp(-p.age * 1.6), u = t * quick, n = (o: number) => (vnoise(u * 1.4 + p.seed * 50, o, 3) - .5) * 2 * SWARM.r * far
+    p.x = p.gx + (vnoise(u * .12 + p.gx, 1, 8) - .5) * SWARM.drift * 2 + n(0)
+    p.y = p.gy + (vnoise(u * .12 + p.gx, 5, 8) - .5) * SWARM.drift + n(7) * .7
     p.h = k.h + Math.sin(t * 3 + p.seed * 9) * 2
     return false
   }
@@ -55,7 +56,7 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
   else low = land && gd < 16
   if (sp) {
     p.ang = turn(p.ang, want + (vnoise(t * 3, p.seed * 99, 3) - .5) * 2 * k.jink, k.turn * dt)
-    sp *= (.75 + .5 * vnoise(t * 2, p.seed * 31, 4)) * dt
+    sp *= quick * (.75 + .5 * vnoise(t * 2, p.seed * 31, 4)) * dt
     p.x += Math.cos(p.ang) * sp
     p.y += Math.sin(p.ang) * sp
   }

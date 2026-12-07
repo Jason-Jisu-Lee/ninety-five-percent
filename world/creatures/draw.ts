@@ -84,13 +84,13 @@ function spirit(g: Ctx, p: Prey, t: number, shadow: boolean) {
   veil.setTransform(1, 0, 0, 1, 0, 0)
   veil.globalCompositeOperation = 'source-atop'
   veil.globalAlpha = GHOST.pale
-  veil.fillStyle = GHOST.ink
+  veil.fillStyle = p.gold ? C.yellow : GHOST.ink
   veil.fillRect(0, 0, SIDE, SIDE)
   veil.globalAlpha = 1
   veil.globalCompositeOperation = 'source-over'
   g.globalAlpha *= GHOST.see * f
   g.drawImage(veil.canvas, ox, oy)
-  g.fillStyle = GHOST.ink
+  g.fillStyle = p.gold ? C.yellow : GHOST.ink
   for (let i = 0; i < GHOST.wisps; i++) {
     const u = t + i / GHOST.wisps + p.seed, age = frac(u), n = Math.floor(u) * 7 + i
     g.globalAlpha = .8 * (1 - age) * f

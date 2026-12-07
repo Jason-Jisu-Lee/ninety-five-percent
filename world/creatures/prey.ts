@@ -2,7 +2,7 @@ import { PREY, type Kind } from '../../data/enemies/enemies'
 import { H, W } from '../../data/look/screen'
 import { place } from '../place/place'
 
-export type Prey = { kind: Kind; x: number; y: number; h: number; ang: number; hp: number; mend: number; calm: number; fights: boolean; struck: boolean; wings: boolean; gold: boolean; flash: number; seed: number; age: number; gx: number; gy: number; wait: number; fear: number; tired: number; free: number; bleed: number; vx: number; vy: number; stray?: boolean; mist?: boolean; swing?: number; side?: number; rise?: number; spent?: boolean; ghost?: { top: number; hit: number; left: number } }
+export type Prey = { kind: Kind; x: number; y: number; h: number; ang: number; hp: number; mend: number; calm: number; fights: boolean; struck: boolean; wings: boolean; gold: boolean; flash: number; seed: number; age: number; gx: number; gy: number; wait: number; fear: number; tired: number; free: number; bleed: number; vx: number; vy: number; stray?: boolean; mist?: boolean; swing?: number; side?: number; rise?: number; spent?: boolean; ghost?: { left: number } }
 
 const R = Math.random
 

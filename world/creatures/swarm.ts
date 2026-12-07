@@ -64,7 +64,7 @@ export function swarm(kinds: Kind[]) {
       if (own('ghost') && have.size && t >= (haunted < 0 ? haunted = t + GHOST.every : haunted)) {
         haunted = t + GHOST.every
         const { kind, ghost } = haunt(have)
-        Object.assign(add(kind, false), { ghost, hp: ghost.top, gold: false, stray: false })
+        Object.assign(add(kind, false), { ghost, stray: false })
       }
       for (let i = due.length; i--;) {
         if (t < due[i].at) continue

@@ -19,5 +19,5 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy
   { kind: 'junebeetle', n: 3, blood: 400, text: 'Kill 3 June Beetles' },
   { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
   { kind: 'marsh', n: 1, blood: 0, gives: 'Lair Expansion', text: 'Reach Marsh for the first time' },
-  { kind: 'molts', n: 1, blood: 0, gives: 'Unlock ???', text: 'Learn Molts from the Lair', hint: '(Costs 10000 lifeblood)' },
+  { kind: 'molts', n: 1, blood: 0, gives: 'Unlock ???', text: 'Learn Molts from the Lair', hint: '(Costs 10k lifeblood)' },
 ]

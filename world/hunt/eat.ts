@@ -14,7 +14,7 @@ import { FOREST as C, ORB, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { ease } from '../creatures/blow'
 import { reach } from '../creatures/draw'
-import { power, top } from '../creatures/ghost'
+import { top } from '../creatures/ghost'
 import type { Prey } from '../creatures/prey'
 import type { Sim } from './sim'
 
@@ -52,7 +52,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
 }
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark || h === herd.kept, mult = (1 + +marked * own('lead') * EXTRA.mark) * ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, power(h) - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark || h === herd.kept, mult = (1 + +marked * own('lead') * EXTRA.mark) * ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, k.power - own('armor'))
   herd.bit ||= h === herd.mark
   const strike = () => {
     const miss = Math.random() < own('dodge'), lost = miss ? 0 : hit

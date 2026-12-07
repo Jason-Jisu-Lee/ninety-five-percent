@@ -1,3 +1,4 @@
+import { short } from '../../core/math/num'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H } from '../../data/look/screen'
@@ -10,7 +11,7 @@ export const PEEK = 28, RISE = 10, GAP = 4
 export const tall = (lines: string[]) => PEEK + Math.max(0, lines.length - 1) * 11
 
 export function card(g: Ctx, x: number, w: number, lines: string[], cost: number, can: boolean, hot: boolean) {
-  const live = lines.length > 0, y = H - tall(lines) - +hot * RISE, p = String(cost), mid = x + (w >> 1), pay = can ? UI.text : UI.dim
+  const live = lines.length > 0, y = H - tall(lines) - +hot * RISE, p = short(cost), mid = x + (w >> 1), pay = can ? UI.text : UI.dim
   panel(g, x, y, w, tall(lines) + RISE + 4, live ? can ? hot ? UI.text : UI.gold : hot ? UI.border : UI.line : UI.line, UI.night)
   lines.forEach((line, i) => text(g, line, mid, y + 12 + i * 11, can ? UI.gold : UI.text, 'c'))
   if (!live) icon(g, 'lock', mid - 3, y + 5, UI.faint)

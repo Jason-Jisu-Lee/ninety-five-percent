@@ -9,22 +9,23 @@ import { card } from '../parts/card'
 import { ORB_ROW, type Details } from '../parts/details'
 import { FOREST, UI } from '../../data/look/palette'
 import { parts, type Part } from '../text/sum'
+import { title } from './tag'
 import { traits } from './traits'
 
 const more = (base: number, now: number): Part[] => [['(' + num(base), UI.text], ['+' + num(now - base), GHOST.ink], [')', UI.text]]
-const plus = (): Part[] => own('bounty') ? [['+' + num(own('bounty')), UI.gold]] : []
 
 export function foe(kind: Kind, hp = PREY[kind].hp, ghost?: Prey['ghost'], gold = false): Details {
-  const k = PREY[kind], top = ghost?.top ?? k.hp, hit = ghost?.hit ?? k.power, ink = ghost ? GHOST.ink : gold ? FOREST.yellow : undefined, rich = gold ? own('rich') : 1
-  const pay = (k.blood * (1 + own('greed') + prize(kind)) * rich + own('bounty')) * (ghost ? GHOST.pay : 1), body = (flat: number) => parts(k.blood, k.blood * own('greed'), flat, '', k.blood * prize(kind))
-  const split: Part[] | undefined = ghost ? [...body(own('bounty')), ['x' + GHOST.pay, GHOST.ink]] : gold ? [...body(0), ['x' + num(rich), FOREST.yellow], ...plus()] : own('bounty') || own('greed') || prize(kind) ? body(own('bounty')) : undefined
+  const k = PREY[kind], top = k.hp, [name, ink] = title(kind, !!ghost, gold), rich = gold ? own('rich') : 1, flat = own('bounty'), slow = whole(k.speed / CM), fast = whole(k.speed * GHOST.speed / CM)
+  const pay = (k.blood * (1 + own('greed') + prize(kind)) * rich + flat) * (ghost ? GHOST.pay : 1), body = (add: number) => parts(k.blood, k.blood * own('greed'), add, '', k.blood * prize(kind))
+  const gilt: Part[] = [...body(0), ['x' + num(rich), FOREST.yellow], ...flat ? [['+' + num(flat), UI.gold] as Part] : []], wrap = ghost && gold && flat
+  const split: Part[] | undefined = ghost ? [...wrap ? [['(', UI.text] as Part] : [], ...gold ? gilt : body(flat), ...wrap ? [[')', UI.text] as Part] : [], ['x' + GHOST.pay, GHOST.ink]] : gold ? gilt : flat || own('greed') || prize(kind) ? body(flat) : undefined
   return {
-    name: (ghost ? 'Ghost ' : gold ? 'Golden ' : '') + k.name, col: ink ?? UI.text, about: '', skills: traits(k),
+    name, col: ink, about: '', skills: traits(k),
     rows: [
-      ...(k.power ? [['Damage', num(hit), 'Damage per attack', ghost ? more(k.power, hit) : undefined, ghost && ink], ...k.sting ? [] : [['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']]] as Details['rows'] : []),
-      ['Health', hp < top ? `${Math.max(0, Math.min(Math.ceil(hp), Math.round(top) - 1))} / ${Math.round(top)}` : String(Math.round(top)), 'Hit points', ghost ? more(k.hp, top) : undefined, ghost && ink],
-      ['Speed', whole(k.speed / CM) + ' cm/s', 'Flying speed'],
-      [ORB_ROW, num(pay), 'Lifeblood Count', split, ink],
+      ...(k.power ? [['Damage', num(k.power), 'Damage per attack'], ...k.sting ? [] : [['Attack speed', num(1 / k.strike) + '/s', 'Attacks per second while held']]] as Details['rows'] : []),
+      ['Health', hp < top ? `${Math.max(0, Math.min(Math.ceil(hp), Math.round(top) - 1))} / ${Math.round(top)}` : String(Math.round(top)), 'Hit points'],
+      ['Speed', (ghost ? fast : slow) + ' cm/s', 'Flying speed', ghost ? more(slow, fast) : undefined, ghost && GHOST.ink],
+      [ORB_ROW, num(pay), 'Lifeblood Count', split, ink === UI.text ? undefined : ink],
     ],
   }
 }

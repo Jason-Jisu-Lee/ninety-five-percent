@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nectar Mist sound</title>
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
+main{max-width:720px;margin:32px auto;padding:0 24px}
+h1{font-size:20px;color:#c9a45c}
+button{display:flex;gap:16px;align-items:baseline;width:100%;margin:10px 0;padding:14px 18px;border:2px solid #c9c0b2;background:#100d0b;color:#e9e2d4;font:inherit;text-align:left;cursor:pointer}
+button:hover,button.on{border-color:#c9a45c}
+b{color:#c9a45c;font-size:22px;min-width:28px}
+small{color:#8f877b}
+</style>
+<main>
+<h1>Nectar Mist sound: 6 options</h1>
+<p>Click a row to hear it. It plays when a mist is placed on a prey.</p>
+<div id="list"></div>
+</main>
+<script>
+const NAMES = [
+  ['Spray', 'one short burst, like a spray bottle'],
+  ['Two puffs', 'two quick squeezes'],
+  ['Sprinkle', 'fine grains falling, thick at first then thinning'],
+  ['Three shakes', 'grains in three quick shakes'],
+  ['Soft mist', 'a longer breath of mist that swells and fades'],
+  ['Spray and settle', 'a burst, then grains settling after it'],
+]
+const list = document.getElementById('list'), rows = NAMES.map(([name, what], i) => {
+  const b = list.appendChild(document.createElement('button')), a = new Audio(`mist/${i + 1}.wav`)
+  b.innerHTML = `<b>${i + 1}</b><span>${name}<br><small>${what}</small></span>`
+  b.onclick = () => {
+    a.currentTime = 0
+    a.play()
+    rows.forEach(r => r.classList.toggle('on', r === b))
+  }
+  return b
+})
+</script>

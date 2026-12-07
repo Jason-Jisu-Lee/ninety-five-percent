@@ -5,7 +5,7 @@ import { orb } from '../parts/icons'
 import { text, width } from '../text/text'
 
 export function blood(g: Ctx, n: number, exact: boolean, lit: boolean) {
-  const shown = exact ? num(n) : String(Math.round(n))
+  const shown = exact && n < 10000 ? num(n) : String(Math.round(n))
   orb(g, 16, 15, '', UI.panel)
   text(g, shown, 24, 19, lit ? UI.gold : UI.text, undefined, UI.panel)
   return 24 + width(shown)

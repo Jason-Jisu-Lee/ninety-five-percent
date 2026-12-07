@@ -33,7 +33,8 @@ export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: 
   g.globalAlpha = SEE
   g.drawImage(sheet.canvas, 0, 0, DW, tall, x, top, DW, tall)
   g.globalAlpha = 1
-  text(g, d.name, x + IN, top + 24, d.col, undefined, undefined, 2)
+  const big = width(d.name) * 2 <= DW - IN - 20
+  text(g, d.name, x + IN, top + (big ? 24 : 21), d.col, undefined, undefined, big ? 2 : 1)
   let y = top + 43, hover: [string[], number, number] | null = null
   const rule = () => {
     g.fillStyle = UI.line
