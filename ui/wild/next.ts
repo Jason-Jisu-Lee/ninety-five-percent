@@ -1,7 +1,7 @@
 import { sound } from '../../audio/player/sound'
 import { shake } from '../../core/math/shake'
 import { afford, save } from '../../core/save/save'
-import { barred } from '../../core/save/wild'
+import { barred, early, lacks } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
@@ -9,13 +9,14 @@ import { NEEDS } from '../../data/lair/open'
 import { WILD, type Wild } from '../../data/game/wild'
 import { where } from '../../world/place/place'
 import { foe } from '../enemy/card'
+import { NO } from '../recall/button'
 import { demand } from '../parts/demand'
 import { details, DW } from '../parts/details'
 import { text, width } from '../text/text'
 import { card, GAP, PEEK, RISE, tall } from './card'
 
 const label = (w: Wild) => w.kind ? [w.name] : ['Expansion:', w.name], REACH = 6, GRACE = 280, BAR = 'Requires a second dragonfly', STAY = 1.5, FADE = 3
-const lacking = (w: Wild) => `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
+const lacking = (w: Wild) => early(w) ? NO[0] : `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
 
 const CW = Math.max(62, ...WILD.flatMap(w => label(w).map(l => width(l) + 10)))
 const X = W - 8 - CW * 2 - GAP
@@ -53,9 +54,9 @@ export function nextWild(buy: () => void) {
       const y = card(g, spot() + shake(since, .24), CW, label(w), w.cost, can(), hot || open)
       if (open && w.kind) box = details(g, foe(w.kind), t => [W - 8 - DW, y - 6 - t], mx, my)
       if (open && barred(w)) demand(g, BAR, box[0], box[1] - 21)
-      if (!open || since >= FADE || !NEEDS[w.kind ?? '']) return
+      if (!open || since >= FADE || !lacks(w)) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
-      text(g, lacking(w), box[0] + 5, box[1] - 9, UI.foe, undefined, UI.panel)
+      text(g, lacking(w), Math.min(box[0] + 5, W - 8 - width(lacking(w))), box[1] - 9, UI.foe, undefined, UI.panel)
       g.globalAlpha = 1
     },
   }

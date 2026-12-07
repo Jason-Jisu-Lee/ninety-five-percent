@@ -31,7 +31,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   herd.firsts.add(h.kind)
   const gain = prize(h.kind), rot = !bit || h.bleed > 0
   save.tally[h.kind] = (save.tally[h.kind] ?? 0) + 1
-  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.lure ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * PAY.wanted ** (+(h === herd.mark) * own('wanted'))).toFixed(2)
+  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.lure ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * PAY.wanted ** (+(h === herd.mark || h === herd.kept) * own('wanted'))).toFixed(2)
   save.blood += pay
   save.earned += pay
   save.haul += pay
@@ -46,10 +46,12 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
     if (m.mark === h) m.mark = null
   })
   if (h === herd.mark) herd.mark = null
+  if (h === herd.kept) herd.kept = null
 }
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark, mult = (1 + +marked * own('lead') * EXTRA.mark) * ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, power(h) - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark || h === herd.kept, mult = (1 + +marked * own('lead') * EXTRA.mark) * ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, power(h) - own('armor'))
+  herd.bit ||= h === herd.mark
   const strike = () => {
     const miss = Math.random() < own('dodge'), lost = miss ? 0 : hit
     s.riled = true

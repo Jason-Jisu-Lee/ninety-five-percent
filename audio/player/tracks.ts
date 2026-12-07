@@ -1,5 +1,4 @@
 import anthem from '../../assets/audio/soundtrack/02_raising_a_dragonfly.ogg'
-import slowed from '../../assets/audio/soundtrack/05_becoming_2.ogg'
 import again from '../../assets/audio/soundtrack/06_you_again.ogg'
 import summer from '../../assets/audio/soundtrack/08_summers_end.ogg'
 import another from '../../assets/audio/soundtrack/09_another_flight.ogg'
@@ -9,6 +8,6 @@ import searching from '../../assets/audio/soundtrack/12_searching_along_the_hori
 
 export const FRONT = [['Raising a Dragonfly', anthem]]
 export const GAME = [
-  ['Becoming II', slowed], ['You Again', again], ["Summer's End", summer], ['Another Flight', another],
+  ['You Again', again], ["Summer's End", summer], ['Another Flight', another],
   ['Gliding Along the Horizon', gliding], ['Together', together], ['Searching Along the Horizon', searching],
 ]

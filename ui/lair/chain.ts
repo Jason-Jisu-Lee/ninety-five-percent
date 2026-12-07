@@ -17,13 +17,14 @@ import { marks } from '../parts/marks'
 import { squeeze } from '../parts/squeeze'
 import { pair } from '../text/pair'
 
-const MID = 60, GAP = 46, TILT = 15 * Math.PI / 180, HIT = 1.5, CUE = .86, TURN = .15, PRESS = .1, GONE = .12, SLIDE = 10, GLIDE = .6, STREAKS = [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]
-const k = PREY.fruitfly, MOUTH = DF.mouth * DF.scale + k.len / 2, A = [70, MID], B = [A[0] + GAP * Math.cos(TILT), MID - GAP * Math.sin(TILT)]
+const MID = 60, GAP = 46, TILT = 15 * Math.PI / 180, HIT = 1.5, CUE = .86, TURN = .15, PRESS = .1, SLIDE = 12, GLIDE = .6, HOLD = DART.freeze + GLIDE, STREAKS = [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]
+const k = PREY.fruitfly, MOUTH = DF.mouth * DF.scale + k.len / 2, A = [70, MID], B = [A[0] + SLIDE + GAP * Math.cos(TILT), MID - GAP * Math.sin(TILT)]
 const PRE = CUE / (CUE + DART.speed * (1 - CUE)), START = -14, END = A[0] - MOUTH, SPEED = (END - START) * (1 - PRE) / (HIT * (1 - CUE))
-const GO = HIT + DART.freeze + TURN, HIT2 = GO + GAP / SPEED
+const DROP = HIT + HOLD, GO = DROP + TURN, HIT2 = GO + GAP / SPEED
 export const CHAIN = HIT2 + 1.1
 let rung = 0
 
+const pull = (s: number) => SLIDE * (1 - (1 - clamp((s - DART.freeze) / GLIDE)) ** 2), grip = (s: number) => s >= 0 && s < HOLD
 const fly = (x: number, y: number, ang: number, flash: number) => ({ kind: 'fruitfly', x, y: y + k.h * .7, h: k.h, ang, hp: k.hp, wings: true, flash, seed: .3 }) as Prey
 
 function streaks(g: Ctx, x: number, y: number, a: number) {
@@ -35,19 +36,19 @@ export function chain(g: Ctx, t: number) {
   if (t < HIT) rung = 0
   if (t >= HIT && rung < 1 || t >= HIT2 && rung < 2) rung++, sound('thump')
   const u = t / HIT, first = t < HIT, second = t >= GO && t < HIT2, after = t >= HIT2
-  const pace = u < CUE ? u * PRE / CUE : PRE + (u - CUE) / (1 - CUE) * (1 - PRE), a = t < HIT + DART.freeze ? 0 : -TILT * clamp((t - HIT - DART.freeze) / TURN)
-  const p = t < GO ? 0 : after ? 1 + SLIDE / GAP * (1 - (1 - clamp((t - HIT2 - DART.freeze) / GLIDE)) ** 2) : (t - GO) / (HIT2 - GO)
-  const mx = first ? START + (END - START) * pace + MOUTH : A[0] + (B[0] - A[0]) * p, my = A[1] + (B[1] - A[1]) * p, fx = mx - MOUTH * Math.cos(a), fy = my - MOUTH * Math.sin(a)
-  const n = DF.flapFrames, head = (Math.round((a / (Math.PI * 2) + .25) * DF.headings) + DF.headings) % DF.headings, held = t >= HIT && t < HIT + DART.freeze || t >= HIT2 && t < HIT2 + DART.freeze
-  const [sprite, shade] = wear(save.color)(head, Math.floor(t * FLY.beat * n * 1.3) % n, held ? 1 : 0), half = sprite.width >> 1
+  const pace = u < CUE ? u * PRE / CUE : PRE + (u - CUE) / (1 - CUE) * (1 - PRE), a = -TILT * clamp((t - DROP) / TURN)
+  const p = t < GO ? 0 : after ? 1 + pull(t - HIT2) / GAP : (t - GO) / (HIT2 - GO)
+  const mx = first ? START + (END - START) * pace + MOUTH : A[0] + pull(t - HIT) + (B[0] - A[0] - SLIDE) * p, my = A[1] + (B[1] - A[1]) * p, fx = mx - MOUTH * Math.cos(a), fy = my - MOUTH * Math.sin(a)
+  const n = DF.flapFrames, head = (Math.round((a / (Math.PI * 2) + .25) * DF.headings) + DF.headings) % DF.headings, held = grip(t - HIT) || grip(t - HIT2)
+  const [sprite, shade] = wear(save.color)(head, Math.floor(t * FLY.beat * n * 1.3) % n, held ? 1 + +(t * 3 % 1 > .5) : 0), half = sprite.width >> 1
   const one = t < HIT ? fly(A[0], A[1] + Math.sin(t * 3) * 2, -1.2, 0) : fly(mx, my, a + Math.PI, +(t < HIT + .1))
   const two = t < HIT2 ? fly(B[0], B[1] + Math.sin(t * 3 + 1) * 2, -2, 0) : fly(mx, my, a + Math.PI, +(t < HIT2 + .1))
-  const live = [t < HIT + GONE && one, t < HIT2 + GONE && two].filter(Boolean) as Prey[]
+  const live = [t < DROP && one, t < HIT2 + HOLD && two].filter(Boolean) as Prey[]
   for (const q of live) drawPrey(g, q, t, true)
   g.drawImage(shade, Math.round(fx + FLY.height * .45) - half, Math.round(fy + FLY.height * .7) - half)
   if (first && u >= CUE || second) streaks(g, fx, fy, a)
   for (const q of live) drawPrey(g, q, t)
-  const aim = first ? one : t >= HIT + DART.freeze && t < HIT2 ? two : null
+  const aim = first ? one : t >= DROP && t < HIT2 ? two : null
   if (aim) {
     const far = Math.hypot(aim.x - mx, aim.y - aim.h * .7 - my)
     marks(g, Math.round(aim.x), Math.round(aim.y - aim.h * .7), squeeze(span(aim), far), UI.foe)

@@ -1,6 +1,6 @@
 import type { Kind } from '../enemies/enemies'
 
-export const REVEAL = 2, ARMED = 'armed', LINGER = 1.5, BIG = 'butterfly'
+export const REVEAL = 2, ARMED = 'armed', LINGER = 1.5
 export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy' | 'auto' | 'hatch' | 'marsh' | `buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 fruit flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View fruit fly details by clicking it' },
@@ -14,8 +14,8 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy
   { kind: 'anatomy', n: 4, blood: 100, text: 'Learn 4 more Anatomy upgrades at the Lair' },
   { kind: 'auto', n: 1, blood: 125, text: 'Learn Auto-Target from the Lair', hint: '(Costs 25 lifeblood)' },
   { kind: 'buy ladybug', n: 1, blood: 200, text: 'Unlock Ladybug' },
-  { kind: 'hatch', n: 1, blood: 300, text: 'Hatch a second dragonfly', hint: '(Costs 100 lifeblood)' },
-  { kind: 'butterfly', n: 3, blood: 0, gives: 'Lair Expansion', text: 'Kill 3 Butterflies' },
+  { kind: 'hatch', n: 1, blood: 300, text: 'Hatch a second dragonfly at the Lair', hint: '(Costs 100 lifeblood)' },
+  { kind: 'butterfly', n: 3, blood: 350, text: 'Kill 3 Butterflies' },
   { kind: 'junebeetle', n: 3, blood: 400, text: 'Kill 3 June beetles' },
   { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
   { kind: 'marsh', n: 1, blood: 0, gives: 'Lair Expansion', text: 'Reach Marsh for the first time' },

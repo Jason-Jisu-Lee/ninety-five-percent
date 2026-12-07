@@ -2,6 +2,7 @@ import { hush } from '../../audio/player/music'
 import { shed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { FIGHT } from '../../data/dragonfly/fight'
 import { START } from '../../data/game/start'
 import { enemyCard } from '../../ui/enemy/card'
 import { flyCard } from '../../ui/fly/card'
@@ -30,7 +31,7 @@ export function herald(then: () => void, soft = false) {
   calls[+soft].begin()
 }
 
-export const fate = story([['All of your dragonflies have fallen', .8, 'You have lost 95% of your lifeblood']], () => {
+export const fate = story([['All of your dragonflies have fallen', .8, `You have lost ${FIGHT.loss}% of your lifeblood`]], () => {
   run.sim.away = true
   G.dusk = 1
   shed()
@@ -44,7 +45,8 @@ export function mourn() {
 
 export function attack(p: Prey | null) {
   if (!p || run.paused || run.sim.away) return
-  if (own('auto')) return void (run.sim.herd.mark = run.sim.herd.mark === p ? null : p)
+  const h = run.sim.herd
+  if (own('auto')) return void (p === h.kept ? h.kept = null : p === h.mark ? h.mark = null : Object.assign(h, { kept: h.bit && h.mark || h.kept, mark: p, bit: false }))
   if (run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
 }

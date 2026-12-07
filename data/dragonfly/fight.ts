@@ -1,4 +1,4 @@
-export const FIGHT = { slide: 122, bite: 1, free: 1.2, jitter: [.75, 1.25], flash: .15, sure: .95, dive: 150, trials: 400, loss: 95 }
+export const FIGHT = { slide: 122, bite: 1, free: 1.2, jitter: [.75, 1.25], flash: .15, sure: .95, dive: 150, trials: 400, loss: 50 }
 export const DART = { near: 30, far: 64, reach: .88, auto: .75, speed: 1.8, skid: 1.6, time: .5, bonus: 1, freeze: .17, shake: .24, lock: 1, sure: .7, cool: 2 }
 export const PAY = { trophy: 10, prize: .2, scavenge: 2, overkill: 1.2, wanted: 2.5 }
 export const AMBUSH = { near: 45, cone: 30 }

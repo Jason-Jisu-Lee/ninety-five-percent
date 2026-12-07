@@ -9,7 +9,6 @@ import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
 import { hud } from '../../ui/hud/hud'
 import { settings } from '../../ui/settings/settings'
-import { tough } from '../hunt/tough'
 import { where } from '../place/place'
 import { tools } from './dev'
 import { ask, card, herald, lair, molt, self } from './notices'
@@ -59,10 +58,9 @@ export const ui = hud(() => {
   if (barred(w)) return void sound('tired')
   if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
   const warn = !!kind && !!PREY[kind].power && !NEEDS[kind]
-  if (run.sim.away || !kind || !afford(w.cost) || !warn && !tough(kind)) return grow()
-  const hard = () => tough(kind) ? ask.open(['This prey may be too tough for your dragonfly right now.', 'Try growing stronger in the Lair first.'], [['Unlock anyway', grow], ['Cancel', () => {}]]) : grow()
+  if (run.sim.away || !warn || !afford(w.cost)) return grow()
   ui.close()
-  warn ? ask.open(['This prey attacks. Continue?'], [['Continue', hard], ['Cancel', () => {}]]) : hard()
+  ask.open(['This prey attacks. Continue?'], [['Continue', grow], ['Cancel', () => {}]])
 }, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => molt.open())
 
 function grow() {

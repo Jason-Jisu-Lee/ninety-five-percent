@@ -50,7 +50,8 @@ export function lairScreen(peek = import.meta.env.DEV) {
   const cost = (i: number) => bill(items()[i]), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
   const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
-  const pick = (t: number) => ([tab, top, hot, read] = [t, 0, -1, -1], arrange())
+  const skim = () => side || tabs()[tab].items.forEach(it => noted(it.name))
+  const pick = (t: number) => (t === tab || skim(), [tab, top, hot, read] = [t, 0, -1, -1], arrange())
   const keyword = (i: number) => words(items()[i], SIDE, R - SIDE)
   const settle = () => {
     read = hot >= 0 ? read !== hot && aim && keyword(read).length && clock() - eyed < DWELL ? read : hot : px >= LX && keyword(read).length ? read : -1
@@ -62,6 +63,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
   }
   const spent = () => early() && !Object.values(FIRST).flat().some(name => afford(price(name)))
   const shut = () => {
+    skim()
     shown = false
     if (!side) spot()
     freeze(false)
@@ -71,6 +73,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
     shown: () => shown,
     viewing: () => shown && look,
     open(s: number, done?: () => void, view = false) {
+      if (shown) skim()
       ;[shown, look, tries, warned, side, tab, top, hot, read, led, freed, miss, then] = [true, view, 0, -9, s, 0, 0, -1, -1, false, -9, -9, done]
       freeze(view)
       arrange()

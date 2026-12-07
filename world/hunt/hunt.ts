@@ -34,7 +34,7 @@ export function hunt(lead?: Sim) {
     if (s.jolt && !s.held && own('again')) s.cool = 0
   }
   function act(dt: number, t: number) {
-    fly.pace = 1 + Math.min(PACE.most, PACE.form * (s.crew.length - 1)) * own('form')
+    fly.pace = 1 + Math.min(PACE.most, PACE.form * s.crew.length) * own('form')
     const top = fly.top(), cap = own('health')
     s.bite -= dt
     s.hurt -= dt
@@ -53,6 +53,7 @@ export function hunt(lead?: Sim) {
     s.heal = s.health < cap ? s.heal + dt : 0
     if (s.heal >= LIFE.mend) [s.heal, s.health] = [0, Math.min(cap, s.health + own('mend'))]
     if (s.herd.mark && !prey.list.includes(s.herd.mark)) s.herd.mark = null
+    if (s.herd.kept && !prey.list.includes(s.herd.kept)) s.herd.kept = null
     if (s.led && s.mark !== s.herd.mark) [s.mark, s.hand, s.led] = [null, false, false]
     if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]
     if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
