@@ -1,4 +1,5 @@
-import { rgb } from '../../core/screen/canvas'
+import { clamp } from '../../../core/math/clamp'
+import { rgb } from '../../../core/screen/canvas'
 
 export type Ink = Record<string, number[]>
 
@@ -8,7 +9,7 @@ export const TAN = hex({ e: '#8f6c3e', f: '#e3cc9a', h: '#c8a66a', L: '#dcc08a',
 
 const tone = (s: number, w: number): Ink => Object.fromEntries(Object.entries(BASE).map(([k, c]) => {
   const l = .299 * c[0] + .587 * c[1] + .114 * c[2]
-  return [k, c.map(v => (m => Math.max(0, Math.min(255, w < 0 ? m * (1 + w) : m + (255 - m) * w)))(l + (v - l) * s))]
+  return [k, c.map(v => (m => clamp(w < 0 ? m * (1 + w) : m + (255 - m) * w, 0, 255))(l + (v - l) * s))]
 }))
 export const DULL = tone(.4, -.22), BRIGHT = tone(1.1, .12), PALE = tone(.5, .5)
 

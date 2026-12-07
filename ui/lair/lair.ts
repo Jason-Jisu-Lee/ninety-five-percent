@@ -4,7 +4,7 @@ import { afford, buy, level, price, progress, save, store } from '../../core/sav
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES } from '../../data/lair/open'
+import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES, SPECIAL } from '../../data/lair/open'
 import { UPGRADES } from '../../data/lair/upgrades'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
@@ -17,6 +17,7 @@ import { about, words, type Word } from './about'
 import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
+import { molting } from './molting/moment'
 import { CH, CW, NAME, row } from './row'
 import { before, early as fresh, freeze, listed, seen, veiled as hid } from './rules'
 import { moves, skill } from './skill'
@@ -33,7 +34,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
   }
-  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
+  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct', rite = molting()
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
   const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
   const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
@@ -76,11 +77,13 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (!s) spot()
     },
     roll(d: number) {
+      if (rite.on()) return true
       pass++
       top = Math.max(0, Math.min(room(), top + d))
       return room() > 0
     },
     hover(x: number, y: number) {
+      if (rite.on()) return false
       pass++
       const was = hot, m = must()
       hot = items().findIndex((_, i) => shows(i) && inside(x, y, cell(i)[0], cell(i)[1], CW, CH))
@@ -102,17 +105,19 @@ export function lairScreen(peek = import.meta.env.DEV) {
       return go || over >= 0 || shelf.live(knob) || !held && can(hot)
     },
     click() {
+      if (rite.on()) return
       pass++
       if (over >= 0) pick(over)
       else if (shelf.live(knob)) shelf.flip(knob), arrange(), [top, hot, read] = [Math.min(top, room()), -1, -1]
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()]
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && sound('tired')
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? (body() ? 'anatomy' : ''), true), store()
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? (body() ? 'anatomy' : ''), true), store(), SPECIAL.includes(items()[hot].name) && (rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1)
       else if (go) shut()
       else if (must()) miss = clock()
     },
     key(k: string) {
+      if (rite.on()) return true
       pass++
       if (must()) return true
       const d = turn(k) || +(k === 'ArrowDown') - +(k === 'ArrowUp')
@@ -169,6 +174,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       else if (t - freed < .9 && (t - freed) % .3 < .18) for (const r of [slot(tabs().findIndex((c, i) => i !== tab && !veiled(c.name))), back]) brackets(g, r, 2)
       frame(g, R - BW, BY, BW, BH, go)
       text(g, side || look ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
+      rite.draw(g)
       const fade = 1 - Math.max(0, t - warned - STAY) / (FADE - STAY)
       if (fade <= 0) return
       g.globalAlpha = fade

@@ -1,4 +1,4 @@
-import { biquad, INST, SR } from '../../audio/band/engine.mjs'
+import { biquad, INST, SR } from '../band/engine.mjs'
 
 const TAU = Math.PI * 2, clamp = x => Math.max(0, Math.min(1, x))
 let seed = 1

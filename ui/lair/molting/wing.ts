@@ -1,10 +1,10 @@
-import { u32 } from '../../core/screen/canvas'
-import { DF } from '../../data/dragonfly/body'
-import { WING } from '../../data/dragonfly/colors'
-import { look } from '../../world/dragonfly/sprite/look'
-import { raster } from '../../world/dragonfly/sprite/raster'
-import { size } from '../../world/dragonfly/sprite/sprite'
-import { wings } from '../../world/dragonfly/sprite/wings'
+import { u32 } from '../../../core/screen/canvas'
+import { DF } from '../../../data/dragonfly/body'
+import { WING } from '../../../data/dragonfly/colors'
+import { look } from '../../../world/dragonfly/sprite/look'
+import { raster } from '../../../world/dragonfly/sprite/raster'
+import { size } from '../../../world/dragonfly/sprite/sprite'
+import { wings } from '../../../world/dragonfly/sprite/wings'
 
 const K = DF.scale, S = size(K), C = S / 2, INK = look('azure'), KINDS = ['fore', 'hind'] as const
 const KEEP = { fore: { ...DF.fore }, hind: { ...DF.hind } }, BACK = { fore: 1.25, hind: 1.35 }
