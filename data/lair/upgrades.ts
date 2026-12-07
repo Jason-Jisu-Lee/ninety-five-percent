@@ -1,7 +1,5 @@
 import type { Stat } from '../dragonfly/stats'
-import { PREY, type Kind } from '../enemies/enemies'
 import { DEG } from '../dragonfly/flight'
-import { KEEP, TIERS } from './open'
 import TABS from './list.json'
 
 const GIVES: Record<string, [stat: Stat, each: number]> = {
@@ -71,7 +69,6 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
 }
 const COST: Record<string, number[]> = {
   ...Object.fromEntries(TABS.flatMap(t => t.items).filter(i => i.cost.length).map(i => [i.name, i.cost])),
-  ...Object.fromEntries(Object.entries(TIERS).map(([name, kinds]) => [name, [kinds.reduce((n, k) => n + PREY[k as Kind].unlock, 0) * KEEP]])),
 }
 
 export const FLAT = ['Thick Skin']

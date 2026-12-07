@@ -19,5 +19,5 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'anatomy
   { kind: 'junebeetle', n: 3, blood: 400, text: 'Kill 3 June Beetles' },
   { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
   { kind: 'marsh', n: 1, blood: 0, gives: 'Lair Expansion', text: 'Reach Marsh for the first time' },
-  { kind: 'buy wasp', n: 1, blood: 2000, text: 'Unlock Wasp' },
+  { kind: 'cicada', n: 3, blood: 2000, text: 'Kill 3 Cicadas' },
 ]
