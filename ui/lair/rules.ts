@@ -14,6 +14,7 @@ export const before = (kind = '') => {
 const held = (tier: number) => tier > 1 && (!WAVE[tier] || before(WAVE[tier]))
 
 export const freeze = (on: boolean) => void (cap = on ? said() : Infinity)
+export const tied = () => save.fed && save.quest < QUESTS.findIndex(q => q.kind === 'anatomy')
 export const early = (side: number) => !side && !save.fed
 export const veiled = (side: number, name: string) => early(side) && !FIRST[name] || !side && before(AFTER[name])
 export const listed = (side: number, peek: boolean) => [...SIDES[side].filter(t => !veiled(side, t.name)), ...SIDES[side].filter(t => peek && veiled(side, t.name))]

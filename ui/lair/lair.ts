@@ -146,7 +146,6 @@ export function lairScreen(peek = import.meta.env.DEV) {
         if (!side && i !== tab && c.items.some(it => novel(it.name))) dot(g, TX + width(c.name) + 2, y - 10)
       })
       for (let j = listed(side, true).length - tabs().length; j--;) icon(g, 'lock', TX, TY + (tabs().length + j) * TP - 8, UI.faint)
-      text(g, tabs()[tab].note, LX, 48, UI.dim)
       shelf.draw(g, knob)
       items().forEach((it, i) => {
         if (!shows(i)) return

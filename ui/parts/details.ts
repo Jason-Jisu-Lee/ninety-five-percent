@@ -20,7 +20,7 @@ function tip(g: Ctx, lines: string[], x: number, y: number) {
 }
 
 export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: number, my: number) {
-  const about = lines(d.about, DW - IN * 2), words: [string, string, number, number][] = []
+  const about = d.about ? lines(d.about, DW - IN * 2) : [], words: [string, string, number, number][] = []
   let wx = 0, wy = 0
   for (const [n, say] of d.skills) {
     if (wx && wx + width(n) > DW - IN * 2) [wx, wy] = [0, wy + GAP]

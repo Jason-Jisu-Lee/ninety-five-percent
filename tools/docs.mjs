@@ -2,13 +2,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const LINES = {
-  'Stage': 'stage', 'Tier': 'tier', 'Plural': 'many', 'Description': 'text', 'Health': 'hp', 'Power': 'power', 'Strikes every': 'strike', 'Strikes once at health': 'sting', 'Fighters': 'odds', 'Blood': 'blood', 'Unlock': 'unlock',
+  'Stage': 'stage', 'Tier': 'tier', 'Plural': 'many', 'Health': 'hp', 'Power': 'power', 'Strikes every': 'strike', 'Strikes once at health': 'sting', 'Fighters': 'odds', 'Blood': 'blood', 'Unlock': 'unlock',
   'On screen': 'count', 'Wanders': 'roam', 'Returns after': 'back', 'Stays': 'stay', 'Lives': 'zone', 'Height': 'h', 'Speed': 'speed', 'Flee speed': 'fast', 'Flees within': 'flee',
   'Burst lasts': 'wind', 'Tires for': 'tire', 'Dodge distance': 'dodge', 'Turn rate': 'turn', 'Wobble': 'jink', 'Sits for': 'sit', 'Lands': 'land',
   'Cover range': 'cover', 'Breaks free after': 'grip', 'Shape': 'shape', 'Length': 'len', 'Width': 'wide', 'Wing length': 'wing', 'Wing width': 'chord',
   'Wing beat': 'beat', 'Body color': 'body', 'Band color': 'band', 'Eye color': 'eye', 'Wing color': 'tint', 'Wing edge color': 'rim',
 }
-const WORDS = ['tier', 'many', 'text', 'zone', 'shape', 'body', 'band', 'eye', 'tint', 'rim'], NEEDED = ['Stage', 'Tier', 'Health', 'Blood', 'Lives']
+const WORDS = ['tier', 'many', 'zone', 'shape', 'body', 'band', 'eye', 'tint', 'rim'], NEEDED = ['Stage', 'Tier', 'Health', 'Blood', 'Lives']
 
 const blocks = (file, mark) => readFileSync(file, 'utf8').replace(/\r/g, '').split('\n' + mark + ' ').slice(1).map(b => b.split('\n'))
 const items = lines => lines.filter(l => l.startsWith('- ')).map(l => l.slice(2).trim())
@@ -31,13 +31,12 @@ function enemies(file) {
 
 function lair(file) {
   const tabs = [], none = /^\(?placeholder\)?$/, bad = (line, why) => Error(`docs/Lair.md: "${line}" ${why}`)
-  let side = '', tab = null, fresh = false, tier = 0, rows = 0
+  let side = '', tab = null, tier = 0, rows = 0
   const add = (line, name, text = '', price = '') => {
     if (!tab || !name) throw bad(line, 'must sit under a category and start with the name of the upgrade')
     const cost = price && !none.test(price) ? price.split(',').map(n => +n) : []
     if (cost.some(n => !(n > 0))) throw bad(line, 'needs its prices as numbers with commas between them')
     tab.items.push({ name, text, off: none.test(price), tier, cost })
-    fresh = false
   }
   for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const line = raw.replace(/^[#>-]+ +/, '').trim(), cells = line.split('|').slice(1, -1).map(c => c.trim())
@@ -48,8 +47,7 @@ function lair(file) {
     else if (!side) continue
     else if (rows) rows > 1 && cells.some(c => /[^-: ]/.test(c)) && add(line, ...cells)
     else if (tab && /^Tier \d$/.test(line)) tier = +line.slice(5)
-    else if (fresh) [tab.note, fresh] = [line, false]
-    else tabs.push(tab = { side, name: line, note: '', items: [] }), [fresh, tier] = [true, 0]
+    else tabs.push(tab = { side, name: line, items: [] }), tier = 0
   }
   if (!tabs.length) throw Error('docs/Lair.md: nothing found. The upgrades start under a line reading "Lair" or "Evolution"')
   return tabs
