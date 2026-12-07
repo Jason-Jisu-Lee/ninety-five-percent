@@ -100,7 +100,7 @@ export const stage1: Scene = {
   },
   draw(g) {
     const home = lair.shown()
-    if (home) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
+    if (home && !lair.viewing()) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
     else render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
     if (G.fade > 0) title.draw(g, G.fade)
     else if (!home) {
