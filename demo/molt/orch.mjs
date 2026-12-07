@@ -43,16 +43,32 @@ function sing(out, at, f, K, spec, env, pitch, g) {
 
 const shape = (t, dur, { att = .05, rel = .2 }) => (t < att ? Math.sin(Math.PI / 2 * t / att) ** 2 : 1) * (t > dur ? Math.exp(-(t - dur) / rel) : 1)
 
+function ensemble(len, n, play) {
+  const out = new Float32Array(len), pw = new Float32Array(len), one = new Float32Array(len), a = Math.exp(-1 / (.03 * SR))
+  for (let p = 0; p < n; p++) {
+    one.fill(0)
+    play(p, one)
+    for (let i = 0; i < len; i++) out[i] += one[i], pw[i] += one[i] * one[i]
+  }
+  const sq = out.map(x => x * x)
+  for (const b of [pw, sq]) {
+    for (let i = 1; i < len; i++) b[i] = a * b[i - 1] + (1 - a) * b[i]
+    for (let i = len - 2; i >= 0; i--) b[i] = a * b[i + 1] + (1 - a) * b[i]
+  }
+  for (let i = 0; i < len; i++) out[i] *= Math.min(2, Math.max(.5, Math.sqrt((pw[i] + 1e-12) / (sq[i] + 1e-12))))
+  return out
+}
+
 function brass({ f, vel, dur }, o) {
   const { players = 3, cents = 5, lo = 300, hi = 2400, tilt = .25, rel = .2, vib = 0, scoop = .01, buzz = .1 } = o
-  const len = Math.ceil((dur + rel * 6 + .05) * SR), out = new Float32Array(len), K = Math.max(1, Math.min(56, Math.floor(10000 / f)))
-  for (let p = 0; p < players; p++) {
+  const len = Math.ceil((dur + rel * 6 + .05) * SR), K = Math.max(1, Math.min(56, Math.floor(10000 / f)))
+  const out = ensemble(len, players, (p, buf) => {
     const det = 2 ** ((rnd() - .5) * 2 * cents / 1200), at = Math.floor(rnd() * .014 * SR), vr = 4.6 + rnd() * .9, vo = rnd() * TAU, g = (.8 + .4 * rnd()) / Math.sqrt(players), wander = drifter(.00005)
-    sing(out, at, f, K, (a, e) => {
+    sing(buf, at, f, K, (a, e) => {
       const s = e / Math.max(.2, vel), fc = lo + hi * s ** 1.5 * vel ** 1.3, slope = tilt + .5 * (1 - s * vel)
       for (let k = 1; k <= K; k++) a[k] = k ** -slope / (1 + (k * f / fc) ** 3)
     }, t => vel * shape(t, dur, o), t => det * (1 + wander()) * (1 - scoop * Math.exp(-t / .04)) * (1 + vib * clamp((t - .3) / .4) * Math.sin(TAU * vr * t + vo)), g)
-  }
+  })
   const bp = biquad('bp', Math.min(3500, f * 5), 1.1), air = biquad('bp', 1800, .8)
   for (let i = 0; i < out.length; i++) {
     const t = i / SR
@@ -63,8 +79,8 @@ function brass({ f, vel, dur }, o) {
 
 function strings({ f, vel, dur }, o) {
   const { players = 7, cents = 7, rel = .35, lo = 1000, hi = 3600, vib = .0035, bow = .03 } = o
-  const len = Math.ceil((dur + rel * 6 + .05) * SR), out = new Float32Array(len), K = Math.max(1, Math.min(56, Math.floor(11000 / f)))
-  for (let p = 0; p < players; p++) {
+  const len = Math.ceil((dur + rel * 6 + .05) * SR), K = Math.max(1, Math.min(56, Math.floor(11000 / f)))
+  return ensemble(len, players, (p, out) => {
     const det = 2 ** ((rnd() - .5) * 2 * cents / 1200), at = Math.floor(rnd() * .025 * SR), vr = 5 + rnd() * 1.4, vo = rnd() * TAU, g = (.8 + .4 * rnd()) / Math.sqrt(players)
     const own = new Float32Array(len), h = j => (Math.sin((p + 1) * 12.9898 + j * 78.233) * 43758.5453 % 1 + 1) % 1, body = [[380, 700], [900, 1500], [2100, 3400]].map(([a, b], j) => biquad('pk', a + h(j) * (b - a), 3 + 2 * h(j + 3), 4 + 3 * h(j + 6)))
     const env = t => vel * shape(t, dur, o), wander = drifter(.00006)
@@ -77,8 +93,7 @@ function strings({ f, vel, dur }, o) {
       const t = (i - at) / SR
       out[i] += body.reduce((x, b) => b(x), own[i]) + (bow + .12 * Math.exp(-t / .03)) * g * hiss(wn()) * env(t)
     }
-  }
-  return out
+  })
 }
 
 const VOWEL = {
@@ -90,19 +105,21 @@ const VOWEL = {
 
 function choir({ f, vel, dur }, o) {
   const { singers = 8, cents = 9, rel = .4, vowel = 'a', breath = .04 } = o
-  const len = Math.ceil((dur + rel * 6 + .05) * SR), dry = new Float32Array(len), out = new Float32Array(len), K = Math.max(1, Math.min(60, Math.floor(6500 / f)))
-  const env = t => vel * shape(t, dur, o)
-  for (let s = 0; s < singers; s++) {
+  const len = Math.ceil((dur + rel * 6 + .05) * SR), dry = new Float32Array(len), K = Math.max(1, Math.min(60, Math.floor(6500 / f)))
+  const env = t => vel * shape(t, dur, o), form = VOWEL[vowel][f < 165 ? 0 : f < 260 ? 1 : f < 400 ? 2 : 3]
+  return ensemble(len, singers, (s, out) => {
     const det = 2 ** ((rnd() - .5) * 2 * cents / 1200), at = Math.floor(rnd() * .04 * SR), vr = 4.8 + rnd(), vo = rnd() * TAU, g = (.8 + .4 * rnd()) / Math.sqrt(singers)
+    const bank = form.map(([F, B, db]) => [biquad('bp', F, F / (B * 1.6)), 10 ** (db / 20)])
     let drift = 0
+    dry.fill(0)
     sing(dry, at, f, K, a => {
       for (let k = 1; k <= K; k++) a[k] = k ** -1.15
     }, env, t => det * (1 + (drift += (wn() * .00004 - drift * .0005)) + .007 * clamp((t - .2) / .4) * Math.sin(TAU * vr * t + vo)), g)
-  }
-  for (let i = 0; i < len; i++) dry[i] += breath * wn() * env(i / SR)
-  const bank = VOWEL[vowel][f < 165 ? 0 : f < 260 ? 1 : f < 400 ? 2 : 3].map(([F, B, db]) => [biquad('bp', F, F / (B * 1.6)), 10 ** (db / 20)])
-  for (let i = 0; i < len; i++) out[i] = bank.reduce((y, [bp, gain]) => y + gain * bp(dry[i]), 0) * 2.2 + .04 * dry[i]
-  return out
+    for (let i = 0; i < len; i++) {
+      const x = dry[i] + breath * g * wn() * env(i / SR)
+      out[i] = bank.reduce((y, [bp, gain]) => y + gain * bp(x), 0) * 2.2 + .04 * x
+    }
+  })
 }
 
 const shaped = fn => (n, o = {}) => {
