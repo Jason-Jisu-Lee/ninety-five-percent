@@ -10,7 +10,7 @@ import type { Prey } from './prey'
 import { SHAPES } from './shapes'
 import { INK } from './strokes'
 
-export type Bug = { shape: string; len: number; wide: number; wing: number; chord: number; beat: number; body: string; band: string; eye: string; tint: string; rim: string }
+type Bug ={ shape: string; len: number; wide: number; wing: number; chord: number; beat: number; body: string; band: string; eye: string; tint: string; rim: string }
 type Pose = { x: number; y: number; h: number; ang: number; flash: number; seed: number; wings: boolean; gold?: boolean; swing?: number; side?: number }
 
 const gilded: Record<string, string> = {}

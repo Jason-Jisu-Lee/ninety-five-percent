@@ -69,9 +69,8 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     const sy = fly.y - fly.h * .7, pull = Math.min(1, dt * ROOM.pull)
     fly.x += (clamp(fly.x, ROOM.side, W - ROOM.side) - fly.x) * pull
     fly.y += (clamp(sy, ROOM.top, H - ROOM.low) - sy) * pull
-  }
-  if (j < 1) Object.assign(h, { x: mx, y: my, vx: Math.cos(fly.ang) * fly.speed, vy: Math.sin(fly.ang) * fly.speed, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
-  else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
+    Object.assign(h, { x: mx, y: my, vx: Math.cos(fly.ang) * fly.speed, vy: Math.sin(fly.ang) * fly.speed, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
+  } else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
   if (j < 1 && k.power && h.fights && up >= 1) {
     if (k.sting ? h.struck && !h.spent && h.swing! >= SWING.hit : (s.strike -= dt) <= 0) {
       [s.strike, h.spent] = [k.strike * between(FIGHT.jitter), true]
