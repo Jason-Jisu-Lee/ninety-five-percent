@@ -1,6 +1,6 @@
 import { num, whole } from '../../core/math/num'
 import { ARMED } from '../../data/game/quests'
-import { gain, level } from '../../core/save/save'
+import { extra, gain, level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { CM, DEG, FLY, STAMINA } from '../../data/dragonfly/flight'
@@ -41,7 +41,7 @@ export function stats(x: number, y: number) {
     },
     draw(g: Ctx, hot = '') {
       const [stat, , cost] = UPGRADES[hot] ?? [], next = level(hot) < (cost?.length ?? 0), also = ALSO[hot]
-      const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? also[1] : 0) : 0, speed = STAT.speed + add('speed')
+      const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? extra(hot) : 0) : 0, speed = STAT.speed + add('speed')
       rows().forEach(([label, s, value, unit], i) => {
         const ry = y + 12 + i * 10, lit = s === stat || also?.[0] === s, base = value(BASE[s], BASE.speed), now = value(STAT[s] + add(s), speed)
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)

@@ -2,7 +2,7 @@ import { cast, PREY, type Kind } from '../../data/enemies/enemies'
 import { BARRED, NEEDS } from '../../data/lair/open'
 import { QUESTS } from '../../data/game/quests'
 import { WILD, type Wild } from '../../data/game/wild'
-import { afford, level, own, save, spend, store } from './save'
+import { afford, grow, level, own, save, spend, store } from './save'
 
 const top = (stage: number) => cast(stage).reduce((a, b) => PREY[b].unlock > PREY[a].unlock ? b : a), MAYFLY = WILD.findIndex(w => w.kind === 'mayfly'), STUDY = QUESTS.findIndex(q => q.kind === 'anatomy')
 
@@ -19,6 +19,7 @@ export function unlock() {
   save.got += 1 + +!w.kind * own('marsh')
   spend(w.cost)
   save.far = Math.max(save.far, w.stage)
+  grow()
   store()
   return w
 }

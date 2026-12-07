@@ -51,7 +51,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Trophy': ['trophy', 1],
   'Calm Water': ['calm', 1],
   'Adaptation': ['adapt', 1],
-  'Migration': ['roam', 1],
+  'Migration': ['power', .25],
   'Nectar Mist': ['mist', 1],
   'Nectar Mist Spray': ['spray', 1],
   'Low Tier Pond Prey': ['wild', 2],
@@ -72,5 +72,6 @@ const COST: Record<string, number[]> = {
 }
 
 export const FLAT = ['Thick Skin']
-export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG] }
+export const AREAS = ['Migration']
+export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG], 'Migration': ['health', .25] }
 export const UPGRADES: Record<string, [stat: Stat, each: number, cost: number[]]> = Object.fromEntries(Object.entries(GIVES).map(([name, give]) => [name, [...give, COST[name] ?? []]]))
