@@ -9,7 +9,8 @@ import CUES from './cues.mjs'
 import { ORCH, reseed } from './orch.mjs'
 
 Object.assign(INST, ORCH)
-const pick = [...(process.argv[2] ?? '123456')].map(Number), dry = process.argv.includes('dry'), LEN = 10 * SR, LUFS = -16, CEIL = .8
+const KEPT = 6, dry = process.argv.includes('dry'), LEN = 10 * SR, LUFS = -16, CEIL = .8
+const pick = (process.argv[2] ?? CUES.map((_, i) => i + 1).join(',')).split(',').map(Number).filter(k => CUES[k - 1] && (dry || k > KEPT))
 const meter = f => spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr
 const last = (log, re) => +[...log.matchAll(re)].at(-1)[1]
 

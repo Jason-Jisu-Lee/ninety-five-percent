@@ -122,6 +122,18 @@ function choir({ f, vel, dur }, o) {
   })
 }
 
+function reed({ f, vel, dur }, o) {
+  const { odd = 0, tilt = .8, lo = 500, hi = 1800, rel = .15, vib = .003, breath = .02, forms = [] } = o
+  const len = Math.ceil((dur + rel * 6 + .05) * SR), out = new Float32Array(len), K = Math.max(1, Math.min(40, Math.floor(9000 / f))), wander = drifter(.00004), vr = 4.8 + rnd() * .6
+  sing(out, 0, f, K, (a, e) => {
+    const fc = lo + hi * e
+    for (let k = 1; k <= K; k++) a[k] = (k % 2 ? 1 : 1 - odd) * k ** -tilt / (1 + (k * f / fc) ** 3)
+  }, t => vel * shape(t, dur, o), t => (1 + wander()) * (1 - .008 * Math.exp(-t / .03)) * (1 + vib * clamp((t - .25) / .4) * Math.sin(TAU * vr * t)), 1)
+  const peaks = forms.map(([F, Q, db]) => biquad('pk', F, Q, db)), air = biquad('bp', Math.min(f * 3, 4000), 1)
+  for (let i = 0; i < len; i++) out[i] = peaks.reduce((x, b) => b(x), out[i]) + breath * vel * air(wn()) * shape(i / SR, dur, o)
+  return out
+}
+
 const shaped = fn => (n, o = {}) => {
   const b = fn(n, o)
   if (o.env) for (let i = 0; i < b.length; i++) b[i] *= line(o.env, i / SR)
@@ -134,4 +146,6 @@ export const ORCH = Object.fromEntries(Object.entries({
   strings, choir,
   harp: (n, o) => INST.guitar(n, { sustain: 4, bright: .55, ring: .5, pos: .36, ...o }),
   pizz: (n, o) => INST.guitar(n, { sustain: .7, bright: .22, ring: 0, pos: .3, ...o }),
+  englishHorn: (n, o) => reed(n, { tilt: .7, lo: 450, hi: 1500, att: .08, rel: .15, vib: .0035, breath: .02, forms: [[1000, 1.4, 6], [2300, 2, 1], [3400, 2, -8]], ...o }),
+  bassClarinet: (n, o) => reed(n, { odd: .8, tilt: .9, lo: 300, hi: 1100, att: .07, rel: .2, vib: .0008, breath: .03, forms: [[650, 1, 3], [1600, 2, -4]], ...o }),
 }).map(([k, fn]) => [k, shaped(fn)]))

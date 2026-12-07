@@ -90,4 +90,43 @@ const stillness = {
   },
 }
 
-export default [evolution, spirit, solemn, theme, awakening, stillness]
+const grave = { rt: 3, damp: .5, tone: 5000, fade: .4, curve: 1, own: true }
+const soloCello = { ...low({ players: 2, cents: 4, lo: 600, hi: 1400, vib: .006, att: .12, bow: .015 }), eq: [['pk', 2600, 1, -4], ['lp', 4000, .7], ['hp', 60, .7]] }
+const reedEq = [['pk', 2800, 1, -3], ['lp', 4200, .7], ['hp', 70, .7]]
+
+const vigil = {
+  name: 'Vigil', bpm: 60, ...grave,
+  parts: {
+    melody: { ...soloCello, pan: -.1, gain: 1.1, mml: 'o4 v6 c4. d-8 v7 f4 v8 g8 b-8 v10 a-4. v11 g8 v12 > d-4 v10 c8 v9 < a-8 v8 d-8. v6 c8.' },
+    choirSoprano: { ...choir('o'), pan: .2, gain: .6, mml: 'o4 v5 a-2. v6 g4 v8 a-4 v9 f8 e8 v10 g-4 v8 f4^8^16 v6 e-8.' },
+    choirAlto: { ...choir('o'), pan: .3, gain: .6, mml: 'o4 v5 f2.^8 v6 e-8 v8 f4 v9 c4 v10 d-4 v8 d-4^8^16 v6 c8.' },
+    choirTenor: { ...choir('o'), pan: -.3, gain: .6, mml: 'o3 v5 a-4. v6 a-4. v7 b-4 > v8 d-4 < v9 b-4 v10 b-4 v8 b-4^8^16 v6 a-8.' },
+    choirBass: { ...choir('o'), pan: -.2, gain: .6, mml: 'o3 v5 f2. v6 e-4 v8 d-4 v9 c4 v10 < b-4 v8 b-4^8^16 v6 f8.' },
+    bass: { ...low(), pan: .1, gain: .5, mml: 'o1 v5 {f>f}2. v6 {e->e-}4 v8 > d-4 v9 c4 v10 < {b->b-}4 v8 {b->b-}4^8^16 v6 {f>f}8.' },
+  },
+}
+
+const fallen = {
+  name: 'Fallen', bpm: 72, ...grave,
+  parts: {
+    melody: { inst: 'englishHorn', rev: .36, pan: -.1, gain: .9, human: [.006, .03], eq: reedEq, mml: 'o4 r8 v6 f4. e-8 f8 v8 > d-4 < b-4 v9 g-8 > d-8 v10 e-4 v11 d-8 c8 v12 g-4 v9 f8' },
+    melodyEnd: { inst: 'bassClarinet', rev: .4, pan: -.05, gain: 1.5, human: [.006, .03], eq: reedEq, mml: 'r1 r2. o2 v5 f2 v6 f8 > v9 g-8 v8 f4.' },
+    pulse: { ...low({ lo: 500, hi: 1000, att: .03, rel: .18 }), pan: .25, gain: .4, mml: 'l8 o2 v5 b- v4 b- v5 b- v4 b- v5 b- v4 b- v6 a- v5 a- v6 g- v5 g- v7 e- v6 e- v8 > c v7 c v9 < f v8 f v9 f v8 f v7 f v6 f' },
+    violas: { ...vla(), pan: .3, gain: .45, mml: 'o4 v4 d-1 v6 d-2 v8 c4 < b-4 v8 a4 v7 a4' },
+    violas2: { ...vla(), pan: -.3, gain: .4, mml: 'o3 v4 f1^4 v6 g-2 v8 f4 v8 e-4 v7 e-4' },
+    violins: { ...vln(), pan: -.35, gain: .35, mml: 'r1 r2 o5 v6 c4 < v8 b-4 v8 a4 v7 a4' },
+    bass: { ...low(), pan: .1, gain: .5, mml: 'o1 v5 b-2. v6 a-4 v7 g-4 v8 e-4 > v9 c4 < v10 f2 v7 f4' },
+  },
+}
+
+const lament = {
+  name: 'Lament', bpm: 60, ...grave,
+  parts: {
+    melody: { ...vla({ players: 2, cents: 4, lo: 700, hi: 1500, vib: .0055, att: .1, bow: .014 }), pan: -.1, gain: 1.1, mml: 'o3 v6 g4. > d8 g8 v7 a8 v8 b-4 f+8. a16 v10 g8 > d8 v11 e-4 c8 < v10 a8 v8 d8.' },
+    harp: { ...harp, pan: .3, gain: 2.4, mml: 'l12 o2 v5 g > d b- > d < b- d v6 o2 f a > c v8 o2 e- > g < b- v8 o2 d > f+ a v10 o2 b- > d g v10 o2 c g > e- v10 o2 a > e- g v8 o2 g > d b- r4' },
+    cellos: { ...low({ lo: 500, hi: 1200 }), pan: .3, gain: .4, mml: 'o3 v5 d2 v6 a4 g4 v8 f+4 v9 g4 v10 g4 v9 g4 v7 g8.' },
+    bass: { ...low(), pan: .1, gain: .5, mml: 'o1 v5 {g>g}2 v6 {f>f}4 {e->e-}4 v7 {d>d}4 v9 {b->b-}4 v10 > {c>c}4 < v9 {a>a}4 v7 {g>g}4.' },
+  },
+}
+
+export default [evolution, spirit, solemn, theme, awakening, stillness, vigil, fallen, lament]
