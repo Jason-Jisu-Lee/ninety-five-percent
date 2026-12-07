@@ -1,32 +1,43 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const LINES = {
-  'Stage': 'stage', 'Tier': 'tier', 'Plural': 'many', 'Health': 'hp', 'Power': 'power', 'Strikes every': 'strike', 'Strikes once at health': 'sting', 'Fighters': 'odds', 'Blood': 'blood', 'Unlock': 'unlock',
-  'On screen': 'count', 'Wanders': 'roam', 'Returns after': 'back', 'Stays': 'stay', 'Lives': 'zone', 'Height': 'h', 'Speed': 'speed', 'Flee speed': 'fast', 'Flees within': 'flee',
-  'Burst lasts': 'wind', 'Tires for': 'tire', 'Dodge distance': 'dodge', 'Turn rate': 'turn', 'Wobble': 'jink', 'Sits for': 'sit', 'Lands': 'land',
-  'Cover range': 'cover', 'Breaks free after': 'grip', 'Shape': 'shape', 'Length': 'len', 'Width': 'wide', 'Wing length': 'wing', 'Wing width': 'chord',
-  'Wing beat': 'beat', 'Body color': 'body', 'Band color': 'band', 'Eye color': 'eye', 'Wing color': 'tint', 'Wing edge color': 'rim',
-}
-const WORDS = ['tier', 'many', 'zone', 'shape', 'body', 'band', 'eye', 'tint', 'rim'], NEEDED = ['Stage', 'Tier', 'Health', 'Blood', 'Lives']
+const FIELDS = ['stage', 'tier', 'many', 'hp', 'power', 'strike', 'sting', 'odds', 'blood', 'unlock', 'count', 'roam', 'back', 'stay', 'zone', 'h', 'speed', 'fast', 'flee', 'wind', 'tire', 'dodge', 'turn', 'jink', 'sit', 'land', 'cover', 'grip', 'shape', 'len', 'wide', 'wing', 'chord', 'beat', 'body', 'band', 'eye', 'tint', 'rim']
+const WORDS = ['tier', 'many', 'zone', 'shape', 'body', 'band', 'eye', 'tint', 'rim']
+const COLS = { 'Health': 'hp', 'Damage': 'power', 'Attack speed': 'pace', 'LB': 'blood', 'Card': 'unlock', 'On screen': 'count', 'Returns after': 'back', 'Breaks free after': 'grip' }
+const PACE = [[/^(\d*\.?\d+)\/s$/, 'strike', m => 1 / +m[1]], [/^once at (\d+) health$/, 'sting', m => +m[1]], [/^(\d+) in (\d+)$/, 'odds', m => +m[1] / +m[2]]]
 
-const blocks = (file, mark) => readFileSync(file, 'utf8').replace(/\r/g, '').split('\n' + mark + ' ').slice(1).map(b => b.split('\n'))
-const items = lines => lines.filter(l => l.startsWith('- ')).map(l => l.slice(2).trim())
-
-function enemies(file) {
-  return Object.fromEntries(blocks(file, '##').map(([name, ...rest]) => {
-    const e = Object.fromEntries(Object.values(LINES).map(k => [k, WORDS.includes(k) ? '' : 0])), seen = []
-    for (const line of items(rest)) {
-      const at = line.indexOf(':'), label = line.slice(0, at).trim(), value = line.slice(at + 1).trim(), key = LINES[label]
-      if (at < 0 || !key) throw Error(`docs/prey.md, ${name}: "${line}" is not a line this file knows. Known lines: ${Object.keys(LINES).join(', ')}`)
-      const share = value.match(/^(\d+) in (\d+)$/)
-      if (!WORDS.includes(key) && !share && !/^(yes|no|none|-?\d*\.?\d+)$/.test(value)) throw Error(`docs/prey.md, ${name}: ${label} needs a number, got "${value}"`)
-      e[key] = WORDS.includes(key) ? value === 'none' ? '' : value : share ? +share[1] / +share[2] : value === 'yes' ? 1 : +value || 0
-      seen.push(label)
+function enemies(file, root) {
+  const traits = JSON.parse(readFileSync(join(root, 'data/enemies/traits.json'), 'utf8')), found = {}, bad = (name, why) => Error(`docs/prey.md, ${name}: ${why}`)
+  let stage = 0, head = null
+  for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim(), cells = line.split('|').slice(1, -1).map(c => c.trim())
+    if (line.startsWith('# ')) [stage, head] = [+(line.match(/^# Stage (\d+)/)?.[1] ?? 0), null]
+    if (!stage || line[0] !== '|') head = null
+    else if (!head) head = cells
+    else if (cells.some(c => /[^-: ]/.test(c))) {
+      const [name, ...vals] = cells, id = name.toLowerCase().replace(/[^a-z]/g, '')
+      if (!traits[id]) throw bad(name, 'has no drawing or movement yet. Ask Claude to add it')
+      if (found[id]) throw bad(name, 'is in the tables twice')
+      const e = found[id] = { name, ...Object.fromEntries(FIELDS.map(k => [k, WORDS.includes(k) ? '' : 0])), ...traits[id], stage }
+      vals.forEach((v, i) => {
+        const col = head[i + 1], key = COLS[col]
+        if (!key) throw bad(name, `"${col}" is not a column this file knows. Known columns: Prey, ${Object.keys(COLS).join(', ')}`)
+        if (!v) return
+        if (key !== 'pace') {
+          if (!/^\d*\.?\d+$/.test(v)) throw bad(name, `${col} needs a number, got "${v}"`)
+          return void (e[key] = +v)
+        }
+        for (const part of v.split(',').map(p => p.trim())) {
+          const hit = PACE.find(([re]) => re.test(part))
+          if (!hit) throw bad(name, `Attack speed needs something like 1/s, once at 40 health or 1 in 2, got "${part}"`)
+          e[hit[1]] = hit[2](part.match(hit[0]))
+        }
+      })
+      if (!e.hp || !e.blood) throw bad(name, 'needs Health and LB')
     }
-    for (const label of NEEDED) if (!seen.includes(label)) throw Error(`docs/prey.md, ${name}: the ${label} line is missing`)
-    return [name.trim().toLowerCase().replace(/[^a-z]/g, ''), { name: name.trim(), ...e }]
-  }))
+  }
+  if (!Object.keys(found).length) throw Error('docs/prey.md: no prey found. The tables sit under headings like "# Stage 1: Pond"')
+  return Object.fromEntries(Object.keys(traits).filter(id => found[id]).map(id => [id, found[id]]))
 }
 
 function lair(file) {
@@ -60,7 +71,7 @@ export function sync(root) {
   for (const [doc, out, read] of [['prey', 'data/enemies/list.json', enemies], ['Lair', 'data/lair/list.json', lair]]) {
     const from = join(root, 'docs', doc + '.md'), to = join(root, out)
     if (!existsSync(from)) continue
-    const made = rows(read(from))
+    const made = rows(read(from, root))
     if (existsSync(to) && readFileSync(to, 'utf8') === made) continue
     mkdirSync(dirname(to), { recursive: true })
     writeFileSync(to, made)

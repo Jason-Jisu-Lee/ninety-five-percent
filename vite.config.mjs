@@ -9,7 +9,7 @@ export default defineConfig({
     buildStart: () => sync(process.cwd()),
     configureServer(server) {
       const fresh = file => {
-        if (!/docs.\w+\.md$/.test(file)) return
+        if (!/docs.\w+\.md$|traits\.json$/.test(file)) return
         try {
           sync(server.config.root)
         } catch (e) {
