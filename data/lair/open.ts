@@ -2,7 +2,7 @@ import { ARMED } from '../game/quests'
 
 export const COUNT = ['Dragonfly'], WAVE: Record<number, string> = { 2: 'marsh' }
 export const AFTER: Record<string, string> = {
-  ...Object.fromEntries(['Perch Hunter', 'Chain Dart', 'Wing Clip', 'Refuel', 'Auto Dart', 'Double Bite', 'Death Grip', 'Marked Prey', 'Swarm', 'Appetite', 'Clean Kill', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'First Blood', 'Wildlife', 'Fast Recovery', 'Molts', 'Second Wind', 'Bleed', 'Sixth Sense', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED, 'Slow Mend': 'marsh',
+  ...Object.fromEntries(['Perch Hunter', 'Chain Dart', 'Wing Clip', 'Refuel', 'Auto Dart', 'Double Bite', 'Death Grip', 'Marked Prey', 'Swarm', 'Appetite', 'Clean Kill', 'Sharper Jaws', 'Stronger Heart', 'Longer Wings', 'More Efficient Lungs', 'First Blood', 'Wildlife', 'Fast Recovery', 'Molts', 'Second Wind', 'Sixth Sense', 'Pack Hunt', 'Second Helping', 'Golden Luck', 'Golden Blood'].map(n => [n, 'mayfly'])), 'Strong Heart': ARMED, 'Slow Mend': 'marsh', Bleed: 'marsh',
 }, GROWN = 'mayfly'
 export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Ambush'] }
 export const REQUIRES: Record<string, string[]> = {
