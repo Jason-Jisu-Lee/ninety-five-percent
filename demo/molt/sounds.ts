@@ -5,7 +5,7 @@ export const SOUNDS: [name: string, game: string, kit: string][] = [
   ['Theme', 'Zelda', 'The title hook, slow, on violins and horn over a falling bass'],
   ['Awakening', 'Hollow Knight', 'Cello and felt piano, violas, basses, a little eerie'],
   ['Stillness', 'Okami', 'Shakuhachi, koto, low strings, a little eerie'],
-  ['Vigil', 'Dark Souls', 'Solo cello and choir over low strings, ends on a quiet minor plagal close'],
-  ['Fallen', 'Shadow of the Colossus', 'English horn over pulsing strings, a bass clarinet alone finishes the line'],
-  ['Lament', 'Bloodborne', 'Solo viola and harp over low strings, ends on one soft low G'],
+  ['Vigil', 'Dark Souls', 'Solo cello and choir over low strings, ends sinking a step, unresolved'],
+  ['Fallen', 'Shadow of the Colossus', 'English horn over pulsing strings, a bass clarinet under the peak sighs down and fades'],
+  ['Lament', 'Bloodborne', 'Solo viola and harp over low strings, ends on a held low note as the viola falls'],
 ]
