@@ -1,14 +1,16 @@
-import { own } from '../../core/save/save'
+import { own, save } from '../../core/save/save'
 import { PREY, type Kind } from '../../data/enemies/enemies'
 import { CARRY, SWARM } from '../../data/game/map'
 import { GHOST } from '../../data/game/ghost'
 import { MIST } from '../../data/game/mist'
+import { RARE, type Rare } from '../../data/game/rare'
 import { H, W } from '../../data/look/screen'
 import { haunt } from './ghost'
 import { heal } from './heal'
 import { move } from './move'
 import { place, where } from '../place/place'
 import { errand, type Prey } from './prey'
+import { roll, size } from './rare'
 
 const FAR = { x: -999, y: -999 }
 
@@ -20,7 +22,8 @@ export function swarm(kinds: Kind[]) {
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
     const k = PREY[kind], side = R() * 4 | 0, u = R()
-    const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp, mend: 0, calm: 0, fights: !!k.power && R() < (k.odds || 1), struck: false, wings: true, gold: R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, bleed: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam }
+    const rare = save.rare && k.stage >= RARE.stage ? roll() : undefined
+    const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp * (rare?.hp ?? 1), mend: 0, calm: 0, fights: !!k.power && R() < (k.odds || 1), struck: false, wings: true, gold: !rare && R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, bleed: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam, rare }
     errand(p)
     if (k.zone === 'swarm') [p.gx, p.gy] = place().swarms.reduce((a, b) => crowd(b) < crowd(a) ? b : a)
     if (edge) [p.x, p.y] = [side < 2 ? u * W : side < 3 ? -16 : W + 16, side < 1 ? -16 : side < 2 ? H + 16 : u * H]
@@ -44,12 +47,16 @@ export function swarm(kinds: Kind[]) {
       return mist
     },
     join: (kind: Kind) => bring(kind, true),
+    call(kind: Kind, rare: Rare) {
+      const y = H * (.3 + R() * .3)
+      return Object.assign(add(kind, true), { rare, gold: false, hp: PREY[kind].hp * rare.hp, x: W + 10, y, ang: Math.PI, gx: W - RARE.edge * 2, gy: y, stray: false })
+    },
     kill: drop,
     at(x: number, y: number, keep: Prey | null) {
       let best: Prey | null = null, near = 0
       for (const p of list) {
         const k = PREY[p.kind], d = Math.hypot(p.x - x, p.y - p.h * .7 - y)
-        if (d < Math.max(k.len, k.wing * 2 + k.wide) / 2 + 4 && (!best || best !== keep && (d < near || p === keep))) [best, near] = [p, d]
+        if (d < Math.max(k.len, k.wing * 2 + k.wide) / 2 * size(p) + 4 && (!best || best !== keep && (d < near || p === keep))) [best, near] = [p, d]
       }
       return best
     },

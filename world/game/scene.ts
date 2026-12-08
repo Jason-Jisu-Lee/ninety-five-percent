@@ -19,6 +19,7 @@ import { unlocked } from '../../ui/hint/unlock'
 import { since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
+import { summon } from './giant'
 import { input } from './input'
 import { depart, halt, layers, story, title, top, ui } from './menus'
 import { ask, card, fate, herald, lair, mourn, omen, self } from './notices'
@@ -53,6 +54,7 @@ export const stage1: Scene = {
     const want = QUESTS[save.quest]?.kind ?? ''
     if (!peek) {
       watch(sim, dt * run.rate)
+      summon(dt * run.rate)
       if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)

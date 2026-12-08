@@ -1,23 +1,25 @@
 import { dither } from '../../core/draw/dither'
 import { ctx, exact, mk, rgb, type Ctx } from '../../core/screen/canvas'
 import { GHOST } from '../../data/game/ghost'
+import { RARE, type Rare } from '../../data/game/rare'
 import { FOREST as C } from '../../data/look/palette'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES, SWING } from '../../data/enemies/moves'
 import { blow } from './blow'
 import { seen, top } from './ghost'
 import type { Prey } from './prey'
+import { size, tint } from './rare'
 import { SHAPES } from './shapes'
 import { INK } from './strokes'
 
 type Bug ={ shape: string; len: number; wide: number; wing: number; chord: number; beat: number; body: string; band: string; eye: string; tint: string; rim: string }
-type Pose = { x: number; y: number; h: number; ang: number; flash: number; seed: number; wings: boolean; gold?: boolean; swing?: number; side?: number }
+type Pose = { x: number; y: number; h: number; ang: number; flash: number; seed: number; wings: boolean; gold?: boolean; swing?: number; side?: number; rare?: Rare }
 
 const gilded: Record<string, string> = {}
 const gilt = (col: string) => gilded[col] ??= rgb(col).reduce((a, b) => a + b) < 300 ? C.husk : C.yellow
 
 export const cells = (p: Prey) => PREY[p.kind].power ? PREY[p.kind].len : Math.max(1, Math.ceil(PREY[p.kind].len * p.hp / top(p)))
-export const reach = (p: Prey) => PREY[p.kind].power && MOVES[PREY[p.kind].shape]?.front || cells(p) / 2
+export const reach = (p: Prey) => (PREY[p.kind].power && MOVES[PREY[p.kind].shape]?.front || cells(p) / 2) * size(p)
 export const under = (p: Prey) => MOVES[PREY[p.kind].shape]?.attack === 'lift' && (p.swing ?? 1) < SWING.hit
 
 const dots = new Map<number, string>(), hues = new Map<string, number[]>()
@@ -33,9 +35,14 @@ function flush(g: Ctx) {
 }
 
 function plot(g: Ctx, p: Pose, shadow: boolean, batch: boolean) {
-  const c = Math.cos(p.ang), s = Math.sin(p.ang), x0 = p.x + (shadow ? p.h * .45 : 0), y0 = p.y - (shadow ? 0 : p.h * .7)
+  const r = p.rare, sc = r?.size ?? 1, b = Math.ceil(sc), o = (b - 1) / 2, c = Math.cos(p.ang) * sc, s = Math.sin(p.ang) * sc, x0 = p.x + (shadow ? p.h * .45 : 0), y0 = p.y - (shadow ? 0 : p.h * .7)
   return (along: number, across: number, col: string, thin = false, up = 0) => {
-    const x = Math.round(x0 + c * along - s * across), y = Math.round(y0 + s * along + c * across - up), fill = shadow ? C.deep : p.flash > 0 ? C.white : p.gold && !thin ? gilt(col) : col
+    const x = Math.round(x0 + c * along - s * across - o), y = Math.round(y0 + s * along + c * across - up * sc - o), fill = shadow ? C.deep : p.flash > 0 ? C.white : r ? tint(col, r) : p.gold && !thin ? gilt(col) : col
+    if (b > 1) {
+      g.fillStyle = fill
+      for (let i = 0; i < b; i++) for (let j = 0; j < b; j++) if (!shadow || dither(x + i, y + j, thin ? .25 : .5)) g.fillRect(x + i, y + j, 1, 1)
+      return
+    }
     if (shadow && !dither(x, y, thin ? .25 : .5)) return
     if (batch && x > -4096 && x < 4096 && y > -4096 && y < 4096) return void dots.set(x + 4096 << 14 | y + 4096, fill)
     g.fillStyle = fill
@@ -99,11 +106,22 @@ function spirit(g: Ctx, p: Prey, t: number, shadow: boolean) {
   g.restore()
 }
 
+function specks(g: Ctx, p: Prey, r: Rare, t: number) {
+  g.fillStyle = r.ink
+  for (let i = 0; i < RARE.specks; i++) {
+    const u = t * .8 + i / RARE.specks + p.seed, age = frac(u), n = Math.floor(u) * 7 + i
+    g.globalAlpha = .9 * (1 - age)
+    g.fillRect(Math.round(p.x + (frac(Math.sin(n) * 43758.5) - .5) * 10 * r.size), Math.round(p.y - p.h * .7 - 3 * r.size - age * 10), 1, 1)
+  }
+  g.globalAlpha = 1
+}
+
 export function drawPrey(g: Ctx, p: Prey, t: number, shadow = false) {
   if (p.ghost) return spirit(g, p, t, shadow)
-  const batch = exact(g)
+  const batch = exact(g) && !p.rare
   drawBug(g, PREY[p.kind], p, cells(p), t, shadow, batch)
   if (batch) flush(g)
+  if (p.rare && !shadow) specks(g, p, p.rare, t)
   if (!p.gold || shadow) return
   const k = (t * 2 + p.seed * 9) % 2 | 0, r = PREY[p.kind].len / 2 + 3
   g.fillStyle = C.white

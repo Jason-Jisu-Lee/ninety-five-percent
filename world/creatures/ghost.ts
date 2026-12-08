@@ -4,7 +4,7 @@ import type { Prey } from './prey'
 
 const ORDER = Object.keys(PREY) as Kind[]
 
-export const top = (p: Prey) => PREY[p.kind].hp
+export const top = (p: Prey) => PREY[p.kind].hp * (p.rare?.hp ?? 1)
 export const seen = (p: Prey) => p.ghost ? Math.max(0, Math.min(1, (GHOST.life - p.ghost.left) / GHOST.show, p.ghost.left / GHOST.fade)) : 1
 
 export function haunt(have: Set<Kind>, R = Math.random) {

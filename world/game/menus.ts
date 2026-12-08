@@ -10,7 +10,7 @@ import { hud } from '../../ui/hud/hud'
 import { settings } from '../../ui/settings/settings'
 import { where } from '../place/place'
 import { tools } from './dev'
-import { ask, card, herald, lair, molt, self } from './notices'
+import { ask, card, herald, lair, molt, rare, self } from './notices'
 import { restart, run } from './run'
 import { G } from './state'
 
@@ -43,7 +43,7 @@ export const opts = settings(leave, () => {
   G.fade = 1
   run.paused = false
 })
-export const layers = [ask, lair, molt, card, self, opts], top = () => layers.find(l => l.shown())
+export const layers = [ask, rare, lair, molt, card, self, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l.shown() && !(l === lair && lair.viewing()))
 const flee = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 const FIRST = 'This will reset the run. Continue?'
