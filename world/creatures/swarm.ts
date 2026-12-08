@@ -22,7 +22,7 @@ export function swarm(kinds: Kind[]) {
   const crowd = ([x, y]: number[]) => list.filter(p => p.gx === x && p.gy === y).length
   const add = (kind: Kind, edge: boolean) => {
     const k = PREY[kind], side = R() * 4 | 0, u = R()
-    const rare = save.rare && k.stage >= RARE.stage ? roll() : undefined
+    const rare = save.rare && [...have].sort((a, b) => PREY[b].unlock - PREY[a].unlock).slice(0, 2).includes(kind) ? roll() : undefined
     const p: Prey = { kind, x: 0, y: 0, h: k.h, ang: R() * 6.283, hp: k.hp * (rare?.hp ?? 1), mend: 0, calm: 0, fights: !!k.power && R() < (k.odds || 1), struck: false, wings: true, gold: !rare && R() < own('gold'), flash: 0, seed: R(), age: edge ? 0 : 9, gx: 0, gy: 0, wait: 0, fear: 0, tired: 0, free: 0, bleed: 0, vx: 0, vy: 0, stray: list.filter(q => q.kind === kind && q.stray).length < k.roam, rare }
     errand(p)
     if (k.zone === 'swarm') [p.gx, p.gy] = place().swarms.reduce((a, b) => crowd(b) < crowd(a) ? b : a)
@@ -40,6 +40,7 @@ export function swarm(kinds: Kind[]) {
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
     else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count) + (PREY[kind].zone === 'swarm' ? own('nest') * SWARM.flies : +(PREY[kind].stage < 2) * own('flock')); i++) add(kind, edge)
   }
+  kinds.forEach(k => have.add(k))
   for (const kind of kinds) bring(kind, false)
   return {
     list,
@@ -71,7 +72,7 @@ export function swarm(kinds: Kind[]) {
       if (own('ghost') && have.size && t >= (haunted < 0 ? haunted = t + GHOST.every : haunted)) {
         haunted = t + GHOST.every
         const { kind, ghost } = haunt(have)
-        Object.assign(add(kind, false), { ghost, stray: false })
+        Object.assign(add(kind, false), { ghost, stray: false, rare: undefined, hp: PREY[kind].hp })
       }
       for (let i = due.length; i--;) {
         if (t < due[i].at) continue
