@@ -1,5 +1,4 @@
 import { dither } from '../core/draw/dither'
-import { veil } from '../core/draw/dissolve'
 import { ctx, mk, type Ctx } from '../core/screen/canvas'
 import { DF } from '../data/dragonfly/body'
 import { COLOR } from '../data/dragonfly/colors'
@@ -15,11 +14,7 @@ import { SHAPES } from '../world/creatures/shapes'
 import { wear } from '../world/dragonfly/sprite/sheet'
 import { marsh } from '../world/place/marsh'
 
-const FADES: [string, string][] = [
-  ['Hard steps', 'Five jumps, one a second: 20%, 40%, 60%, 80%, black'],
-  ['Soft steps', 'The same five levels, each one easing in over 0.4 s'],
-  ['Pixel steps', "Five levels of the game's own pixel dissolve, the one the death screen uses"],
-]
+const FADES: [string, string][] = [['Smooth fade', 'One even fade to black over 5 seconds']]
 const PAGES = [['And thus the dragonflies were extinct.', 'But from them came another generation'], ['With new powers']]
 const CLICK = 2, GONE = .6, STEPS = 5, DARK = CLICK + GONE, BLACK = DARK + STEPS, SHOP = 3, HT = 15, R = 16
 const NOW = [8 + ((width('Return to Lair') + 10 | 1) >> 1), H - 8 - R], LEFT = 14, UP = 4
@@ -51,7 +46,7 @@ function hunt(g: Ctx, st: number) {
   for (const sh of [true, false]) for (const p of bugs) bug(g, p.x, p.y, p.ang, st, p.x % 1, sh)
   for (const i of [0, 1]) {
     const a = st * .6 + i * 3, x = 300 + 130 * Math.cos(a), y = 210 + 70 * Math.sin(a), ang = Math.atan2(70 * Math.cos(a), -130 * Math.sin(a))
-    const head = ((Math.round(ang / (2 * Math.PI) * DF.headings) % DF.headings) + DF.headings) % DF.headings
+    const head = ((Math.round((ang + Math.PI / 2) / (2 * Math.PI) * DF.headings) % DF.headings) + DF.headings) % DF.headings
     const [spr, sh] = fly(head, Math.floor(st * FLY.beat * n) % n), half = spr.width >> 1
     g.drawImage(sh, Math.round(x + HT * .45) - half, Math.round(y) - half)
     g.drawImage(spr, Math.round(x) - half, Math.round(y - HT * .7) - half)
@@ -103,7 +98,7 @@ function pointer(g: Ctx, x: number, y: number, down: boolean) {
 
 const SPOT = [NOW[0] - LEFT, NOW[1] - UP]
 
-function show(g: Ctx, opt: number) {
+function show(g: Ctx) {
   let t = 0, told = false, end = -1
   const words = story(PAGES, () => end = t, 0, 0)
   return (dt: number) => {
@@ -117,14 +112,10 @@ function show(g: Ctx, opt: number) {
     hunt(g, t)
     hud(g, 1 - clamp((t - CLICK) / GONE), SPOT, t > CLICK - .5)
     if (t < CLICK + .3) pointer(g, Math.round(SPOT[0] + R * 2 + 8 + 60 * clamp(1 - t / 1.5)), Math.round(SPOT[1] + 2 + 40 * clamp(1 - t / 1.5)), t > CLICK && t < CLICK + .15)
-    const u = t - DARK, step = Math.floor(u), level = u < 0 ? 0 : clamp((opt === 1 ? step + clamp((u - step) / .4) : step + 1) / STEPS)
-    if (opt === 2) level > 0 && veil(g, level)
-    else {
-      g.globalAlpha = level
-      g.fillStyle = '#000'
-      g.fillRect(0, 0, W, H)
-      g.globalAlpha = 1
-    }
+    g.globalAlpha = clamp((t - DARK) / STEPS)
+    g.fillStyle = '#000'
+    g.fillRect(0, 0, W, H)
+    g.globalAlpha = 1
     words.draw(g)
     if (shop) {
       g.fillStyle = '#000'
@@ -136,12 +127,8 @@ function show(g: Ctx, opt: number) {
   }
 }
 
-main.insertAdjacentHTML('beforeend', `<section><h2>Lair button place</h2><p>Left: where it is now. Right: ${LEFT} px left and ${UP} px up, with the Evolve button beside it (its icon is a stand-in). Bottom left corner at 4x.</p><p>Your measures in pixels: a Fruit Fly is about 3 long and 5 across the wings, so "a Fruit Fly up" is ${UP} px. A Bumblebee is about 11 across the wings, so "1.3 Bumblebees left" is ${LEFT} px.</p></section>`)
-const spots = [NOW, SPOT].map((_, i) => figure(i ? `<b>2</b>Moved` : `<b>1</b>Now`, i ? `${LEFT} px left, ${UP} px up` : 'No change', 150, 70, 4))
-spots.forEach(s => s.canvas.parentElement!.classList.add('c'))
-
-main.insertAdjacentHTML('beforeend', `<section><h2>Evolve: 3 fades</h2><p>Each plays the whole thing: a pointer clicks Evolve, everything on screen but the hunt fades away, the hunt goes on while the screen darkens in five steps, one a second, then the words, then the Evolution shop. The words show only on the first Evolution. Clicks do nothing here.</p></section>`)
-const shows = FADES.map(([name, about], i) => show(figure(`<b>${i + 1}</b>${name}`, about, W, H, 2), i))
+main.insertAdjacentHTML('beforeend', `<section><h2>Evolve</h2><p>A pointer clicks Evolve, everything on screen but the hunt fades away, the hunt goes on while the screen fades to black, then the words, then the Evolution shop. The words show only on the first Evolution. The Evolve icon and the shop are stand-ins. Clicks do nothing here.</p></section>`)
+const shows = FADES.map(([name, about]) => show(figure(name, about, W, H, 2)))
 
 const still = new URLSearchParams(location.search).get('t')
 let last = 0
@@ -149,12 +136,6 @@ let last = 0
 function frame(ms: number) {
   const dt = last ? Math.min(.1, (ms - last) / 1000) : 0
   last = ms
-  spots.forEach((g, i) => {
-    g.drawImage(art, 0, H - 70, 150, 70, 0, 0, 150, 70)
-    g.setTransform(1, 0, 0, 1, 0, 70 - H)
-    hud(g, 1, i ? SPOT : NOW, false, !!i)
-    g.setTransform(1, 0, 0, 1, 0, 0)
-  })
   if (!still) shows.forEach(s => s(dt))
   requestAnimationFrame(frame)
 }

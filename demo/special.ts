@@ -90,7 +90,7 @@ function hunt(g: Ctx, st: number) {
   for (const p of bugs) bug(g, p.x, p.y, HT, p.ang, st, p.x % 1, -1, false)
   for (const i of [0, 1]) {
     const a = st * .6 + i * 3, x = 300 + 130 * Math.cos(a), y = 210 + 70 * Math.sin(a), ang = Math.atan2(70 * Math.cos(a), -130 * Math.sin(a))
-    const head = ((Math.round(ang / (2 * Math.PI) * DF.headings) % DF.headings) + DF.headings) % DF.headings
+    const head = ((Math.round((ang + Math.PI / 2) / (2 * Math.PI) * DF.headings) % DF.headings) + DF.headings) % DF.headings
     const [spr, sh] = fly(head, Math.floor(st * FLY.beat * n) % n), half = spr.width >> 1
     g.drawImage(sh, Math.round(x + HT * .45) - half, Math.round(y) - half)
     g.drawImage(spr, Math.round(x) - half, Math.round(y - HT * .7) - half)

@@ -9,19 +9,22 @@ const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, hide: false,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
-  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false, marked: false, ended: false, rare: false,
+  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0,
 })
 
-function read() {
+function read(key = KEY, none = '{}') {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return JSON.parse(localStorage.getItem(key) ?? none)
   } catch {
-    return {}
+    return JSON.parse(none)
   }
 }
 
+export const SLOTS = KEY + '-slots', slots: (Record<string, any> | null)[] = Array.from({ length: 5 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
+
 const { morph: was, strain: kin, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
+if (save.started) slots[save.slot] ??= { ...save, morph: was, strain: kin }
 export const own = (s: Stat) => STAT[s]
 const purse = () => Math.round(save.blood)
 export const afford = (cost = Infinity) => purse() >= cost
@@ -55,14 +58,22 @@ export function buy(name: string) {
   store()
 }
 
+export function keep(i = save.slot) {
+  slots[i] = JSON.parse(JSON.stringify({ ...save, morph, strain, slot: i }))
+  try {
+    localStorage.setItem(SLOTS, JSON.stringify(slots))
+  } catch {}
+}
+
 export function store() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...save, morph, strain }))
   } catch {}
+  keep()
 }
 
 export function adopt(kept: Partial<typeof save> = {}) {
-  Object.assign(save, fresh(), kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, hide: save.hide })
+  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, hide: save.hide })
   grow()
   store()
 }

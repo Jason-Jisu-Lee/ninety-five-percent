@@ -12,7 +12,7 @@ import { logo } from './logo'
 
 const BW = 96, BH = 78, RIGHT = W - 22, BOTTOM = H - 16, GROW = 4 / 3
 
-export function front(start: () => void, options: () => void) {
+export function front(start: () => void, options: () => void, busy: () => boolean) {
   const layer = ctx(mk(W, H)), plate = ctx(mk(BW, BH)), sharp = ctx(mk(1, 1)), go = { run: start, get label() { return save.started ? 'Continue' : 'Start' } }
   const buttons = menu([go, { label: 'Settings', run: options }, { label: 'Exit', run: () => close() }], 0, BH), sound = nav([toggle]), levels = soundBox((x, y) => !sound.at(x, y)), colors = hues()
   let s = GROW
@@ -34,7 +34,7 @@ export function front(start: () => void, options: () => void) {
       const m = Math.max(1, Math.round(k * GROW)), keep = Math.round(level * 16), c = sharp.canvas
       s = m / k
       const left = Math.floor(RIGHT - BW * s), top = Math.floor(BOTTOM - BH * s), wide = RIGHT - left, tall = BOTTOM - top
-      if (!keep || dark > 15) return
+      if (!keep || dark > 15 || busy()) return
       plate.clearRect(0, 0, BW, BH)
       buttons.draw(plate)
       c.width = wide * k

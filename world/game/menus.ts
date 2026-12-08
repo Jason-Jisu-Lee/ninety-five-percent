@@ -6,12 +6,14 @@ import { PREY } from '../../data/enemies/enemies'
 import { WILD } from '../../data/game/wild'
 import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
+import { slotPick } from '../../ui/front/slots'
 import { hud } from '../../ui/hud/hud'
 import { settings } from '../../ui/settings/settings'
 import { where } from '../place/place'
 import { tools } from './dev'
 import { ask, card, herald, lair, molt, rare, self } from './notices'
 import { restart, run } from './run'
+import { load } from './slots'
 import { G } from './state'
 
 const enter = () => {
@@ -26,10 +28,12 @@ export const story = intro(() => {
   enter()
   G.start = 0
 }, () => mood(true))
-export const title = front(() => {
+export const saves = slotPick(i => {
+  if (i !== save.slot) load(i)
   if (save.started) herald(begin, true)
   else story.begin()
-}, () => opts.open(false))
+})
+export const title = front(() => saves.open(), () => opts.open(false), () => saves.shown())
 const leave = () => {
   fall(false)
   restart()
@@ -43,7 +47,7 @@ export const opts = settings(leave, () => {
   G.fade = 1
   run.paused = false
 })
-export const layers = [ask, rare, lair, molt, card, self, opts], top = () => layers.find(l => l.shown())
+export const layers = [ask, rare, saves, lair, molt, card, self, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l.shown() && !(l === lair && lair.viewing()))
 const flee = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 const FIRST = 'This will reset the run. Continue?'
