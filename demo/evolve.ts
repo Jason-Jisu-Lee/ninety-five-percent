@@ -15,7 +15,7 @@ import { wear } from '../world/dragonfly/sprite/sheet'
 import { marsh } from '../world/place/marsh'
 
 const FADES: [string, string][] = [['Smooth fade', 'One even fade to black over 5 seconds']]
-const PAGES = [['And thus the dragonflies were extinct.', 'But from them came another generation'], ['With new powers']]
+const PAGES = [['And thus the dragonflies vanished'], ['Yet from the ashes rose a new generation'], ['With new powers']]
 const CLICK = 2, GONE = .6, STEPS = 5, DARK = CLICK + GONE, BLACK = DARK + STEPS, SHOP = 3, HT = 15, R = 16
 const NOW = [8 + ((width('Return to Lair') + 10 | 1) >> 1), H - 8 - R], LEFT = 14, UP = 4
 const art = marsh(47).art, main = document.querySelector('main')!, fly = wear(COLOR), n = DF.flapFrames, clamp = (v: number) => Math.min(1, Math.max(0, v))
@@ -100,7 +100,7 @@ const SPOT = [NOW[0] - LEFT, NOW[1] - UP]
 
 function show(g: Ctx) {
   let t = 0, told = false, end = -1
-  const words = story(PAGES, () => end = t, 0, 0)
+  const words = story(PAGES, () => end = t, 0, 0, 4)
   return (dt: number) => {
     t += dt
     if (t >= BLACK && !told) told = true, words.begin()
