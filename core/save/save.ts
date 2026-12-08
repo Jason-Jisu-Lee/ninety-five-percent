@@ -5,11 +5,11 @@ import { ALSO, AREAS, FLAT, UPGRADES } from '../../data/lair/upgrades'
 import { ADAPT, rise } from '../../data/game/adapt'
 import { QUESTS } from '../../data/game/quests'
 
-const KEY = 'raising-a-dragonfly'
+const KEY = 'raising-a-dragonfly', GIFT: Stat[] = ['power', 'health']
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, hide: false,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
-  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0,
+  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0, boon: 1,
 })
 
 function read(key = KEY, none = '{}') {
@@ -45,6 +45,7 @@ export function grow() {
   for (const name of FLAT) STAT[UPGRADES[name][0]] = +(STAT[UPGRADES[name][0]] + gain(name) * level(name)).toFixed(2)
   for (const [name, [stat]] of Object.entries(ALSO)) STAT[stat] += extra(name) * level(name)
   for (const [stat, add] of Object.entries(strain)) STAT[stat as Stat] += add
+  for (const s of GIFT) STAT[s] = +(STAT[s] * save.boon).toFixed(2)
   for (const [stat, most] of Object.entries(CAP)) STAT[stat as Stat] = Math.min(STAT[stat as Stat], most)
 }
 grow()

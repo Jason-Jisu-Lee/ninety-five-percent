@@ -1,7 +1,7 @@
 import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
 import { between } from '../../core/math/between'
-import { own, progress, save } from '../../core/save/save'
+import { grow, own, progress, save } from '../../core/save/save'
 import { prize } from '../../core/save/trophy'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, FRENZY, PAY, ROOM } from '../../data/dragonfly/fight'
@@ -43,6 +43,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   fx.hit(x, y, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)
   if (h.rare === RARE.kinds[0] && h.kind === RARE.first) progress('giant')
+  if (h.rare) save.boon = +(save.boon * h.rare.gift).toFixed(4), grow(), fx.hit(x, y - 12, 'x' + h.rare.gift, h.rare.ink)
   if (bit && s.darted) progress('dart')
   s.prey.kill(h, t)
   crew.forEach(m => {
