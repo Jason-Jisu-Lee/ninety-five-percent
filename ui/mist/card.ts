@@ -31,7 +31,7 @@ export function mistCard() {
       if (!shown()) return false
       if (!aim) return onCard(x, y) && (aim = true, sound('tap'), true)
       const off = b === 2 || onCard(x, y), p = off ? null : sim!.prey.at(x, y, null), hit = !!p && !p.mist
-      if (hit) p!.mist = true, sim!.herd.mists++, sound('cork')
+      if (hit) p!.mist = true, sim!.herd.mists++, sound('mist')
       aim = !off && !hit
       return true
     },
