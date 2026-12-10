@@ -4,8 +4,7 @@ import { afford, buy, level, price, progress, save, store } from '../../core/sav
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { DEEP, FIRST, GOALS, LESSON, ONCE, REQUIRES, SPECIAL } from '../../data/lair/open'
-import { UPGRADES } from '../../data/lair/upgrades'
+import { FIRST, GOALS, LESSON, SPECIAL } from '../../data/lair/open'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -19,7 +18,7 @@ import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
 import { molting } from './molting/moment'
 import { CH, CW, NAME, row } from './row'
-import { before, early as fresh, freeze, listed, seen, veiled as hid } from './rules'
+import { early as fresh, freeze, full, listed, needs, seen, short, veiled as hid } from './rules'
 import { moves, skill } from './skill'
 import { sorter } from './sort'
 import { stats, WIDE } from './stats'
@@ -36,12 +35,8 @@ export function lairScreen(peek = import.meta.env.DEV) {
   }
   const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct', rite = molting()
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
-  const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
-  const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
-  const needs = (name: string) => far(name) ? ONCE[name][1] : `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
   const bill = (it?: { name: string; tier: number }) => it && known(it) && !short(it.name).length ? price(it.name) : undefined
-  const full = (name: string) => level(name) >= (UPGRADES[name]?.[2].length || Infinity)
-  const rank = () => [true, false].flatMap(k => tabs()[tab].items.filter(it => known(it) === k && (k || peek) && !(save.hide && full(it.name)))
+  const rank = () => [true, false].flatMap(k => tabs()[tab].items.filter(it => known(it) === k && (k || peek) && (save.all || !full(it.name)))
     .sort((a, b) => save.cheap && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || 0))
   let list: ReturnType<typeof rank> = []
   const items = () => list, arrange = () => void (pass++, list = rank())

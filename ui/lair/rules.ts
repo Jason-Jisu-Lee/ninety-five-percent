@@ -1,6 +1,7 @@
-import { save } from '../../core/save/save'
+import { level, save } from '../../core/save/save'
 import { ARMED, QUESTS } from '../../data/game/quests'
-import { AFTER, BEFORE, FIRST, GROWN, WAVE } from '../../data/lair/open'
+import { AFTER, BEFORE, DEEP, FIRST, GROWN, ONCE, REQUIRES, WAVE } from '../../data/lair/open'
+import { UPGRADES } from '../../data/lair/upgrades'
 import TABS from '../../data/lair/list.json'
 import { said } from '../quest/quest'
 
@@ -19,3 +20,7 @@ export const early = (side: number) => !side && !save.fed
 export const veiled = (side: number, name: string) => early(side) && !FIRST[name] || !side && before(AFTER[name])
 export const listed = (side: number, peek: boolean) => [...SIDES[side].filter(t => !veiled(side, t.name)), ...SIDES[side].filter(t => peek && veiled(side, t.name))]
 export const seen = (side: number, tab: string, it?: { name: string; tier: number }) => !!it && !veiled(side, tab) && !held(it.tier) && (!early(side) || !!FIRST[tab]?.includes(it.name)) && !before(gate(tab, it.name))
+const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
+export const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
+export const needs = (name: string) => far(name) ? ONCE[name][1] : `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
+export const full = (name: string) => level(name) >= (UPGRADES[name]?.[2].length || Infinity)

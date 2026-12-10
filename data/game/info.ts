@@ -32,11 +32,11 @@ export const INFO: Page[] = [
     ['Swarm', ['More Dragonflies and teamwork upgrades']],
     ['Appetite', ['More {LB} from kills']],
     ['Wildlife', ['More prey and area bonuses']],
-    ['', ['Hold the Lair button to return and buy', 'Click it to look without ending the run', 'Some objectives expand the Lair with more upgrades']],
+    ['', ['Buy upgrades at any time from the bar at the bottom of the screen', 'Hold the Lair button to return to the Lair and end the run', 'Some objectives expand the Lair with more upgrades']],
   ]],
   ['Lifeblood', '', [
     ['Earn', ['Kills and objectives pay {LB}', 'Stronger prey pay more']],
-    ['Spend', ['Upgrades in the {Lair}', 'Cards during a run']],
+    ['Spend', ['Upgrades and prey, in the bar at the bottom of the screen']],
     ['Keep', ['Returning to the {Lair} keeps all your {LB}']],
     ['Lose', [`If every Dragonfly dies, you ${LOSS} of your {LB}`]],
   ]],

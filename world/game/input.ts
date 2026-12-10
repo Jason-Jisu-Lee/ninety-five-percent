@@ -13,7 +13,7 @@ const onFly = (x: number, y: number) => [run.sim, ...run.sim.crew].find(m => Mat
 
 export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   lift: () => ui.lift(),
-  roll: d => top() === lair && lair.roll(d),
+  roll: d => top() ? top() === lair && lair.roll(d) : G.fade <= 0 && ui.roll(d),
   hover(x, y) {
     const was = G.hot
     G.me = null
@@ -46,6 +46,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (top()) return top()!.key(k)
     if (k === 'm') return toggle(), true
     if (G.fade > 0) return title.key(k)
+    if (k >= '1' && k <= '9') return ui.cast(+k - 1), true
     if (k === 'a') return attack(G.hot), false
     if (k === 's') return run.sim.dart(), false
     if (k === 'Escape') ui.cancel() || opts.open(true)

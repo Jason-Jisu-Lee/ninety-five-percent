@@ -62,7 +62,7 @@ export const ui = hud(() => {
   if (barred(w)) return void sound('tired')
   if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
   grow()
-}, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => (run.sim.truce(), molt.open()), info.open, info.shown, evolve)
+}, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), () => (run.sim.truce(), molt.open()), info.open, info.shown, evolve)
 
 function evolve() {
   if (run.sim.away) return

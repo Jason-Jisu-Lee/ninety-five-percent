@@ -17,8 +17,8 @@ const INK: Record<string, string[]> = { '#': [UI.text, UI.gold], o: [UI.text, UI
 
 export const SPOT = [CX, CY, R + 2, R + 2]
 
-export function recallButton(press: () => void, drop: () => void, tap: () => void) {
-  let hot = false, down = -9, no = -9
+export function recallButton(press: () => void, drop: () => void) {
+  let hot = false, no = -9
   const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1, now = () => performance.now() / 1000
   return {
     hover(x: number, y: number) {
@@ -28,14 +28,10 @@ export function recallButton(press: () => void, drop: () => void, tap: () => voi
     },
     click(x: number, y: number) {
       if (on(x, y) && tied()) no = now(), sound('tired')
-      else if (on(x, y)) press(), down = now()
+      else if (on(x, y)) press()
       return on(x, y)
     },
-    lift() {
-      if (hot && now() - down < RECALL.tap) tap()
-      down = -9
-      drop()
-    },
+    lift: drop,
     draw(g: Ctx, dy: number) {
       const jig = shake(now() - no, RECALL.shake), cut = G.cut < RECALL.shake, part = G.cast >= 0 ? G.cast / RECALL.time : cut ? G.part : +(G.lit < RECALL.flash)
       disc(g, CX + jig, CY + dy, R, hot ? UI.gold : UI.line)

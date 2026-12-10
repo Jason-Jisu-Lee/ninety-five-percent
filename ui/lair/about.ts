@@ -9,9 +9,9 @@ import { fill } from './fill'
 type Item = { name: string; text: string }
 export type Word = [x: number, y: number, w: number, h: number, low: number, help: string]
 
-const MANUAL =/^manual\. /
+export const MANUAL = /^manual\. /
 const WARN = /^\{(.*)\}$/
-const rows = (it: Item, wide: number) => fill(it.name, it.text).replace(MANUAL, '').split('. ').flatMap(s => {
+export const rows = (it: Item, wide: number) => fill(it.name, it.text).replace(MANUAL, '').split('. ').flatMap(s => {
   const red = WARN.test(s), t = s.replace(WARN, '$1')
   return wrap(t.charAt(0).toUpperCase() + t.slice(1), wide).map(l => [l, red] as const)
 })

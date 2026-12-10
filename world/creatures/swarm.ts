@@ -47,6 +47,10 @@ export function swarm(kinds: Kind[]) {
     get mist() {
       return mist
     },
+    get now() {
+      return now
+    },
+    fog: (x: number, y: number) => void (mist = { x, y, from: now, until: now + MIST.last }),
     join: (kind: Kind) => bring(kind, true),
     call(kind: Kind, rare: Rare) {
       const y = H * (.3 + R() * .3)

@@ -15,7 +15,7 @@ export function sorter(x: number, r: number, y: number) {
     at,
     live: (i: number) => i === 2 || i >= 0 && +save.cheap !== i,
     flip(i: number) {
-      if (i === 2) save.hide = !save.hide
+      if (i === 2) save.all = !save.all
       else save.cheap = !!i
       store()
     },
@@ -29,8 +29,8 @@ export function sorter(x: number, r: number, y: number) {
         text(g, w, bx + ws[i] / 2, y + 10, on ? UI.text : hot === i ? UI.gold : UI.dim, 'c')
       })
       frame(g, cx, y + 1, BOX, BOX, hot === 2)
-      if (save.hide) icon(g, 'tick', cx + 2, y + 4, UI.text)
-      text(g, HIDE, cx + BOX + GAP, y + 10, hot === 2 ? UI.gold : save.hide ? UI.text : UI.dim)
+      if (!save.all) icon(g, 'tick', cx + 2, y + 4, UI.text)
+      text(g, HIDE, cx + BOX + GAP, y + 10, hot === 2 ? UI.gold : save.all ? UI.dim : UI.text)
     },
   }
 }

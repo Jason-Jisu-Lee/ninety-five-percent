@@ -1,0 +1,79 @@
+import { sound } from '../../audio/player/sound'
+import { short } from '../../core/math/num'
+import { shake } from '../../core/math/shake'
+import { afford, save } from '../../core/save/save'
+import { barred, early, lacks } from '../../core/save/wild'
+import type { Ctx } from '../../core/screen/canvas'
+import { WILD, type Wild } from '../../data/game/wild'
+import { NEEDS } from '../../data/lair/open'
+import { UI } from '../../data/look/palette'
+import { W } from '../../data/look/screen'
+import { where } from '../../world/place/place'
+import { foe } from '../enemy/card'
+import { demand } from '../parts/demand'
+import { details, DW } from '../parts/details'
+import { icon, orb } from '../parts/icons'
+import { box } from '../parts/panel'
+import { NO } from '../recall/button'
+import { text, width } from '../text/text'
+
+const TALL = 30, GAP = 2, LOCK = 20, REACH = 6, GRACE = 280, BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3
+const label = (w: Wild) => w.kind ? w.name : 'Expansion: ' + w.name, size = (w: Wild, i: number) => i < 2 ? Math.max(62, width(label(w)) + 10) : LOCK
+const lacking = (w: Wild) => early(w) ? NO[0] : `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
+
+export function coming() {
+  const out: Wild[] = [], first = WILD[save.got]
+  if (!save.fed || !first || first.kind && first.stage > where.stage) return out
+  for (let i = save.got; i < WILD.length; i++) {
+    out.push(WILD[i])
+    if (!WILD[i].kind) break
+  }
+  return out
+}
+
+export function preyRow(buy: () => void, top: number) {
+  let hot = -1, seen = 0, open = false, left = 0, mx = -1, my = -1, pane = [0, 0, 0], no = -9, x0 = 0, y0 = 0
+  const can = () => afford(coming()[0]?.cost) && !barred(coming()[0])
+  const spot = (i: number) => coming().slice(0, i).reduce((x, w, j) => x + size(w, j) + GAP, x0)
+  const at = (x: number, y: number) => y >= y0 && y < y0 + TALL ? coming().slice(0, 2).findIndex((w, i) => x >= spot(i) && x < spot(i) + size(w, i)) : -1
+  const inside = (x: number, y: number) => open && x >= pane[0] - REACH && x < pane[0] + DW + REACH && y >= pane[1] - REACH && y < pane[1] + pane[2] + REACH
+  return {
+    wide: () => coming().reduce((n, w, i) => n + size(w, i) + GAP, 8 - GAP),
+    balk: () => void (no = performance.now() / 1000),
+    hover(x: number, y: number) {
+      const was = hot
+      ;[mx, my, hot] = [x, y, at(x, y)]
+      if (hot >= 0 && hot !== was) sound('tap')
+      if (hot >= 0) [seen, open, left] = [hot, !!coming()[hot]?.kind, 0]
+      else if (inside(x, y)) left = 0
+      else if (open) left ||= performance.now()
+      return !hot && can() || inside(x, y)
+    },
+    click(x: number, y: number) {
+      const i = at(x, y)
+      if (!i) buy()
+      return i >= 0 || inside(x, y)
+    },
+    draw(g: Ctx, x: number, y: number) {
+      ;[x0, y0] = [x + 4, y + 6]
+      coming().forEach((w, i) => {
+        const cx = spot(i) + (i ? 0 : shake(performance.now() / 1000 - no, .24)), cw = size(w, i), on = !i && can(), lit = i === hot || open && seen === i, p = short(w.cost)
+        box(g, cx, y0, cw, TALL, on ? lit ? UI.text : UI.gold : lit ? UI.border : UI.line, UI.panel)
+        if (i > 1) return icon(g, 'lock', cx + 7, y0 + 11, UI.faint)
+        text(g, label(w), cx + 5, y0 + 11, on ? UI.gold : i ? UI.dim : UI.text)
+        text(g, p, cx + cw - 5, y0 + 25, on ? UI.text : UI.dim, 'r')
+        orb(g, cx + cw - 10 - width(p), y0 + 21, on ? '' : UI.dim)
+      })
+    },
+    over(g: Ctx) {
+      const w = coming()[seen], first = coming()[0], since = performance.now() / 1000 - no
+      if (left && performance.now() - left > GRACE || !w?.kind) open = false
+      if (open) pane = details(g, foe(w.kind!), t => [Math.max(4, Math.min(W - DW - 4, spot(seen))), top - 6 - t], mx, my)
+      if (open && !seen && barred(w)) demand(g, BAR, pane[0], pane[1] - 21)
+      if (since >= FADE || !first || !lacks(first)) return
+      g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
+      text(g, lacking(first), open && !seen ? pane[0] + 5 : x0, open && !seen ? pane[1] - 9 : top - 6, UI.foe, undefined, UI.panel)
+      g.globalAlpha = 1
+    },
+  }
+}
