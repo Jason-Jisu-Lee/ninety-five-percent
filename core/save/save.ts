@@ -73,7 +73,7 @@ export function store() {
 }
 
 export function adopt(kept: Partial<typeof save> = {}) {
-  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, all: save.all })
+  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap })
   grow()
   store()
 }
