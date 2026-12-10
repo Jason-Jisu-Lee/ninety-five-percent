@@ -48,9 +48,9 @@ const about = (x: number, y: number): Part[] => [
 ]
 
 export function smooth(g: Ctx) {
-  const { x, y, n, hot, muted, lit } = spot, i = +(n > 3), at = x + i * P, col = (j: number) => j === hot ? UI.accent : UI.text
-  if (i) ink(g, lit ? UI.gold : col(0), about(x, y))
-  ink(g, col(i), note(at, y))
-  if (muted) ink(g, col(i), [line(at + 3.3, y + 3.3, at + 13.7, y + 13.7, 1.4)])
-  if (n > 2) ink(g, col(n - 1), [cog(at + 42, y)])
+  const { x, y, n, hot, muted, lit } = spot, col = (j: number) => j === hot ? UI.accent : UI.text
+  ink(g, col(0), note(x, y))
+  if (muted) ink(g, col(0), [line(x + 3.3, y + 3.3, x + 13.7, y + 13.7, 1.4)])
+  if (n > 3) ink(g, lit ? UI.gold : col(1), about(x + P, y))
+  if (n > 2) ink(g, col(n - 1), [cog(x + (n - 1) * P, y)])
 }

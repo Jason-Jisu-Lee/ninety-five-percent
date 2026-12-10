@@ -49,7 +49,7 @@ export const opts = settings(leave, () => {
   G.fade = 1
   run.paused = false
 })
-export const info = infoBox((x, y) => !ui.icon(x, y))
+export const info = infoBox((x, y) => ui.icon(x, y) === 1)
 export const layers = [ask, rare, saves, lair, molt, card, self, info, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
 const flee = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())

@@ -19,7 +19,7 @@ import { upgradeCard } from './card'
 import { coming, preyRow } from './prey'
 import { skills } from './skills'
 
-const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', AWAY = 'Return to the Lair to learn this', STUDY = QUESTS.findIndex(q => q.kind === 'anatomy')
+const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', AWAY = 'Return to the Lair to learn this', OPEN = QUESTS.findIndex(q => q.kind === 'butterfly')
 const tri = (g: Ctx, x: number, y: number, way: number) => [0, 1, 2].forEach(i => (g.fillStyle = UI.text, way > 1 ? g.fillRect(x + i, y + 2 - i, 5 - 2 * i, 1) : way ? g.fillRect(way > 0 ? x + i : x + 2 - i, y + i, 1, 5 - 2 * i) : g.fillRect(x + i, y + i, 5 - 2 * i, 1)))
 
 export const SLOTS = [X, TY, 170, H - TY]
@@ -27,14 +27,14 @@ export const SLOTS = [X, TY, 170, H - TY]
 export function shopBar(buy: () => void, learned: (name: string) => void) {
   const prey = preyRow(buy, TY), acts = skills()
   let on = PREY, from = 0, hot = -1, over = '', menu = false, pick = sorter(0, 0, 0), knob = -1, nudged = '', nudge = -9, mx = -1, my = -1
-  const names = () => [...coming().length ? [PREY] : [], ...save.quest > STUDY ? listed(0, false).map(t => t.name) : []]
+  const names = () => [...coming().length ? [PREY] : [], ...save.quest > OPEN ? listed(0, false).map(t => t.name) : []]
   const tab = () => names().includes(on) ? on : names()[0]
   const bill = (name: string) => short(name).length ? undefined : price(name)
   const items = () => (listed(0, false).find(t => t.name === tab())?.items ?? []).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))
     .sort((a, b) => save.cheap && (bill(a.name) ?? Infinity) - (bill(b.name) ?? Infinity) || 0)
   const more = () => items().length > FIT, body = () => tab() === PREY ? prey.wide() : Math.min(FIT, items().length) * STEP + 8 + +more() * 18
   const spans = () => names().reduce<[string, number, number][]>((a, n) => [...a, [n, a.length ? a.at(-1)![1] + a.at(-1)![2] + 1 : X, width(n) + 10]], [])
-  const end = () => (spans().at(-1)?.[1] ?? X) + (spans().at(-1)?.[2] ?? 0), keys = () => save.quest > STUDY ? [end() + 4, end() + 21] : [-99, end() + 4]
+  const end = () => (spans().at(-1)?.[1] ?? X) + (spans().at(-1)?.[2] ?? 0), keys = () => save.quest > OPEN ? [end() + 4, end() + 21] : [-99, end() + 4]
   const inY = (y: number, top: number, tall: number) => y >= top && y < top + tall, left = () => X + 4 + +more() * 9
   const slot = (x: number, y: number) => tab() !== PREY && inY(y, BY, BODY) && x >= left() && (x - left()) / STEP < Math.min(FIT, items().length) ? from + ((x - left()) / STEP | 0) : -1
   const clock = () => performance.now() / 1000, open = () => !save.shut && names().length > 0
