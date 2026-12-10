@@ -58,7 +58,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Drain': ['bounty', 2],
   'Clean Kill': ['clean', 1],
   'Greed': ['greed', .25],
-  'First Blood': ['power', .25],
+  'First Blood': ['power', .1],
   'Marked Bounty': ['wanted', 1],
   'Golden Luck': ['gold', .02],
   'Golden Blood': ['rich', .2],
@@ -69,5 +69,5 @@ const COST: Record<string, number[]> = {
 
 export const FLAT = ['Thick Skin']
 export const AREAS = ['Migration'], KINDS = ['First Blood']
-export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG], 'Migration': ['health', .25], 'First Blood': ['health', .25] }
+export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG], 'Migration': ['health', .25], 'First Blood': ['health', .1] }
 export const UPGRADES: Record<string, [stat: Stat, each: number, cost: number[]]> = Object.fromEntries(Object.entries(GIVES).map(([name, give]) => [name, [...give, COST[name] ?? []]]))
