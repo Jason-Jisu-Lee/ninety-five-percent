@@ -1,7 +1,8 @@
 import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
 import { between } from '../../core/math/between'
-import { grow, own, progress, save } from '../../core/save/save'
+import { boon } from '../../core/save/boon'
+import { own, progress, save } from '../../core/save/save'
 import { prize } from '../../core/save/trophy'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, FRENZY, PAY, ROOM } from '../../data/dragonfly/fight'
@@ -34,7 +35,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   herd.firsts.add(h.kind)
   const gain = prize(h.kind), rot = !bit || h.bleed > 0
   save.tally[h.kind] = (save.tally[h.kind] ?? 0) + 1
-  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.mist ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * (h.rare?.pay ?? 1) * PAY.wanted ** (+(h === herd.mark || h === herd.kept) * own('wanted'))).toFixed(2)
+  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.mist ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * (h.rare?.pay ?? 1) * boon() * PAY.wanted ** (+(h === herd.mark || h === herd.kept) * own('wanted'))).toFixed(2)
   save.blood += pay
   save.earned += pay
   save.haul += pay
@@ -43,7 +44,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   fx.hit(x, y, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)
   if (h.rare === RARE.kinds[0] && h.kind === RARE.first) progress('giant')
-  if (h.rare) save.boon = Math.min(RARE.cap, +(save.boon * h.rare.gift).toFixed(4)), grow(), fx.hit(x, y - 12, 'x' + h.rare.gift, h.rare.ink)
+  if (h.rare) save.slain[RARE.kinds.indexOf(h.rare)] = (save.slain[RARE.kinds.indexOf(h.rare)] ?? 0) + 1, fx.hit(x, y - 12, 'x' + h.rare.gift, h.rare.ink)
   if (bit && s.darted) progress('dart')
   s.prey.kill(h, t)
   crew.forEach(m => {

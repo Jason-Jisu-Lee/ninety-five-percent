@@ -22,6 +22,7 @@ import { note } from '../parts/note'
 import { ribbon } from '../parts/ribbon'
 import { soundBox } from '../nav/sound'
 import { pop } from '../quest/pop'
+import { bonus } from '../rare/bonus'
 import { flash, life, owing } from '../hint/life'
 import { look } from '../hint/look'
 import { lit, owed, quest, since } from '../quest/quest'
@@ -33,7 +34,7 @@ import { now } from '../track/track'
 const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], peek: () => void, molt: () => void, about: () => void, reading: () => boolean, evolve: () => void) {
-  const bar = nav([about, toggle, pause, options]), levels = soundBox((x, y) => bar.at(x, y) === 1), songs = picker(TRACK), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, wild, fill, cd], change = gain(), mist = mistCard()
+  const bar = nav([about, toggle, pause, options]), levels = soundBox((x, y) => bar.at(x, y) === 1), songs = picker(TRACK), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 : p === evo ? evo.on() : p !== demo || demo.on()
   return {
@@ -45,7 +46,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       const held = dev.hover(x, y)
       if (held) x = y = -9
       const on = [...parts.map(p => live(p) && p.hover(x, y)), mist.hover(x, y)].some(Boolean)
-      exact = !held && !cd.on() && x < 72 && y < 28
+      exact = !kills.hover(x, y) && !held && !cd.on() && x < 72 && y < 28
       if (levels.open()) songs.shut()
       return on || held
     },
@@ -55,9 +56,9 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       const u = age()
       if (u >= 0 && u < .3 && !out) sound('cork')
       out = u >= 0
-      const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, lit() || flash())
-      if (sim) cd.draw(g, sim, 24 + width(String(Math.round(shown))))
-      change(g, shown, edge + 6, 19)
+      const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, lit() || flash()), room = kills.draw(g, edge + 6)
+      if (sim) cd.draw(g, sim, 24 + width(String(Math.round(shown))) + room)
+      change(g, shown, edge + 6 + room, 19)
       life(g, edge)
       quest(g, born)
       wild.draw(g)
@@ -73,6 +74,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)
       cd.tip(g)
+      kills.tip(g)
       end.draw(g, paused)
       dread.draw(g, paused)
       dev.draw(g)
