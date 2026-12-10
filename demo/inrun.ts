@@ -3,6 +3,7 @@ import { grow, level, price, save } from '../core/save/save'
 import { ctx, mk, type Ctx } from '../core/screen/canvas'
 import { DF } from '../data/dragonfly/body'
 import { COLOR } from '../data/dragonfly/colors'
+import type { Kind } from '../data/enemies/enemies'
 import { WILD } from '../data/game/wild'
 import list from '../data/lair/list.json'
 import { UPGRADES } from '../data/lair/upgrades'
@@ -74,11 +75,10 @@ function card(g: Ctx, it: Item, x: number, y: number) {
   else stats(x + 7, low - 6).draw(g, it.name)
 }
 
-function side(g: Ctx, y: number, name: string, cost: number, can: boolean) {
+function side(g: Ctx, y: number, name: string, cost: number, can: boolean, off = false) {
   const mid = CW >> 1, p = short(cost), end = mid + (width(p) + 8 >> 1)
   panel(g, -10, y, CW + 10, 28, can ? UI.gold : UI.line, UI.night)
-  if (name) text(g, name, mid, y + 12, can ? UI.gold : UI.text, 'c')
-  else icon(g, 'lock', mid - 3, y + 5, UI.faint)
+  text(g, name, mid, y + 12, can ? UI.gold : off ? UI.dim : UI.text, 'c')
   text(g, p, end, y + 24, can ? UI.text : UI.dim, 'r')
   orb(g, end - width(p) - 5, y + 20, can ? '' : UI.dim)
 }
@@ -113,7 +113,7 @@ function figure(title: string, note: string, k: number, top: number) {
   bar.draw(g, false, false)
   smooth(g)
   side(g, top, 'Ladybug', 200, true)
-  side(g, top + 32, '', 350, false)
+  side(g, top + 32, 'Butterfly', 350, false, true)
   mist(g, top + 64)
   disc(g, SPOT[0], SPOT[1], 16, UI.line)
   LAIR.forEach((row, j) => [...row].forEach((ch, i) => {
@@ -157,6 +157,83 @@ function shop(g: Ctx, on: number, hot: Item | null, hide: boolean, from = 0, men
   if (hide) icon(g, 'tick', mx + 9, my + 23, UI.text)
   text(g, 'Hide Completed', mx + 22, my + 29, UI.gold)
 }
+
+type Deal = [name: string, kind: Kind, cost: number, state: number] | null
+type Paint = (g: Ctx, y: number, d: Deal) => void
+
+const SETS: Deal[][] = [[['Ladybug', 'ladybug', 200, 0], ['Butterfly', 'butterfly', 350, 2], null], [['Stag Beetle', 'stagbeetle', 7000, 1], ['Rhinoceros Beetle', 'rhinocerosbeetle', 10750, 2], null]]
+const edge = (d: Deal) => !d || !d[3] ? UI.gold : UI.line, ink = (d: Deal) => !d || !d[3] ? UI.gold : d[3] > 1 ? UI.dim : UI.text, pay = (d: Deal) => d && !d[3] ? UI.text : UI.dim
+
+function cost(g: Ctx, d: Deal, right: number, y: number) {
+  const p = d ? short(d[2]) : 'x3'
+  text(g, p, right, y, d ? pay(d) : UI.text, 'r')
+  if (d) orb(g, right - width(p) - 5, y - 4, d[3] ? UI.dim : '')
+}
+
+function plate(g: Ctx, y: number, w: number, h: number, d: Deal) {
+  g.fillStyle = edge(d)
+  g.fillRect(0, y, w - 1, h)
+  g.fillRect(0, y + 1, w, h - 2)
+  g.fillStyle = UI.night
+  g.fillRect(0, y + 1, w - 1, h - 2)
+  g.fillStyle = UI.line
+  g.fillRect(0, y + 1, w - 1, 1)
+  g.fillStyle = '#050908'
+  g.fillRect(0, y + h - 2, w - 1, 1)
+}
+
+function cards(title: string, about: string, pitch: number, paint: Paint) {
+  const sec = main.appendChild(document.createElement('section'))
+  sec.innerHTML = `<h2>${title}</h2><p>${about}</p><div class="pair"></div>`
+  for (const set of SETS) {
+    const c = sec.lastElementChild!.appendChild(mk(600, 312)), g = ctx(c)
+    g.scale(3, 3)
+    g.imageSmoothingEnabled = false
+    g.translate(0, -120)
+    g.drawImage(place().art, 0, 0)
+    set.forEach((d, i) => paint(g, 132 + i * pitch, d))
+  }
+}
+
+main.insertAdjacentHTML('beforeend', '<h3>Card designs: 4 options</h3><p>Left edge of the screen at 3x. In every option the three cards are the same size. Left picture: a prey you can buy, the prey after it (grayed, no padlock), Nectar Mist with 3 uses. Right picture: the longest names in the game and a prey you cannot afford yet.</p>')
+
+cards('<b>1</b>Compact plates', 'The smallest plate that still fits every name: a long name breaks onto the second line and the price sits at the bottom right. 88 by 24, against 85 by 28 today, and all three are the same.', 26, (g, y, d) => {
+  const rows = wrap(d ? d[0] : 'Nectar Mist', 78)
+  plate(g, y, 88, 24, d)
+  rows.forEach((r, i) => text(g, r, 5, y + 10 + i * 10, ink(d)))
+  cost(g, d, 83, y + 20)
+})
+
+cards('<b>2</b>Slim tabs', 'One thin line per card: name at the left, price at the right, a lit top edge and a colored end. 134 by 15: the three together are barely taller than one card is today.', 17, (g, y, d) => {
+  plate(g, y, 134, 15, d)
+  g.fillStyle = edge(d)
+  g.fillRect(0, y + 1, 2, 13)
+  text(g, d ? d[0] : 'Nectar Mist', 7, y + 11, ink(d))
+  cost(g, d, 128, y + 11)
+})
+
+cards('<b>3</b>Split buttons', 'The name in one cell and the price in its own darker cell, like a buy button in a strategy game.', 17, (g, y, d) => {
+  plate(g, y, 136, 15, d)
+  g.fillStyle = UI.panel
+  g.fillRect(95, y + 1, 40, 13)
+  g.fillStyle = edge(d)
+  g.fillRect(94, y + 1, 1, 13)
+  text(g, d ? d[0] : 'Nectar Mist', 6, y + 11, ink(d))
+  cost(g, d, 131, y + 11)
+})
+
+cards('<b>4</b>Plates with a progress line', 'Name over price on a small plate, 92 by 24. A thin line along its bottom fills up as your lifeblood nears the price, so you can see a purchase coming.', 26, (g, y, d) => {
+  plate(g, y, 92, 24, d)
+  text(g, d ? d[0] : 'Nectar Mist', 6, y + 10, ink(d))
+  if (!d) return void text(g, '3 uses left', 6, y + 20, UI.text)
+  orb(g, 8, y + 16, d[3] ? UI.dim : '')
+  text(g, short(d[2]), 14, y + 20, pay(d))
+  if (d[3] > 1) return
+  g.fillStyle = d[3] ? UI.dim : UI.gold
+  g.fillRect(0, y + 22, Math.round(90 * Math.min(1, save.blood / d[2])), 1)
+})
+
+main.insertAdjacentHTML('beforeend', '<h3>Where the cards go: 3 places</h3><p>Still open from the last round. Drawn with the old card look; the place is what to pick here.</p>')
 
 shop(figure('<b>1</b>Middle of the left edge', 'The three cards hang off the left edge at mid height: the prey card you can buy, the next one, then Nectar Mist.', 2, 134), 0, HEART, true)
 shop(figure('<b>2</b>Low on the left edge', 'The same three cards just above the Lair button, so everything you click on the left is in one corner.', 2, 214), 1, AUTO, true)
