@@ -11,7 +11,7 @@ import { panel } from './panel'
 export type Details = { name: string; col: string; about: string; rows: [string, string, string?, Part[]?, string?][]; skills: [string, string][] }
 
 export const DW = 200, ORB_ROW = '*'
-const IN = 12, SEE = .84, GAP = 12, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
+const IN = 12, SEE = .84, GAP = 12, MIN = 96, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
   const w = Math.max(...lines.map(width)) + 10, left = Math.round(Math.min(x, W - w - 2)), top = Math.round(y)
@@ -19,38 +19,39 @@ function tip(g: Ctx, lines: string[], x: number, y: number) {
   lines.forEach((l, i) => keyed(g, l, left + 5, top + 12 + i * 11, UI.text))
 }
 
-export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: number, my: number) {
-  const about = d.about ? lines(d.about, DW - IN * 2) : [], words: [string, string, number, number][] = []
+export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => number[], mx: number, my: number) {
+  const about = d.about ? lines(d.about, DW - IN * 2) : [], words: [string, string, number, number][] = [], title = width(d.name) * 2 + IN + 20 <= DW ? width(d.name) * 2 : width(d.name)
+  const w = Math.min(DW, Math.max(MIN, title + 20 + IN, IN * 2 + Math.max(0, ...about.map(width), ...d.rows.map(([n, v]) => (n === ORB_ROW ? 8 : width(n)) + 18 + width(v)), Math.min(DW - IN * 2, d.skills.reduce((s, [n]) => s + width(n) + GAP, -GAP)))))
   let wx = 0, wy = 0
   for (const [n, say] of d.skills) {
-    if (wx && wx + width(n) > DW - IN * 2) [wx, wy] = [0, wy + GAP]
+    if (wx && wx + width(n) > w - IN * 2) [wx, wy] = [0, wy + GAP]
     words.push([n, say, wx, wy])
     wx += width(n) + GAP
   }
-  const tall = 62 + about.length * 11 + d.rows.length * 12 + (words.length ? 28 + wy : 0), [x, top] = at(tall)
+  const tall = 62 + about.length * 11 + d.rows.length * 12 + (words.length ? 28 + wy : 0), [x, top] = at(tall, w)
   sheet.clearRect(0, 0, DW, H)
-  panel(sheet, 0, 0, DW, tall, UI.border, UI.panel)
+  panel(sheet, 0, 0, w, tall, UI.border, UI.panel)
   g.globalAlpha = SEE
-  g.drawImage(sheet.canvas, 0, 0, DW, tall, x, top, DW, tall)
+  g.drawImage(sheet.canvas, 0, 0, w, tall, x, top, w, tall)
   g.globalAlpha = 1
-  const big = width(d.name) * 2 <= DW - IN - 20
+  const big = width(d.name) * 2 <= w - IN - 20
   text(g, d.name, x + IN, top + (big ? 24 : 21), d.col, undefined, undefined, big ? 2 : 1)
   let y = top + 43, hover: [string[], number, number] | null = null
   const rule = () => {
     g.fillStyle = UI.line
-    g.fillRect(x + IN, y - 6, DW - IN * 2, 1)
+    g.fillRect(x + IN, y - 6, w - IN * 2, 1)
     y += 8
   }
   for (const line of about) text(g, line, x + IN, (y += 11) - 11, UI.text)
   y += 6
   rule()
   d.rows.forEach(([n, v, say, split, col], i) => {
-    const ry = y + i * 12, on = mx >= x + IN && mx < x + DW - IN && my >= ry - 9 && my < ry + 3, sum = !!split && on && mx >= x + DW - IN - width(v) - 2, hot = !!say && on && !sum
+    const ry = y + i * 12, on = mx >= x + IN && mx < x + w - IN && my >= ry - 9 && my < ry + 3, sum = !!split && on && mx >= x + w - IN - width(v) - 2, hot = !!say && on && !sum
     if (hot) hover = [[say], mx + 6, my + 8]
     if (n === ORB_ROW) pearl(g, x + IN + 3, ry - 4)
     else text(g, n, x + IN, ry, hot ? UI.accent : UI.text)
-    if (sum) total(g, split!, x + DW - IN, ry)
-    else text(g, v, x + DW - IN, ry, col ?? UI.text, 'r')
+    if (sum) total(g, split!, x + w - IN, ry)
+    else text(g, v, x + w - IN, ry, col ?? UI.text, 'r')
   })
   y += d.rows.length * 12 + 2
   if (words.length) {
@@ -63,5 +64,5 @@ export function details(g: Ctx, d: Details, at: (tall: number) => number[], mx: 
     }
   }
   if (hover) tip(g, ...hover)
-  return [x, top, tall]
+  return [x, top, tall, w]
 }

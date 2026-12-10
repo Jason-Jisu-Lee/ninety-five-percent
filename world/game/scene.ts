@@ -51,8 +51,9 @@ function paint(g: Ctx, full: boolean) {
 
 export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),
-  update(dt) {
-    tick(dt)
+  update(real) {
+    const dt = real * run.rate
+    tick(real)
     if (halt()) card.close(), self.close(), info.close()
     story.update(dt)
     fate.update(dt)
@@ -67,12 +68,12 @@ export const stage1: Scene = {
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
-    for (let i = 0; i < run.rate; i++) sim.step(dt, G.clock += dt)
-    thing.step(sim.crew, dt * run.rate, save.lap)
+    for (let i = 0; i < run.rate; i++) sim.step(real, G.clock += real)
+    thing.step(sim.crew, dt, save.lap)
     const want = QUESTS[save.quest]?.kind ?? ''
     if (!peek) {
-      watch(sim, dt * run.rate)
-      summon(dt * run.rate)
+      watch(sim, dt)
+      summon(dt)
       if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
@@ -80,7 +81,7 @@ export const stage1: Scene = {
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
-    else if (G.cast >= 0 && (G.cast += dt * run.rate) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
+    else if (G.cast >= 0 && (G.cast += dt) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze], sound('thump')
@@ -102,8 +103,8 @@ export const stage1: Scene = {
       if (!save.told) [save.told, G.news] = [true, 0]
       if (darting()) G.back = -DUSK
     }))))
-    save.time += dt * run.rate
-    adapt(save.lap += dt * run.rate)
+    save.time += dt
+    adapt(save.lap += dt)
     if ((G.kept += dt) < 5) return
     G.kept = 0
     store()

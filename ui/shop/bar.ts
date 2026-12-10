@@ -19,7 +19,7 @@ import { upgradeCard } from './card'
 import { coming, preyRow } from './prey'
 import { skills } from './skills'
 
-const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', AWAY = 'Return to the Lair to learn this', OPEN = QUESTS.findIndex(q => q.kind === 'butterfly')
+const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', AWAY = 'Return to the Lair to learn this', OPEN = QUESTS.findIndex(q => q.kind === 'hatch')
 const tri = (g: Ctx, x: number, y: number, way: number) => [0, 1, 2].forEach(i => (g.fillStyle = UI.text, way > 1 ? g.fillRect(x + i, y + 2 - i, 5 - 2 * i, 1) : way ? g.fillRect(way > 0 ? x + i : x + 2 - i, y + i, 1, 5 - 2 * i) : g.fillRect(x + i, y + i, 5 - 2 * i, 1)))
 
 export const SLOTS = [X, TY, 170, H - TY]
@@ -76,7 +76,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       const c = bill(it.name)
       if (short(it.name).length || SPECIAL.includes(it.name)) [nudged, nudge] = [it.name, clock()], sound('tired')
       else if (!c || !afford(c)) sound('tired')
-      else learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? (tab() === 'Anatomy' ? 'anatomy' : '')), store(), learned(it.name)
+      else learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? ''), store(), learned(it.name)
       return true
     },
     draw(g: Ctx, sim: Sim) {

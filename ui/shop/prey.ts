@@ -11,7 +11,7 @@ import { W } from '../../data/look/screen'
 import { where } from '../../world/place/place'
 import { foe } from '../enemy/card'
 import { demand } from '../parts/demand'
-import { details, DW } from '../parts/details'
+import { details } from '../parts/details'
 import { icon, orb } from '../parts/icons'
 import { box } from '../parts/panel'
 import { NO } from '../recall/button'
@@ -32,11 +32,11 @@ export function coming() {
 }
 
 export function preyRow(buy: () => void, top: number) {
-  let hot = -1, seen = 0, open = false, left = 0, mx = -1, my = -1, pane = [0, 0, 0], no = -9, x0 = 0, y0 = 0
+  let hot = -1, seen = 0, open = false, left = 0, mx = -1, my = -1, pane = [0, 0, 0, 0], no = -9, x0 = 0, y0 = 0
   const can = () => afford(coming()[0]?.cost) && !barred(coming()[0])
   const spot = (i: number) => coming().slice(0, i).reduce((x, w, j) => x + size(w, j) + GAP, x0)
   const at = (x: number, y: number) => y >= y0 && y < y0 + TALL ? coming().slice(0, 2).findIndex((w, i) => x >= spot(i) && x < spot(i) + size(w, i)) : -1
-  const inside = (x: number, y: number) => open && x >= pane[0] - REACH && x < pane[0] + DW + REACH && y >= pane[1] - REACH && y < pane[1] + pane[2] + REACH
+  const inside = (x: number, y: number) => open && x >= pane[0] - REACH && x < pane[0] + pane[3] + REACH && y >= pane[1] - REACH && y < pane[1] + pane[2] + REACH
   return {
     wide: () => coming().reduce((n, w, i) => n + size(w, i) + GAP, 8 - GAP),
     balk: () => void (no = performance.now() / 1000),
@@ -68,7 +68,7 @@ export function preyRow(buy: () => void, top: number) {
     over(g: Ctx) {
       const w = coming()[seen], first = coming()[0], since = performance.now() / 1000 - no
       if (left && performance.now() - left > GRACE || !w?.kind) open = false
-      if (open) pane = details(g, foe(w.kind!), t => [Math.max(4, Math.min(W - DW - 4, spot(seen))), top - 6 - t], mx, my)
+      if (open) pane = details(g, foe(w.kind!), (t, w) => [Math.max(4, Math.min(W - w - 4, spot(seen))), top - 6 - t], mx, my)
       if (open && !seen && barred(w)) demand(g, BAR, pane[0], pane[1] - 21)
       if (since >= FADE || !first || !lacks(first)) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))

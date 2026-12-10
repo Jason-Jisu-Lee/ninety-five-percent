@@ -35,6 +35,14 @@ export const tools: (Tool | null)[] = import.meta.env.DEV ? [
 ] : []
 
 if (import.meta.env.DEV) {
+  const real = performance.now.bind(performance)
+  let last = real(), at = last
+  performance.now = () => {
+    const t = real()
+    at += (t - last) * run.rate
+    last = t
+    return at
+  }
   Object.assign(globalThis, { peek: () => run.sim })
   for (const k of Object.keys(localStorage)) if (k.endsWith('-objectives')) localStorage.removeItem(k)
 }

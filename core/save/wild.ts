@@ -4,7 +4,7 @@ import { QUESTS } from '../../data/game/quests'
 import { WILD, type Wild } from '../../data/game/wild'
 import { afford, grow, level, save, spend, store } from './save'
 
-const top = (stage: number) => cast(stage).reduce((a, b) => PREY[b].unlock > PREY[a].unlock ? b : a), MAYFLY = WILD.findIndex(w => w.kind === 'mayfly'), STUDY = QUESTS.findIndex(q => q.kind === 'anatomy')
+const top = (stage: number) => cast(stage).reduce((a, b) => PREY[b].unlock > PREY[a].unlock ? b : a), MAYFLY = WILD.findIndex(w => w.kind === 'mayfly'), STUDY = QUESTS.findIndex(q => q.kind === 'auto')
 
 export const reach = () => WILD.slice(0, save.got).reduce((n, w) => Math.max(n, w.stage), 1)
 export const owns = (kind: string) => WILD.findIndex(w => w.kind === kind) < save.got
