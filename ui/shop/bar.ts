@@ -1,4 +1,5 @@
 import { sound } from '../../audio/player/sound'
+import { clamp } from '../../core/math/clamp'
 import { short as brief } from '../../core/math/num'
 import { shake } from '../../core/math/shake'
 import { afford, buy as learn, price, progress, save, store } from '../../core/save/save'
@@ -12,33 +13,37 @@ import { noted } from '../lair/fresh'
 import { full, listed, needs, seen, short } from '../lair/rules'
 import { sorter } from '../lair/sort'
 import { badge } from '../parts/badge'
+import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
-import { note } from '../parts/note'
 import { box, panel } from '../parts/panel'
+import { since } from '../quest/quest'
 import { text, width } from '../text/text'
 import { upgradeCard } from './card'
 import { coming, preyRow } from './prey'
 import { skills } from './skills'
 
-const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', AWAY = 'Return to the Lair to learn this', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug')
+const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', KEEP = 'Keep open', AWAY = 'Return to the Lair to learn this', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug')
+const POP = .22, RISE = .18, GLOW = 1.9, DIM = 3.4, SEE = .6
 const tri = (g: Ctx, x: number, y: number, way: number) => [0, 1, 2].forEach(i => (g.fillStyle = UI.text, way > 1 ? g.fillRect(x + i, y + 2 - i, 5 - 2 * i, 1) : way ? g.fillRect(way > 0 ? x + i : x + 2 - i, y + i, 1, 5 - 2 * i) : g.fillRect(x + i, y + i, 5 - 2 * i, 1)))
 
 export const SLOTS = [X, TY, 170, H - TY]
 
 export function shopBar(buy: () => void, learned: (name: string) => void) {
   const prey = preyRow(buy, TY), acts = skills()
-  let on = PREY, from = 0, hot = -1, over = '', menu = false, pick = sorter(0, 0, 0), knob = -1, nudged = '', nudge = -9, mx = -1, my = -1, up = false, gone = 0
-  const names = () => [...coming().length ? [PREY] : [], ...save.quest > OPEN ? listed(0, false).map(t => t.name) : []]
+  let on = PREY, from = 0, hot = -1, over = '', menu = false, pick = sorter(0, 0, 0), knob = -1, keep = false, nudged = '', nudge = -9, mx = -1, my = -1, up = false, gone = 0, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0
+  const clock = () => performance.now() / 1000, age = () => clock() - born
+  const names = () => [...coming().length ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
   const tab = () => names().includes(on) ? on : names()[0]
   const bill = (name: string) => short(name).length ? undefined : price(name)
   const items = () => (listed(0, false).find(t => t.name === tab())?.items ?? []).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))
     .sort((a, b) => save.cheap && (bill(a.name) ?? Infinity) - (bill(b.name) ?? Infinity) || 0)
-  const more = () => items().length > FIT, body = () => tab() === PREY ? prey.wide() : Math.min(FIT, items().length) * STEP + 8 + +more() * 18
   const spans = () => names().reduce<[string, number, number][]>((a, n) => [...a, [n, a.length ? a.at(-1)![1] + a.at(-1)![2] + 1 : X, width(n) + 10]], [])
-  const end = () => (spans().at(-1)?.[1] ?? X) + (spans().at(-1)?.[2] ?? 0), keys = () => save.quest > OPEN ? [end() + 4, end() + 21] : [-99, end() + 4]
+  const late = (i: number) => (i - +(names()[0] === PREY)) * POP, there = () => spans().filter((_, i) => names()[i] === PREY || age() >= late(i))
+  const end = (list = spans()) => (list.at(-1)?.[1] ?? X) + (list.at(-1)?.[2] ?? 0), opt = () => end(there()) + 4
+  const more = () => items().length > FIT, body = () => Math.max(end() + 19 - X, tab() === PREY ? prey.wide() : Math.min(FIT, items().length) * STEP + 8 + +more() * 18)
   const inY = (y: number, top: number, tall: number) => y >= top && y < top + tall, left = () => X + 4 + +more() * 9
   const slot = (x: number, y: number) => tab() !== PREY && inY(y, BY, BODY) && x >= left() && (x - left()) / STEP < Math.min(FIT, items().length) ? from + ((x - left()) / STEP | 0) : -1
-  const clock = () => performance.now() / 1000, open = () => (!save.loose || up) && names().length > 0
+  const open = () => (!save.loose || up) && names().length > 0, tall = () => lair ? 38 : 22, wide = () => lair ? MW : width(KEEP) + 30, px = () => Math.min(opt(), W - wide() - 4), py = () => TY - tall() - 2
   return {
     balk: prey.balk,
     cast: acts.cast,
@@ -54,25 +59,25 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       if (!names().length) return false
       if (save.loose && !up) return up = inY(y, H - 10, 10) && x >= X && x < X + 40
       const skill = acts.hover(x, y)
-      gone = save.loose && !(x >= X - 8 && x < X + body() + acts.wide() + 16 && y >= TY - (menu ? 30 : 8)) ? gone || performance.now() : 0
-      over = inY(y, TY, 15) ? spans().find(([, sx, w]) => x >= sx && x < sx + w)?.[0] ?? (keys().some(k => x >= k && x < k + 15) ? 'key' : '') : ''
+      gone = save.loose && !(x >= X - 8 && x < X + body() + acts.wide() + 16 && y >= TY - (menu ? tall() + 10 : 8)) ? gone || performance.now() : 0
+      over = inY(y, TY, 15) ? spans().find(([, sx, w]) => x >= sx && x < sx + w)?.[0] ?? (x >= opt() && x < opt() + 15 ? 'key' : '') : ''
       if (over && over !== tabbed) sound('hover')
-      knob = menu ? pick.at(x, y) : -1
-      if (tab() === PREY) return (prey.hover(x, y) && !(gone = 0)) || skill || !!over
+      knob = menu && lair ? pick.at(x, y) : -1
+      keep = menu && x >= px() + 7 && x < px() + 26 + width(KEEP) && inY(y, py() + tall() - 16, 13)
+      if (tab() === PREY) return (prey.hover(x, y) && !(gone = 0)) || skill || !!over || keep
       hot = slot(x, y)
       if (hot >= 0 && hot !== was) sound('tap')
-      return skill || !!over || menu && pick.live(knob) || hot >= 0 && afford(bill(items()[hot].name))
+      return skill || !!over || keep || menu && pick.live(knob) || hot >= 0 && afford(bill(items()[hot].name))
     },
     click(x: number, y: number, b: number) {
-      if (!names().length) return false
       if (!open()) return false
       if (acts.click(x, y, b)) return true
+      if (keep) return save.loose = !save.loose, up = true, store(), true
       if (menu && pick.live(knob)) return pick.flip(knob), from = 0, true
-      const was = menu, [opts, fold] = keys(), it = items()[hot]
+      const was = menu, it = items()[hot]
       menu = false
-      if (inY(y, TY, 15) && x >= opts && x < opts + 15) return menu = !was, pick = sorter(Math.min(opts, W - MW - 4) + 7, Math.min(opts, W - MW - 4) + MW - 7, TY - 19), true
-      if (inY(y, TY, 15) && x >= fold && x < fold + 15) return save.loose = !save.loose, up = true, store(), true
-      if (over && over !== 'key') return [on, from] = [over, 0], true
+      if (over === 'key') return menu = !was, pick = sorter(px() + 7, px() + MW - 7, py() + 5), true
+      if (over) return [on, from] = [over, 0], true
       if (tab() === PREY) return prey.click(x, y)
       if (!it) return inY(y, BY, BODY) && x >= X && x < X + body()
       const c = bill(it.name)
@@ -82,23 +87,27 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       return true
     },
     draw(g: Ctx, sim: Sim) {
-      if (!names().length) return
       acts.watch(sim)
+      if (save.quest <= OPEN) lair = false
+      else if (!lair && (last !== OPEN || since() >= 0)) [lair, born, popped] = [true, last === OPEN ? clock() : -9, 0]
+      if (lair || save.quest <= OPEN) last = save.quest
+      if (!names().length) return
       if (gone && performance.now() - gone > 350) [up, gone, menu] = [false, 0, false]
       if (!open()) return panel(g, X, H - 10, 40, 14, UI.line, UI.panel), tri(g, X + 18, H - 7, 2)
-      const [opts, fold] = keys(), list = items(), w = body()
+      const list = items(), w = body(), u = age()
       from = Math.max(0, Math.min(from, list.length - FIT))
-      for (const [n, sx, sw] of spans()) {
-        box(g, sx, TY, sw, 15, n === tab() ? UI.gold : n === over ? UI.border : UI.line, UI.panel)
-        text(g, n, sx + 5, TY + 11, n === tab() ? UI.gold : n === over ? UI.text : UI.dim)
-      }
-      if (opts > 0) {
-        box(g, opts, TY, 15, 15, menu ? UI.gold : UI.line, UI.panel)
-        g.fillStyle = menu ? UI.gold : UI.text
-        for (const dy of [4, 7, 10]) g.fillRect(opts + 4, TY + dy, 7, 1)
-      }
-      box(g, fold, TY, 15, 15, save.loose ? UI.line : UI.gold, UI.panel)
-      icon(g, 'lock', fold + 4, TY + 4, save.loose ? UI.faint : UI.gold)
+      for (; popped < Math.min(names().length - +(names()[0] === PREY), u / POP + 1 | 0); popped++) sound('cork')
+      spans().forEach(([n, sx, sw], i) => {
+        const v = n === PREY ? 1 : clamp((u - late(i)) / RISE), dy = Math.round((v - 1) * 5), lit = n === tab() || n !== PREY && u < GLOW
+        if (v <= 0) return
+        g.globalAlpha = v
+        box(g, sx, TY + dy, sw, 15, lit ? UI.gold : n === over ? UI.border : UI.line, UI.panel)
+        text(g, n, sx + 5, TY + 11 + dy, lit ? UI.gold : n === over ? UI.text : UI.dim)
+        g.globalAlpha = 1
+      })
+      box(g, opt(), TY, 15, 15, menu ? UI.gold : over === 'key' ? UI.border : UI.line, UI.panel)
+      g.fillStyle = menu ? UI.gold : UI.text
+      for (const dy of [4, 7, 10]) g.fillRect(opt() + 4, TY + dy, 7, 1)
       panel(g, X, BY, w, BODY + 6, UI.border, UI.night)
       if (tab() === PREY) prey.draw(g, X, BY)
       else list.slice(from, from + FIT).forEach((it, j) => {
@@ -117,15 +126,23 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       acts.draw(g, sim, X + w + 6, BY)
     },
     tips(g: Ctx) {
+      const u = age(), right = X + body() + acts.wide() + 10, it = items()[hot], c = it && bill(it.name)
       acts.over(g)
       if (!open()) return
-      if (over === 'key' && mx >= keys()[1]) note(g, [save.loose ? 'Hides when the pointer leaves' : 'Locked open'], keys()[1], TY - 4, false, true)
-      const it = items()[hot], c = it && bill(it.name)
+      if (u < DIM) {
+        g.globalAlpha = clamp(Math.min(u / .4, (DIM - u) / .5)) * SEE
+        g.fillStyle = UI.night
+        for (const [x, y, w, h] of [[0, 0, W, TY - 6], [0, TY - 6, X - 4, H], [right, TY - 6, W, H]]) g.fillRect(x, y, w, h)
+        g.globalAlpha = 1
+      }
       if (tab() === PREY) prey.over(g)
       else if (it) upgradeCard(g, it, tab() === 'Anatomy', left() + (hot - from) * STEP + 14, TY - 4, c, afford(c), SPECIAL.includes(it.name) ? AWAY : short(it.name).length ? needs(it.name) : '')
       if (!menu) return
-      panel(g, Math.min(keys()[0], W - MW - 4), TY - 24, MW, 22, UI.faint, UI.panel)
-      pick.draw(g, knob)
+      panel(g, px(), py(), wide(), tall(), UI.faint, UI.panel)
+      if (lair) pick.draw(g, knob)
+      frame(g, px() + 7, py() + tall() - 16, 11, 11, keep)
+      if (!save.loose) icon(g, 'tick', px() + 9, py() + tall() - 13, UI.text)
+      text(g, KEEP, px() + 22, py() + tall() - 7, keep ? UI.gold : save.loose ? UI.dim : UI.text)
     },
   }
 }
