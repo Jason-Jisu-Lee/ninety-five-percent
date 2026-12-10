@@ -23,8 +23,10 @@ export function skills() {
     aim = !aim
     sound('tap')
   }
+  const watch = (now: Sim) => void (now !== sim && ([sim, aim] = [now, false]))
   return {
     cast,
+    watch,
     wide: () => has() ? SIZE + 12 : 0,
     cancel() {
       const was = aim
@@ -48,7 +50,7 @@ export function skills() {
       return true
     },
     draw(g: Ctx, now: Sim, x: number, y: number) {
-      if (now !== sim) [sim, aim] = [now, false]
+      watch(now)
       if (!has()) return void (aim = false)
       const part = wait() / MIST.cool
       ;[x0, y0] = [x + 6, y + 6]

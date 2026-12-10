@@ -2,7 +2,7 @@ import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
 import { between } from '../../core/math/between'
 import { boon } from '../../core/save/boon'
-import { own, progress, save } from '../../core/save/save'
+import { grow, own, progress, save } from '../../core/save/save'
 import { prize } from '../../core/save/trophy'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, EXTRA, FIGHT, FRENZY, PAY, ROOM } from '../../data/dragonfly/fight'
@@ -31,16 +31,16 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
     s.rage = t + own('frenzy') * FRENZY.time
     s.health = Math.min(s.cap, s.health + own('rush'))
   }
-  const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0, first = own('first') && !herd.firsts.has(h.kind)
-  herd.firsts.add(h.kind)
+  const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0
   const gain = prize(h.kind), rot = !bit || h.bleed > 0
   save.tally[h.kind] = (save.tally[h.kind] ?? 0) + 1
-  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * (first ? 2 : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.mist ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * (h.rare?.pay ?? 1) * boon() * PAY.wanted ** (+(h === herd.mark || h === herd.kept) * own('wanted'))).toFixed(2)
+  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? 2 : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.mist ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * (h.rare?.pay ?? 1) * boon() * PAY.wanted ** (+(h === herd.mark || h === herd.kept) * own('wanted'))).toFixed(2)
   save.blood += pay
   save.earned += pay
   save.haul += pay
   save.best = Math.max(save.best, save.haul)
   save.caught[h.kind] = (save.caught[h.kind] ?? 0) + 1
+  if (save.caught[h.kind] === 1) grow()
   fx.hit(x, y, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)
   if (h.rare === RARE.kinds[0] && h.kind === RARE.first) progress('giant')

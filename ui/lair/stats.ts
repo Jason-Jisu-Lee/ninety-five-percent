@@ -27,7 +27,7 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
   ['Armor', 'armor', v => v, '', 'Damage blocked per attack'],
   ['Dodge', 'dodge', v => Math.round(v * 100), '%', 'Chance to dodge an attack'],
 ]
-export const rows = () => ALL.filter(r => (!QUIET.includes(r[1]) || STAT[r[1]] > BASE[r[1]]) && (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before('marsh')))
+export const rows = () => ALL.filter(r => (!QUIET.includes(r[1]) || STAT[r[1]] > BASE[r[1]]) && (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before('mayfly')))
 export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
 
 export function stats(x: number, y: number) {
