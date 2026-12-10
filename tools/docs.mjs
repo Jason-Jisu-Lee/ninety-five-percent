@@ -45,9 +45,9 @@ function lair(file) {
   let side = '', tab = null, tier = 0, rows = 0
   const add = (line, name, text = '', price = '') => {
     if (!tab || !name) throw bad(line, 'must sit under a category and start with the name of the upgrade')
-    const cost = price && !none.test(price) ? price.split(',').map(n => +n) : []
+    const more = price.match(/^(\d+) x([\d.]+)$/), cost = more ? [+more[1]] : price && !none.test(price) ? price.split(',').map(n => +n) : []
     if (cost.some(n => !(n > 0))) throw bad(line, 'needs its prices as numbers with commas between them')
-    tab.items.push({ name, text, off: none.test(price), tier, cost })
+    tab.items.push({ name, text, off: none.test(price), tier, cost, grow: more ? +more[2] : 0 })
   }
   for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const line = raw.replace(/^[#>-]+ +/, '').trim(), cells = line.split('|').slice(1, -1).map(c => c.trim())

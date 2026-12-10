@@ -1,13 +1,13 @@
 import { FIGHT } from '../../data/dragonfly/fight'
 import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
-import { ALSO, AREAS, FLAT, KINDS, UPGRADES } from '../../data/lair/upgrades'
+import { ALSO, AREAS, cost, FLAT, KINDS, UPGRADES } from '../../data/lair/upgrades'
 import { ADAPT, rise } from '../../data/game/adapt'
 import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
-  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, all: false, loose: false,
+  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, all: false, keep: false,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
   known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0, slain: [] as number[],
 })
@@ -30,7 +30,7 @@ const purse = () => Math.round(save.blood)
 export const afford = (cost = Infinity) => purse() >= cost
 export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost), bought: save.bought + 1 })
 export const level = (name: string) => save.levels[name] ?? 0
-export const price = (name = '') => UPGRADES[name]?.[2][level(name)]
+export const price = (name = '') => cost(name, level(name))
 const per = (name: string) => AREAS.includes(name) ? save.far : KINDS.includes(name) ? Object.keys(save.caught).length : 1
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * per(name) * (SHARE.includes(UPGRADES[name][0]) && !FLAT.includes(name) ? BASE[UPGRADES[name][0]] : 1) : 0
 export const extra = (name: string) => ALSO[name][1] * per(name) * (SHARE.includes(ALSO[name][0]) ? BASE[ALSO[name][0]] : 1)

@@ -30,7 +30,7 @@ export const SLOTS = [X, TY, 170, H - TY]
 
 export function shopBar(buy: () => void, learned: (name: string) => void) {
   const prey = preyRow(buy, TY), acts = skills()
-  let on = PREY, from = 0, hot = -1, over = '', menu = false, pick = sorter(0, 0, 0), knob = -1, keep = false, nudged = '', nudge = -9, mx = -1, my = -1, up = false, gone = 0, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0
+  let on = PREY, from = 0, hot = -1, over = '', menu = false, pick = sorter(0, 0, 0), knob = -1, keep = false, nudged = '', nudge = -9, mx = -1, my = -1, up = true, been = false, gone = 0, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0
   const clock = () => performance.now() / 1000, age = () => clock() - born
   const names = () => [...coming().length ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
   const tab = () => names().includes(on) ? on : names()[0]
@@ -40,10 +40,10 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
   const spans = () => names().reduce<[string, number, number][]>((a, n) => [...a, [n, a.length ? a.at(-1)![1] + a.at(-1)![2] + 1 : X, width(n) + 10]], [])
   const late = (i: number) => (i - +(names()[0] === PREY)) * POP, there = () => spans().filter((_, i) => names()[i] === PREY || age() >= late(i))
   const end = (list = spans()) => (list.at(-1)?.[1] ?? X) + (list.at(-1)?.[2] ?? 0), opt = () => end(there()) + 4
-  const more = () => items().length > FIT, body = () => Math.max(end() + 19 - X, tab() === PREY ? prey.wide() : Math.min(FIT, items().length) * STEP + 8 + +more() * 18)
+  const more = () => items().length > FIT, body = () => Math.max(end() + 36 - X, tab() === PREY ? prey.wide() : Math.min(FIT, items().length) * STEP + 8 + +more() * 18)
   const inY = (y: number, top: number, tall: number) => y >= top && y < top + tall, left = () => X + 4 + +more() * 9
   const slot = (x: number, y: number) => tab() !== PREY && inY(y, BY, BODY) && x >= left() && (x - left()) / STEP < Math.min(FIT, items().length) ? from + ((x - left()) / STEP | 0) : -1
-  const open = () => (!save.loose || up) && names().length > 0, tall = () => lair ? 38 : 22, wide = () => lair ? MW : width(KEEP) + 30, px = () => Math.min(opt(), W - wide() - 4), py = () => TY - tall() - 2
+  const open = () => up && names().length > 0, tall = () => lair ? 38 : 22, wide = () => lair ? MW : width(KEEP) + 30, px = () => Math.min(opt(), W - wide() - 4), py = () => TY - tall() - 2
   return {
     balk: prey.balk,
     cast: acts.cast,
@@ -57,10 +57,11 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       const was = hot, tabbed = over
       ;[mx, my, hot, over] = [x, y, -1, '']
       if (!names().length) return false
-      if (save.loose && !up) return up = inY(y, H - 10, 10) && x >= X && x < X + 40
-      const skill = acts.hover(x, y)
-      gone = save.loose && !(x >= X - 8 && x < X + body() + acts.wide() + 16 && y >= TY - (menu ? tall() + 10 : 8)) ? gone || performance.now() : 0
-      over = inY(y, TY, 15) ? spans().find(([, sx, w]) => x >= sx && x < sx + w)?.[0] ?? (x >= opt() && x < opt() + 15 ? 'key' : '') : ''
+      if (!up) return up = inY(y, H - 10, 10) && x >= X && x < X + 40
+      const skill = acts.hover(x, y), near = x >= X - 8 && x < X + body() + acts.wide() + 16 && y >= TY - (menu ? tall() + 10 : 8)
+      been ||= near
+      gone = !save.keep && been && !near ? gone || performance.now() : 0
+      over = inY(y, TY, 15) ? spans().find(([, sx, w]) => x >= sx && x < sx + w)?.[0] ?? (x >= opt() && x < opt() + 15 ? 'key' : x >= opt() + 17 && x < opt() + 32 ? 'fold' : '') : ''
       if (over && over !== tabbed) sound('hover')
       knob = menu && lair ? pick.at(x, y) : -1
       keep = menu && x >= px() + 7 && x < px() + 26 + width(KEEP) && inY(y, py() + tall() - 16, 13)
@@ -72,11 +73,12 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
     click(x: number, y: number, b: number) {
       if (!open()) return false
       if (acts.click(x, y, b)) return true
-      if (keep) return save.loose = !save.loose, up = true, store(), true
+      if (keep) return save.keep = !save.keep, store(), true
       if (menu && pick.live(knob)) return pick.flip(knob), from = 0, true
       const was = menu, it = items()[hot]
       menu = false
       if (over === 'key') return menu = !was, pick = sorter(px() + 7, px() + MW - 7, py() + 5), true
+      if (over === 'fold') return [up, been] = [false, true], true
       if (over) return [on, from] = [over, 0], true
       if (tab() === PREY) return prey.click(x, y)
       if (!it) return inY(y, BY, BODY) && x >= X && x < X + body()
@@ -89,7 +91,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
     draw(g: Ctx, sim: Sim) {
       acts.watch(sim)
       if (save.quest <= OPEN) lair = false
-      else if (!lair && (last !== OPEN || since() >= 0)) [lair, born, popped] = [true, last === OPEN ? clock() : -9, 0]
+      else if (!lair && (last !== OPEN || since() >= 0)) [lair, born, popped, up, been] = [true, last === OPEN ? clock() : -9, 0, up || last === OPEN, been && last !== OPEN]
       if (lair || save.quest <= OPEN) last = save.quest
       if (!names().length) return
       if (gone && performance.now() - gone > 350) [up, gone, menu] = [false, 0, false]
@@ -108,6 +110,8 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       box(g, opt(), TY, 15, 15, menu ? UI.gold : over === 'key' ? UI.border : UI.line, UI.panel)
       g.fillStyle = menu ? UI.gold : UI.text
       for (const dy of [4, 7, 10]) g.fillRect(opt() + 4, TY + dy, 7, 1)
+      box(g, opt() + 17, TY, 15, 15, over === 'fold' ? UI.border : UI.line, UI.panel)
+      tri(g, opt() + 22, TY + 6, 0)
       panel(g, X, BY, w, BODY + 6, UI.border, UI.night)
       if (tab() === PREY) prey.draw(g, X, BY)
       else list.slice(from, from + FIT).forEach((it, j) => {
@@ -141,8 +145,8 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       panel(g, px(), py(), wide(), tall(), UI.faint, UI.panel)
       if (lair) pick.draw(g, knob)
       frame(g, px() + 7, py() + tall() - 16, 11, 11, keep)
-      if (!save.loose) icon(g, 'tick', px() + 9, py() + tall() - 13, UI.text)
-      text(g, KEEP, px() + 22, py() + tall() - 7, keep ? UI.gold : save.loose ? UI.dim : UI.text)
+      if (save.keep) icon(g, 'tick', px() + 9, py() + tall() - 13, UI.text)
+      text(g, KEEP, px() + 22, py() + tall() - 7, keep ? UI.gold : save.keep ? UI.text : UI.dim)
     },
   }
 }

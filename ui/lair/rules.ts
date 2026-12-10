@@ -1,7 +1,7 @@
 import { level, save } from '../../core/save/save'
 import { ARMED, QUESTS } from '../../data/game/quests'
 import { AFTER, BEFORE, DEEP, FIRST, GROWN, ONCE, REQUIRES, WAVE } from '../../data/lair/open'
-import { UPGRADES } from '../../data/lair/upgrades'
+import { levels } from '../../data/lair/upgrades'
 import TABS from '../../data/lair/list.json'
 import { said } from '../quest/quest'
 
@@ -23,4 +23,4 @@ export const seen = (side: number, tab: string, it?: { name: string; tier: numbe
 const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
 export const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
 export const needs = (name: string) => far(name) ? ONCE[name][1] : `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`
-export const full = (name: string) => level(name) >= (UPGRADES[name]?.[2].length || Infinity)
+export const full = (name: string) => level(name) >= (levels(name) || Infinity)

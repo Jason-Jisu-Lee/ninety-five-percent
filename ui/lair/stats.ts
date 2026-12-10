@@ -6,7 +6,7 @@ import { FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { CM, DEG, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { BASE, QUIET, STAT, type Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
-import { ALSO, FLAT, UPGRADES } from '../../data/lair/upgrades'
+import { ALSO, FLAT, levels, UPGRADES } from '../../data/lair/upgrades'
 import { note } from '../parts/note'
 import { parts, sum } from '../text/sum'
 import { text, width } from '../text/text'
@@ -40,7 +40,7 @@ export function stats(x: number, y: number) {
       on = over >= 0 && mx >= x + WIDE - width(plain(over)) - 2
     },
     draw(g: Ctx, hot = '') {
-      const [stat, , cost] = UPGRADES[hot] ?? [], next = level(hot) < (cost?.length ?? 0), also = ALSO[hot]
+      const [stat] = UPGRADES[hot] ?? [], next = level(hot) < levels(hot), also = ALSO[hot]
       const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? extra(hot) : 0) : 0, speed = STAT.speed + add('speed')
       rows().forEach(([label, s, value, unit], i) => {
         const ry = y + 12 + i * 10, lit = s === stat || also?.[0] === s, base = value(BASE[s], BASE.speed), now = value(STAT[s] + add(s), speed)

@@ -14,7 +14,6 @@ import { GOALS } from '../../data/lair/open'
 import { DART, FIGHT } from '../../data/dragonfly/fight'
 import { NEWS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
-import { narrate } from '../../ui/hint/narrate'
 import { DUSK, RECALL } from '../../data/game/map'
 import { age, teach } from '../../ui/hint/life'
 import { unlocked } from '../../ui/hint/unlock'
@@ -44,7 +43,6 @@ function paint(g: Ctx, full: boolean) {
     if (G.bird > 0) shadow(g, G.bird)
     ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
     if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
-    if (G.bird > 0) narrate(g, G.bird)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
 }
