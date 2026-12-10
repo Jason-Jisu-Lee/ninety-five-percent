@@ -19,11 +19,10 @@ import { badge } from '../ui/parts/badge'
 import { disc } from '../ui/parts/disc'
 import { frame } from '../ui/parts/frame'
 import { icon, orb } from '../ui/parts/icons'
-import { box } from '../ui/parts/panel'
+import { box, panel } from '../ui/parts/panel'
 import { SPOT } from '../ui/recall/button'
 import { text, width } from '../ui/text/text'
 import { wrap } from '../ui/text/wrap'
-import { card as prey } from '../ui/wild/card'
 import { wear } from '../world/dragonfly/sprite/sheet'
 import { place } from '../world/place/place'
 
@@ -32,8 +31,8 @@ type Item = { name: string; text: string }
 Object.assign(save, { quest: 10, fed: true, blood: 1250, levels: { 'Sharp Jaws': 5, 'Long Wings': 3, 'Efficient Lungs': 2, Dart: 1, Ambush: 1 } })
 grow()
 
-const main = document.querySelector('main')!, CARD = 190, STEP = 28, FIT = 12, bar = nav([0, 0, 0, 0].map(() => () => {})), fly = wear(COLOR), live: [Ctx, number, number][] = []
-const CW = Math.max(62, ...WILD.flatMap(w => (w.kind ? [w.name] : ['Expansion:', w.name]).map(l => width(l) + 10))), CX = 90, BX = CX + CW * 2 + 10, BW = FIT * STEP + 26, TY = 304, BY = 318
+const main = document.querySelector('main')!, CARD = 190, STEP = 28, FIT = 18, bar = nav([0, 0, 0, 0].map(() => () => {})), fly = wear(COLOR), live: [Ctx, number, number][] = []
+const CW = Math.max(62, ...WILD.flatMap(w => (w.kind ? [w.name] : ['Expansion:', w.name]).map(l => width(l) + 10))), BX = 90, BW = FIT * STEP + 26, TY = 304, BY = 318
 const TABS = list.filter(c => c.side === 'Lair').map(c => ({ name: c.name, items: c.items.filter(i => i.tier === 1 && !i.off) as Item[] }))
 const can = (it: Item) => (price(it.name) ?? Infinity) <= save.blood, owned = (it: Item) => price(it.name) === undefined
 const says = (it: Item) => fill(it.name, it.text).replace(/[{}]/g, '').replace(/^manual\. /, '').split('. ').flatMap(s => wrap(s.charAt(0).toUpperCase() + s.slice(1), CARD - 14))
@@ -75,7 +74,24 @@ function card(g: Ctx, it: Item, x: number, y: number) {
   else stats(x + 7, low - 6).draw(g, it.name)
 }
 
-function figure(title: string, note: string, k: number) {
+function side(g: Ctx, y: number, name: string, cost: number, can: boolean) {
+  const mid = CW >> 1, p = short(cost), end = mid + (width(p) + 8 >> 1)
+  panel(g, -10, y, CW + 10, 28, can ? UI.gold : UI.line, UI.night)
+  if (name) text(g, name, mid, y + 12, can ? UI.gold : UI.text, 'c')
+  else icon(g, 'lock', mid - 3, y + 5, UI.faint)
+  text(g, p, end, y + 24, can ? UI.text : UI.dim, 'r')
+  orb(g, end - width(p) - 5, y + 20, can ? '' : UI.dim)
+}
+
+function mist(g: Ctx, y: number) {
+  const w = width('Nectar Mist') + 10
+  panel(g, -10, y, w + 10, 28, UI.gold, UI.night)
+  badge(g, 'Nectar Mist', (w >> 1) - 6, y + 2)
+  text(g, '3', w - 4, y + 11, UI.text, 'r')
+  text(g, 'Nectar Mist', w >> 1, y + 24, UI.gold, 'c')
+}
+
+function figure(title: string, note: string, k: number, top: number) {
   const sec = main.appendChild(document.createElement('section'))
   sec.innerHTML = `<h2>${title}</h2><p>${note}</p>`
   const c = sec.appendChild(mk(W * k, H * k)), g = ctx(c)
@@ -96,8 +112,9 @@ function figure(title: string, note: string, k: number) {
   orb(g, W - 14 - width('+125'), 62, '', UI.panel)
   bar.draw(g, false, false)
   smooth(g)
-  prey(g, CX, CW, ['Ladybug'], 200, true, false)
-  prey(g, CX + CW + 4, CW, [], 350, false, false)
+  side(g, top, 'Ladybug', 200, true)
+  side(g, top + 32, '', 350, false)
+  mist(g, top + 64)
   disc(g, SPOT[0], SPOT[1], 16, UI.line)
   LAIR.forEach((row, j) => [...row].forEach((ch, i) => {
     if (ch === '.') return
@@ -125,7 +142,7 @@ function shop(g: Ctx, on: number, hot: Item | null, hide: boolean, from = 0, men
   if (from > 0) tri(g, BX + 4, BY + 16, -1)
   if (from + FIT < its.length) tri(g, BX + BW - 7, BY + 16, 1)
   seen.forEach((it, j) => slot(g, it, BX + 13 + j * STEP, BY + 4, it === hot))
-  if (hot) card(g, hot, Math.max(4, Math.min(W - CARD - 4, BX + 27 + seen.indexOf(hot) * STEP - 80)), TY - 4 - tall(hot))
+  if (hot) card(g, hot, Math.max(CW + 6, Math.min(W - CARD - 4, BX + 27 + seen.indexOf(hot) * STEP - 80)), TY - 4 - tall(hot))
   if (!menu) return
   const mw = 142, mx = BX + BW - mw, my = TY - 37, cost = width('Cost') + 10, order = width('Order') + 10
   pane(g, mx, my, mw, 35, UI.faint)
@@ -141,12 +158,9 @@ function shop(g: Ctx, on: number, hot: Item | null, hide: boolean, from = 0, men
   text(g, 'Hide Completed', mx + 22, my + 29, UI.gold)
 }
 
-shop(figure('<b>1</b>Anatomy', 'The prey cards sit at the left, beside the Lair button; the bar takes the rest of the bottom edge. Pointing at Strong Heart opens its card with the stat table.', 2), 0, HEART, true)
-shop(figure('<b>2</b>Instinct', 'Hide Completed is on from the start, so Dart and Ambush, already owned, are not in the row. Pointing at Auto Target plays its animation in the card.', 2), 1, AUTO, true)
-shop(figure('<b>3</b>Options and scrolling', 'The small button with three lines, right of the tabs, opens Sort and Hide Completed. Here Hide Completed was just turned off: the owned ones are back with a green tick, the row is longer than the bar, and it has been scrolled two icons to the right. The mouse wheel over the bar scrolls it; an arrow at an end of the bar means there is more that way, and a click on it scrolls too.', 2), 1, null, false, 2, true)
-const g = figure('<b>4</b>Hidden', 'The arrow button at the right end of the tabs hides the whole bar. A small arrow stays at the bottom edge to bring it back. Shown at 1x.', 1)
-pane(g, BX, 350, 40, 10)
-tri(g, BX + 18, 353, 2)
+shop(figure('<b>1</b>Middle of the left edge', 'The three cards hang off the left edge at mid height: the prey card you can buy, the next one, then Nectar Mist.', 2, 134), 0, HEART, true)
+shop(figure('<b>2</b>Low on the left edge', 'The same three cards just above the Lair button, so everything you click on the left is in one corner.', 2, 214), 1, AUTO, true)
+shop(figure('<b>3</b>High on the left edge', 'The same three cards under the lifeblood, next to the number they spend.', 2, 44), 0, null, true)
 
 function play() {
   for (const [to, x, y] of live) {
