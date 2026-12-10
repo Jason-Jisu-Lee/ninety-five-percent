@@ -43,7 +43,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   fx.hit(x, y, '+' + Math.round(pay), ORB['#'])
   progress(h.kind)
   if (h.rare === RARE.kinds[0] && h.kind === RARE.first) progress('giant')
-  if (h.rare) save.boon = +(save.boon * h.rare.gift).toFixed(4), grow(), fx.hit(x, y - 12, 'x' + h.rare.gift, h.rare.ink)
+  if (h.rare) save.boon = Math.min(RARE.cap, +(save.boon * h.rare.gift).toFixed(4)), grow(), fx.hit(x, y - 12, 'x' + h.rare.gift, h.rare.ink)
   if (bit && s.darted) progress('dart')
   s.prey.kill(h, t)
   crew.forEach(m => {
@@ -58,6 +58,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark || h === herd.kept, mult = +marked * own('lead') * EXTRA.mark + ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, k.power * (h.rare?.power ?? 1) - own('armor'))
   herd.bit ||= h === herd.mark
   const strike = () => {
+    if (herd.safe) return false
     const miss = Math.random() < own('dodge'), lost = miss ? 0 : hit
     s.riled = true
     s.health -= lost

@@ -2,6 +2,8 @@ import { hush } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
+import { ctx, mk, type Ctx } from '../../core/screen/canvas'
+import { H, W } from '../../data/look/screen'
 import { adapt } from '../../core/save/adapt'
 import { molting, shed } from '../../core/save/molt'
 import { level, own, progress, save, store } from '../../core/save/save'
@@ -19,9 +21,10 @@ import { unlocked } from '../../ui/hint/unlock'
 import { since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
+import { rise } from './evolve'
 import { summon } from './giant'
 import { input } from './input'
-import { depart, halt, layers, story, title, top, ui } from './menus'
+import { depart, halt, info, layers, story, title, top, ui } from './menus'
 import { ask, card, fate, herald, lair, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
@@ -30,22 +33,37 @@ import { place, settle, where } from '../place/place'
 import { unknown } from '../unknown/unknown'
 import { G } from './state'
 
-const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(() => ui.warn())
+const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(() => ui.warn()), was = ctx(mk(W, H))
+
+function paint(g: Ctx, full: boolean) {
+  const home = lair.shown()
+  if (home && !lair.viewing()) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
+  else render(g, run.sim, G.clock, full && G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
+  if (G.fade > 0) title.draw(g, G.fade)
+  else if (!home && full) {
+    if (G.bird > 0) shadow(g, G.bird)
+    ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
+    if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
+    if (G.bird > 0) narrate(g, G.bird)
+    if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
+  }
+}
 
 export const stage1: Scene = {
   enter: () => (settle(), restart(false, true)),
   update(dt) {
     tick(dt)
-    if (halt()) card.close(), self.close()
+    if (halt()) card.close(), self.close(), info.close()
     story.update(dt)
     fate.update(dt)
     omen.update(dt)
+    rise.update(dt)
     if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
     const { sim } = run, peek = lair.viewing(), still = sim.away || lair.shown() && !peek
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
-    if (fate.on() || omen.on()) return save.time += dt, sim.idle(dt, G.clock += dt)
+    if (fate.on() || omen.on() || rise.dark()) return save.time += dt, sim.idle(dt, G.clock += dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
@@ -91,17 +109,10 @@ export const stage1: Scene = {
     store()
   },
   draw(g) {
-    const home = lair.shown()
-    if (home && !lair.viewing()) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
-    else render(g, run.sim, G.clock, G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
-    if (G.fade > 0) title.draw(g, G.fade)
-    else if (!home) {
-      if (G.bird > 0) shadow(g, G.bird)
-      ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
-      if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
-      if (G.bird > 0) narrate(g, G.bird)
-      if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
-    }
+    const see = rise.hud()
+    paint(g, see >= 1)
+    if (see > 0 && see < 1) paint(was, true), g.globalAlpha = see, g.drawImage(was.canvas, 0, 0), g.globalAlpha = 1
+    rise.draw(g)
     story.draw(g)
     for (let i = layers.length; i--;) layers[i].draw(g)
     fate.draw(g)
@@ -112,7 +123,7 @@ export const stage1: Scene = {
     const dark = shade.n
     shade.n = 0
     if (G.fade > 0) title.over(g, k, G.fade, dark)
-    glow(g, k, lair.shown() ? 0 : G.fade > 0 ? G.fade : 1, dark)
+    glow(g, k, lair.shown() ? 0 : G.fade > 0 ? G.fade : rise.hud(), dark)
     reveal(g, k)
   },
   ...input,

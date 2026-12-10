@@ -1,6 +1,7 @@
 import { toggle } from '../../audio/player/music'
 import type { Scene } from '../../core/loop/scene'
 import { progress } from '../../core/save/save'
+import { rise } from './evolve'
 import { opts, story, title, top, ui } from './menus'
 import { attack, fate, inspect, lair, omen, self } from './notices'
 import { bound, skip } from './opening'
@@ -16,7 +17,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   hover(x, y) {
     const was = G.hot
     G.me = null
-    if (story.on() || fate.on() || omen.on() || bound()) return false
+    if (story.on() || fate.on() || omen.on() || rise.on() || bound()) return false
     if (top()) return top()!.hover(x, y)
     if (G.fade > 0) return title.hover(x, y)
     G.hot = null
@@ -28,6 +29,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   click(x, y, b) {
     if (story.on()) return void (DEV && story.next())
     if (omen.on()) return void (DEV && omen.next())
+    if (rise.on()) return void (DEV && rise.next())
     if (fate.on() || bound()) return
     if (top()) return top()!.click(x, y)
     if (G.fade > 0) return void title.click(x, y)
@@ -38,6 +40,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
   key(k) {
     if (story.on()) return DEV && (k === 'Escape' ? story.skip() : story.next()), true
     if (omen.on()) return DEV && omen.next(), true
+    if (rise.on()) return DEV && rise.next(), true
     if (fate.on()) return true
     if (bound()) return DEV && k === 'Escape' && skip(), true
     if (top()) return top()!.key(k)

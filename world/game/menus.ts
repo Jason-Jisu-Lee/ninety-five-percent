@@ -8,9 +8,11 @@ import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
 import { slotPick } from '../../ui/front/slots'
 import { hud } from '../../ui/hud/hud'
+import { infoBox } from '../../ui/info/box'
 import { settings } from '../../ui/settings/settings'
 import { where } from '../place/place'
 import { tools } from './dev'
+import { rise } from './evolve'
 import { ask, card, herald, lair, molt, rare, self } from './notices'
 import { restart, run } from './run'
 import { load } from './slots'
@@ -47,8 +49,9 @@ export const opts = settings(leave, () => {
   G.fade = 1
   run.paused = false
 })
-export const layers = [ask, rare, saves, lair, molt, card, self, opts], top = () => layers.find(l => l.shown())
-export const halt = () => layers.some(l => l !== card && l !== self && l.shown() && !(l === lair && lair.viewing()))
+export const info = infoBox((x, y) => !ui.icon(x, y))
+export const layers = [ask, rare, saves, lair, molt, card, self, info, opts], top = () => layers.find(l => l.shown())
+export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
 const flee = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 const FIRST = 'This will reset the run. Continue?'
 export const depart = () => save.fed ? flee() : ask.open([FIRST], [["Let's go!", flee], ["I'll stay a bit longer", () => {}]])
@@ -59,7 +62,16 @@ export const ui = hud(() => {
   if (barred(w)) return void sound('tired')
   if (lacks(w) && afford(w?.cost)) return void (sound('tired'), ui.balk())
   grow()
-}, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => (run.sim.truce(), molt.open()))
+}, tools, () => void (save.fed && !run.sim.away && lair.open(0, undefined, true)), () => (run.sim.truce(), molt.open()), info.open, info.shown, evolve)
+
+function evolve() {
+  if (run.sim.away) return
+  for (const l of [card, self, info]) l.close()
+  run.paused = false
+  G.cast = -1
+  run.sim.herd.safe = true
+  rise.begin()
+}
 
 function grow() {
   const w = run.sim.away ? undefined : unlock()

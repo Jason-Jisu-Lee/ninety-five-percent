@@ -12,6 +12,7 @@ import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
 import { cools } from '../cool/cool'
 import { demoButton } from '../demo/button'
+import { evolveButton } from '../evolve/button'
 import { devConsole, type Tool } from '../dev/console'
 import { recallButton, SPOT } from '../recall/button'
 import { mistCard } from '../mist/card'
@@ -29,14 +30,15 @@ import { picker } from '../track/picker'
 import { nextWild } from '../wild/next'
 import { now } from '../track/track'
 
-const GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
+const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], peek: () => void, molt: () => void) {
-  const bar = nav([toggle, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(W - 73), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), parts = [levels, songs, bar, home, demo, wild, fill, cd], change = gain(), mist = mistCard()
+export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], peek: () => void, molt: () => void, about: () => void, reading: () => boolean, evolve: () => void) {
+  const bar = nav([about, toggle, pause, options]), levels = soundBox((x, y) => bar.at(x, y) === 1), songs = picker(TRACK), home = recallButton(recall, stay, peek), dev = devConsole(tools), wild = nextWild(buy), fill = meter(molt), cd = cools(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, wild, fill, cd], change = gain(), mist = mistCard()
   let exact = false, out = false
-  const live = (p: typeof parts[number]) => p === home ? age() >= 0 : p !== demo || demo.on()
+  const live = (p: typeof parts[number]) => p === home ? age() >= 0 : p === evo ? evo.on() : p !== demo || demo.on()
   return {
     balk: wild.balk,
+    icon: bar.at,
     cancel: () => mist.cancel(),
     warn: dread.begin,
     hover(x: number, y: number) {
@@ -62,10 +64,11 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       if (sim) mist.draw(g, sim)
       fill.draw(g)
       look(g)
-      bar.draw(g, paused, silent())
-      now(g, W - 73)
+      bar.draw(g, paused, silent(), reading())
+      now(g, TRACK)
       if (out) pop(g, u, home.draw, SPOT)
       if (demo.on()) demo.draw(g)
+      if (evo.on()) evo.draw(g)
       songs.draw(g)
       levels.draw(g)
       if (exact) note(g, ['Lifeblood'], edge + 6, 6)

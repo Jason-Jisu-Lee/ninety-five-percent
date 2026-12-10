@@ -5,7 +5,7 @@ type Part = [draw: (g: Ctx) => void, line?: number]
 
 const TAU = Math.PI * 2
 
-export const spot = { x: 0, y: 0, n: 0, hot: -1, muted: false }
+export const P = 21, spot = { x: 0, y: 0, n: 0, hot: -1, muted: false, lit: false }
 
 function ink(g: Ctx, col: string, parts: Part[]) {
   g.lineCap = g.lineJoin = 'round'
@@ -41,9 +41,16 @@ const note = (x: number, y: number): Part[] => [
   }, 1.25],
 ]
 
+const about = (x: number, y: number): Part[] => [
+  [g => g.arc(x + 8.5, y + 8.5, 5.9, 0, TAU), 1.25],
+  [g => g.arc(x + 8.5, y + 5.7, .95, 0, TAU)],
+  line(x + 8.5, y + 8.3, x + 8.5, y + 11.6, 1.5),
+]
+
 export function smooth(g: Ctx) {
-  const { x, y, n, hot, muted } = spot, col = (i: number) => i === hot ? UI.accent : UI.text
-  ink(g, col(0), note(x, y))
-  if (muted) ink(g, col(0), [line(x + 3.3, y + 3.3, x + 13.7, y + 13.7, 1.4)])
-  if (n > 2) ink(g, col(2), [cog(x + 42, y)])
+  const { x, y, n, hot, muted, lit } = spot, i = +(n > 3), at = x + i * P, col = (j: number) => j === hot ? UI.accent : UI.text
+  if (i) ink(g, lit ? UI.gold : col(0), about(x, y))
+  ink(g, col(i), note(at, y))
+  if (muted) ink(g, col(i), [line(at + 3.3, y + 3.3, at + 13.7, y + 13.7, 1.4)])
+  if (n > 2) ink(g, col(n - 1), [cog(at + 42, y)])
 }
