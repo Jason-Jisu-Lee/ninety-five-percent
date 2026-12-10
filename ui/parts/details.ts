@@ -11,7 +11,7 @@ import { panel } from './panel'
 export type Details = { name: string; col: string; about: string; rows: [string, string, string?, Part[]?, string?][]; skills: [string, string][] }
 
 export const DW = 200, ORB_ROW = '*'
-const IN = 12, SEE = .84, GAP = 12, MIN = 96, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
+const IN = 12, SEE = .84, GAP = 12, MIN = 150, ROOM = 23, APART = 22, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
   const w = Math.max(...lines.map(width)) + 10, left = Math.round(Math.min(x, W - w - 2)), top = Math.round(y)
@@ -20,8 +20,8 @@ function tip(g: Ctx, lines: string[], x: number, y: number) {
 }
 
 export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => number[], mx: number, my: number) {
-  const about = d.about ? lines(d.about, DW - IN * 2) : [], words: [string, string, number, number][] = [], title = width(d.name) * 2 + IN + 20 <= DW ? width(d.name) * 2 : width(d.name)
-  const w = Math.min(DW, Math.max(MIN, title + 20 + IN, IN * 2 + Math.max(0, ...about.map(width), ...d.rows.map(([n, v]) => (n === ORB_ROW ? 8 : width(n)) + 18 + width(v)), Math.min(DW - IN * 2, d.skills.reduce((s, [n]) => s + width(n) + GAP, -GAP)))))
+  const about = d.about ? lines(d.about, DW - IN * 2) : [], words: [string, string, number, number][] = [], title = width(d.name) * 2 + IN + ROOM <= DW ? width(d.name) * 2 : width(d.name)
+  const w = Math.min(DW, Math.max(MIN, title + ROOM + IN, IN * 2 + Math.max(0, ...about.map(width), Math.max(0, ...d.rows.map(([n]) => n === ORB_ROW ? 8 : width(n))) + APART + Math.max(0, ...d.rows.map(r => width(r[1]))), Math.min(DW - IN * 2, d.skills.reduce((s, [n]) => s + width(n) + GAP, -GAP)))))
   let wx = 0, wy = 0
   for (const [n, say] of d.skills) {
     if (wx && wx + width(n) > w - IN * 2) [wx, wy] = [0, wy + GAP]
@@ -34,7 +34,7 @@ export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => 
   g.globalAlpha = SEE
   g.drawImage(sheet.canvas, 0, 0, w, tall, x, top, w, tall)
   g.globalAlpha = 1
-  const big = width(d.name) * 2 <= w - IN - 20
+  const big = width(d.name) * 2 <= w - IN - ROOM
   text(g, d.name, x + IN, top + (big ? 24 : 21), d.col, undefined, undefined, big ? 2 : 1)
   let y = top + 43, hover: [string[], number, number] | null = null
   const rule = () => {
