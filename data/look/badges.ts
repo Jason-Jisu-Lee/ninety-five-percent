@@ -13,8 +13,6 @@ const SMALL = ['', '', '', '.....rrr.....', '....rprrr....', '...rprrrrr...', '.
 const LARGE = ['', '....rrrrr....', '..rrrrrrrrr..', '.rrrpprrrrrr.', '.rrpprrrrrrr.', 'rrrprrrrrrrrr', 'rrrrrrrrrrrrr', 'rrrrrrrrrrrrr', '.rrrrrrrrddr.', '.rrrrrrrddrr.', '..rrrrrrrrr..', '....rrrrr....']
 const BEAD = ['', '', '....rrrrr....', '...rrrrrrr...', '..rrprrrrrr..', '..rprrrrrrr..', '..rrrrrrrrr..', '..rrrrrrdrr..', '..rrrrrddrr..', '...rrrrrrr...', '....rrrrr....']
 const DART = ['', '', '', '....####..#..', '..........##.', '.#######..###', '..........##.', '....####..#..']
-const LOW = ['', '', '', '', '......#......', '.....###.....', '....##.##....', '...##...##...', '..##.....##..']
-const MID = ['', '', '......#......', '.....###.....', '....##.##....', '...##.#.##...', '..##.###.##..', '....##.##....', '...##...##...', '..##.....##..']
 const MARKS = ['###.......###', '#...........#', '#...........#', '', '.....ooo.....', '.....o#o.....', '.....ooo.....', '', '#...........#', '#...........#', '###.......###']
 const tint = (art: string[], to: string) => art.map(r => r.replaceAll('#', to))
 const gold = (art: string[]) => art.map(r => r.replace(/[#orpd]/g, c => ({ '#': 'g', o: 'k', r: 'g', p: '#', d: 'k' })[c]!))
@@ -72,10 +70,6 @@ export const BADGES: Record<string, string[]> = {
   'Nectar Mist Spray': MIST_ART.map(row => row.replaceAll('g', 'b')),
   Abundance: ['..........g..', '.........ggg.', '..#.#.....g..', '...o.........', '##.o.##......', '###o###......', '.##o##...#.#.', '..#.#.....o..', '........##o##', '........##o##', '.........#.#.'],
   'Ghost Prey': ['.....v...v...', '..v.....v....', '.....vvv.....', '....vvvvv....', '..v.vuvuv.v..', '.v..vvvvv..v.', '..v.vuvuv.v..', '....vvvvv....', '.....vvv.....', '......v......'],
-  'Low Tier Pond Prey': LOW,
-  'Mid Tier Pond Prey': MID,
-  'High Tier Pond Prey': ['......g......', '.....ggg.....', '....gg.gg....', '...gg.g.gg...', '..gg.ggg.gg..', '....gg.gg....', '...gg.g.gg...', '..gg.ggg.gg..', '....gg.gg....', '...gg...gg...', '..gg.....gg..'],
-  'Prey Call': ['......g......', '.....ggg.....', '....gg.gg....', '...gg.e.gg...', '..gg.eee.gg..', '....ee.ee....', '...ee.e.ee...', '..ee.eee.ee..', '....ee.ee....', '...ee...ee...', '..ee.....ee..'],
   'Calm Water': ['.......yy....', '......yy.....', '.....yyyy....', '.......yy....', '......yy.....', '.....y.......', '', '', '.ccc....ccc..', 'c...cccc...cc', '', '..ttt....ttt.', 'tt...tttt...t'],
   Migration: ['', '....#####....', '...#.....#...', '..#.......#..', '..#.......#..', '..#.....#####', '..#......###.', '..#.......#..', '', '.kkk.....kkk.', 'kkkkk.t.kkkkk', 'kkkkktttkkkkk'],
 }

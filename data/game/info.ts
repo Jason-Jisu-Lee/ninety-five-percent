@@ -31,7 +31,7 @@ export const INFO: Page[] = [
     ['Instinct', ['Abilities, such as {Dart} and {Auto Target}']],
     ['Swarm', ['More Dragonflies and teamwork upgrades']],
     ['Appetite', ['More {LB} from kills']],
-    ['Wildlife', ['Permanent prey unlocks and more prey']],
+    ['Wildlife', ['More prey and area bonuses']],
     ['', ['Hold the Lair button to return and buy', 'Click it to look without ending the run', 'Some objectives expand the Lair with more upgrades']],
   ]],
   ['Lifeblood', '', [

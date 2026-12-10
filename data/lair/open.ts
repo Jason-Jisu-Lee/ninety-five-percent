@@ -7,11 +7,11 @@ export const AFTER: Record<string, string> = {
 export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Ambush'] }
 export const REQUIRES: Record<string, string[]> = {
   Dragonfly: ['Auto Target', 'Auto Dart'], 'Sharper Jaws': ['Sharp Jaws'], 'Stronger Heart': ['Strong Heart'], 'Longer Wings': ['Long Wings'], 'More Efficient Lungs': ['Efficient Lungs'],
-  Drain: ['Siphon'], 'Golden Luck': ['Drain'], 'Golden Blood': ['Drain'], 'Second Helping': ['Siphon'], 'Mid Tier Pond Prey': ['Low Tier Pond Prey'], 'High Tier Pond Prey': ['Mid Tier Pond Prey', 'Strong Heart'], 'Prey Call': ['High Tier Pond Prey'],'Strong Heart': ['Sharp Jaws'], 'Marked Prey': ['Auto Target'], 'Quick Target': ['Auto Target'],'Nectar Mist Spray': ['Nectar Mist'], Surround: ['Pack Hunt'], Scavenger: ['Bleed'], 'Marked Bounty': ['Auto Target'],
+  Drain: ['Siphon'], 'Golden Luck': ['Drain'], 'Golden Blood': ['Drain'], 'Second Helping': ['Siphon'], 'Strong Heart': ['Sharp Jaws'], 'Marked Prey': ['Auto Target'], 'Quick Target': ['Auto Target'],'Nectar Mist Spray': ['Nectar Mist'], Surround: ['Pack Hunt'], Scavenger: ['Bleed'], 'Marked Bounty': ['Auto Target'],
 }, DEEP: Record<string, number> = { 'Strong Heart': 6, 'Sharper Jaws': 6, 'Stronger Heart': 6, 'Longer Wings': 6, 'More Efficient Lungs': 6, 'Second Helping': 2 }
 export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Dragonfly: 'hatch', Molts: 'molts' }, BARRED: Record<string, string> = { bumblebee: 'Dragonfly' }
 export const NEEDS: Record<string, [name: string, level: number]> = { junebeetle: ['Wing Clip', 1], bumblebee: ['Strong Heart', 1] }
-export const SPECIAL = ['Molts'], FAR = 'Requires further progression in objectives'
-export const ONCE: Record<string, [kind: string, say: string]> = { Molts: ['marsh', 'Reach Marsh once'], 'Mid Tier Pond Prey': ['butterfly', FAR], 'High Tier Pond Prey': ['bumblebee', FAR] }
+export const SPECIAL = ['Molts']
+export const ONCE: Record<string, [kind: string, say: string]> = { Molts: ['marsh', 'Reach Marsh once'] }
 export const LESSON = [['Anatomy', 'Sharp Jaws'], ['Anatomy', 'Long Wings'], ['Instinct', 'Dart']]
 export const FIRST: Record<string, string[]> = { Anatomy: ['Sharp Jaws', 'Long Wings', 'Efficient Lungs'], Instinct: ['Dart', 'Ambush'] }
