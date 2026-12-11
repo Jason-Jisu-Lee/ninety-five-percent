@@ -44,7 +44,7 @@ const ACTS: Record<string, Act> = {
       if (since > -.6 && since < 0) rear(g, x, y, ang, UI.foe)
     },
   },
-  'Perch Hunter': { hit: 2, bonus: 2, slide: 10, run: 2.9, perch: .9, foe: () => [124, -1.2], bar: t => t < .9 ? .8 + t * .22 : 1 - (t - .9) * .02 },
+  'Perch Hunter': { hit: 2, bonus: 1.5, slide: 10, run: 2.9, perch: .9, foe: () => [124, -1.2], bar: t => t < .9 ? .8 + t * .22 : 1 - (t - .9) * .02 },
   'Wing Clip': { hit: 1, bonus: 1, slide: 10, run: 5.2, bites: [0, .8, 1.6, 2.4, 3.2], adds: [0, 1, 1, 2, 2], foe: t => near(t, 1) },
   'Chain Dart': { hit: 9, bonus: 2, slide: 0, run: CHAIN, foe: () => [0, 0], scene: chain },
   'Dive Strike': { hit: .8, bonus: 2, slide: 26, rush: true, foe: () => [112, Math.PI] },

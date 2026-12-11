@@ -4,7 +4,7 @@ import { extra, gain, level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { CM, DEG, FLY, STAMINA } from '../../data/dragonfly/flight'
-import { BASE, QUIET, STAT, type Stat } from '../../data/dragonfly/stats'
+import { BASE, CAP, QUIET, STAT, type Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import { ALSO, FLAT, levels, UPGRADES } from '../../data/lair/upgrades'
 import { note } from '../parts/note'
@@ -41,9 +41,9 @@ export function stats(x: number, y: number) {
     },
     draw(g: Ctx, hot = '') {
       const [stat] = UPGRADES[hot] ?? [], next = level(hot) < levels(hot), also = ALSO[hot]
-      const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? extra(hot) : 0) : 0, speed = STAT.speed + add('speed')
+      const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? extra(hot) : 0) : 0, top = (s: Stat) => Math.min(STAT[s] + add(s), CAP[s] ?? Infinity), speed = top('speed')
       rows().forEach(([label, s, value, unit], i) => {
-        const ry = y + 12 + i * 10, lit = s === stat || also?.[0] === s, base = value(BASE[s], BASE.speed), now = value(STAT[s] + add(s), speed)
+        const ry = y + 12 + i * 10, lit = (s === stat || also?.[0] === s) && !(next && top(s) <= STAT[s]), base = value(BASE[s], BASE.speed), now = value(top(s), speed)
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)
         if (!(on && i === over && !lit && now !== base)) return text(g, num(now) + unit, x + WIDE, ry, lit && next ? UI.gold : UI.text, 'r')
         const fl = value(BASE[s] + flat(s), BASE.speed) - base

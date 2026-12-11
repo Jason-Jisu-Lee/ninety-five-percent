@@ -22,7 +22,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Auto Target': ['auto', 1],
   'Quick Target': ['quick', 1],
   'Auto Dart': ['autodart', 1],
-  'Perch Hunter': ['perch', 1],
+  'Perch Hunter': ['perch', .5],
   'Chain Dart': ['again', 1],
   'Wing Clip': ['clip', 1],
   'Refuel': ['fuel', 1],
@@ -34,7 +34,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Dragonfly': ['mates', 1],
   'Marked Prey': ['lead', 1],
   'Pack Hunt': ['pack', 1],
-  'Second Helping': ['tenth', 1],
+  'Second Helping': ['tenth', .25],
   'Fruit Fly Swarm': ['nest', 1],
   'Abundance': ['flock', 1],
   'Ghost Prey': ['ghost', 1],
@@ -60,7 +60,8 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Greed': ['greed', .25],
   'First Blood': ['power', .05],
   'Marked Bounty': ['wanted', 1],
-  'Golden Luck': ['gold', .02],
+  'Golden Luck': ['gold', .01],
+  'Enhanced Auto Target': ['seek', 1],
   'Golden Blood': ['rich', .2],
 }
 const COST: Record<string, number[]> = {
