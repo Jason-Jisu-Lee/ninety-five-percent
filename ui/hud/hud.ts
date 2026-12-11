@@ -58,7 +58,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       if (u >= 0 && u < .3 && !out) sound('cork')
       out = u >= 0
       const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, lit() || flash()), room = kills.draw(g, edge + 6)
-      if (sim) cd.draw(g, sim, 24 + width(short(Math.round(shown))) + room)
+      if (sim) cd.draw(g, sim, 24 + width(short(Math.round(shown), true)) + room)
       change(g, shown, edge + 6 + room, 19)
       life(g, edge)
       quest(g, born)

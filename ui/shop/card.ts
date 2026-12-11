@@ -15,11 +15,11 @@ import { text, width } from '../text/text'
 
 type Item = { name: string; text: string; off?: boolean }
 
-const WIDE = 190, IN = 7, tables = new Map<string, ReturnType<typeof stats>>()
+const WIDE = 227, IN = 7, tables = new Map<string, ReturnType<typeof stats>>()
 
 export function upgradeCard(g: Ctx, it: Item, table: boolean, mid: number, low: number, cost: number | undefined, ok: boolean, need: string) {
   const say = lines(it, WIDE - IN * 2), play = moves(it.name), hand = MANUAL.test(it.text), n = level(it.name), of = levels(it.name)
-  const tall = 22 + +hand * 12 + say.length * 11 + +!!need * 22 + (play ? 120 : table ? rows().length * 10 + 12 : 2)
+  const tall = 22 + +hand * 12 + say.length * 11 + +!!need * 22 + (play ? 120 : table ? rows(it.name).length * 10 + 12 : 2)
   const x = Math.max(4, Math.min(W - WIDE - 4, Math.round(mid - WIDE / 2))), y = low - tall, p = short(cost ?? 0)
   let at = y + 27
   panel(g, x, y, WIDE, tall, UI.faint, UI.panel)
@@ -33,12 +33,12 @@ export function upgradeCard(g: Ctx, it: Item, table: boolean, mid: number, low: 
   if (need) demand(g, need, x + IN, at - 5), at += 22
   if (play) {
     g.save()
-    g.translate(x + IN - 394, at - 46)
+    g.translate(x + (WIDE - 176 >> 1) - 394, at - 46)
     skill(g, it.name)
     g.restore()
   } else if (table) {
     const key = x + ' ' + at
-    if (!tables.has(key)) tables.set(key, stats(x + IN, at - 8))
+    if (!tables.has(key)) tables.set(key, stats(x + IN, at - 8, WIDE - IN * 2))
     tables.get(key)!.draw(g, it.name)
   }
 }

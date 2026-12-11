@@ -6,7 +6,7 @@ import { raster } from '../../../world/dragonfly/sprite/raster'
 import { size } from '../../../world/dragonfly/sprite/sprite'
 import { wings } from '../../../world/dragonfly/sprite/wings'
 
-const K = DF.scale, S = size(K), C = S / 2, INK = look('azure'), KINDS = ['fore', 'hind'] as const
+const K = 1.971, S = size(K), C = S / 2, INK = look('azure'), KINDS = ['fore', 'hind'] as const
 const KEEP = { fore: { ...DF.fore }, hind: { ...DF.hind } }, BACK = { fore: 1.25, hind: 1.35 }
 const ROLE = new Map(Object.entries({ f: WING.fill, v: WING.vein, c: WING.costa, s: WING.stigma }).map(([r, h]) => [u32(h), r]))
 

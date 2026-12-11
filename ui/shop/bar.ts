@@ -10,6 +10,7 @@ import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import type { Sim } from '../../world/hunt/sim'
 import { noted } from '../lair/fresh'
+import { rite } from '../lair/molting/moment'
 import { full, listed, needs, seen, short } from '../lair/rules'
 import { sorter } from '../lair/sort'
 import { badge } from '../parts/badge'
@@ -22,7 +23,7 @@ import { upgradeCard } from './card'
 import { coming, preyRow } from './prey'
 import { skills } from './skills'
 
-const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 18, BODY = 42, MW = 196, PREY = 'Prey', KEEP = 'Keep open', AWAY = 'Return to the Lair to learn this', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug')
+const X = 90, TY = 304, BY = 318, STEP = 28, FIT = 14, BODY = 42, MW = 196, PREY = 'Prey', KEEP = 'Keep open', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug')
 const POP = .22, RISE = .18, GLOW = 1.9, DIM = 3.4, SEE = .6
 const tri = (g: Ctx, x: number, y: number, way: number) => [0, 1, 2].forEach(i => (g.fillStyle = UI.text, way > 1 ? g.fillRect(x + i, y + 2 - i, 5 - 2 * i, 1) : way ? g.fillRect(way > 0 ? x + i : x + 2 - i, y + i, 1, 5 - 2 * i) : g.fillRect(x + i, y + i, 5 - 2 * i, 1)))
 
@@ -82,10 +83,10 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       if (over) return [on, from] = [over, 0], true
       if (tab() === PREY) return prey.click(x, y)
       if (!it) return inY(y, BY, BODY) && x >= X && x < X + body()
-      const c = bill(it.name)
-      if (short(it.name).length || SPECIAL.includes(it.name)) [nudged, nudge] = [it.name, clock()], sound('tired')
+      const c = bill(it.name), rare = SPECIAL.includes(it.name)
+      if (short(it.name).length) [nudged, nudge] = [it.name, clock()], sound('tired')
       else if (!c || !afford(c)) sound('tired')
-      else learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? ''), store(), learned(it.name)
+      else rare && (rite.start(left() + (hot - from) * STEP + 13, BY + 12), hot = -1), learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
       return true
     },
     draw(g: Ctx, sim: Sim) {
@@ -115,7 +116,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       panel(g, X, BY, w, BODY + 6, UI.border, UI.night)
       if (tab() === PREY) prey.draw(g, X, BY)
       else list.slice(from, from + FIT).forEach((it, j) => {
-        const sx = left() + j * STEP + 5 + (it.name === nudged ? shake(clock() - nudge, .24) : 0), c = bill(it.name), ok = afford(c), done = full(it.name), shut = short(it.name).length > 0 || SPECIAL.includes(it.name)
+        const sx = left() + j * STEP + 5 + (it.name === nudged ? shake(clock() - nudge, .24) : 0), c = bill(it.name), ok = afford(c), done = full(it.name), shut = short(it.name).length > 0
         box(g, sx, BY + 4, 17, 17, from + j === hot ? UI.gold : done ? UI.accent : ok ? UI.border : UI.line, UI.panel)
         g.globalAlpha = ok || done ? 1 : .4
         badge(g, it.name, sx + 2, BY + 6)
@@ -140,7 +141,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
         g.globalAlpha = 1
       }
       if (tab() === PREY) prey.over(g)
-      else if (it) upgradeCard(g, it, tab() === 'Anatomy', left() + (hot - from) * STEP + 14, TY - 4, c, afford(c), SPECIAL.includes(it.name) ? AWAY : short(it.name).length ? needs(it.name) : '')
+      else if (it) upgradeCard(g, it, tab() === 'Anatomy', left() + (hot - from) * STEP + 14, TY - 4, c, afford(c), short(it.name).length ? needs(it.name) : '')
       if (!menu) return
       panel(g, px(), py(), wide(), tall(), UI.faint, UI.panel)
       if (lair) pick.draw(g, knob)

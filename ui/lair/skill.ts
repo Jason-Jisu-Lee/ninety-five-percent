@@ -104,7 +104,7 @@ function frame(act: Act, t: number) {
     bar(stage, Math.round(fx), fy - 23, v, 18, v * 100 < STAMINA.tired ? FOREST.pink : UI.vigor)
   }
   if (act.life) bar(stage, Math.round(fx), fy - 26, act.life(t), LIFE, UI.life)
-  if (hurt >= 0 && hurt < .7) text(stage, lost ? '-' + num(lost) : 'Blocked', Math.round(fx), Math.round(fy - 16 - hurt * 22), lost ? FOREST.pink : UI.text, 'c', UI.panel)
+  if (hurt >= 0 && hurt < .7) text(stage, lost ? '-' + num(lost) : '0', Math.round(fx), Math.round(fy - 16 - hurt * 22), lost ? FOREST.pink : UI.text, 'c', UI.panel)
   if (act.pop && t >= act.pop[0] && t < act.pop[0] + .9) text(stage, act.pop[1], Math.round(fx), Math.round(MID - 26 - (t - act.pop[0]) * 14), act.life ? UI.life : UI.vigor, 'c', UI.panel)
   ;(act.bites ?? [0]).forEach((b, i) => {
     const s = t - act.hit - b, was = act.adds?.[i - 1] ?? 0, add = act.adds?.[i] ?? 0, base = own('power'), many = act.times?.[i] ?? 1, total = base * act.bonus * many + add, x = Math.round(ex) +(act.bar || act.life ? 14 : 0), y = Math.round(ey - 12 - s * 22)

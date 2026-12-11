@@ -63,7 +63,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     s.riled = true
     s.health -= lost
     if (lost) s.hurt = FIGHT.flash
-    fx.hit(fly.x, fly.y - fly.h * .7 - 16, miss ? 'Miss' : lost ? '-' + num(lost) : 'Blocked', lost ? C.pink : UI.text)
+    fx.hit(fly.x, fly.y - fly.h * .7 - 16, miss ? 'Miss' : lost ? '-' + num(lost) : '0', lost ? C.pink : UI.text)
     return s.health <= 0
   }
   const up = ease(h.rise ?? 1), wind = SWING.hit * SWING.time

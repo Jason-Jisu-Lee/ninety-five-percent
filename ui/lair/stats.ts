@@ -27,27 +27,29 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
   ['Armor', 'armor', v => v, '', 'Damage blocked per attack'],
   ['Dodge', 'dodge', v => Math.round(v * 100), '%', 'Chance to dodge an attack'],
 ]
-export const rows = () => ALL.filter(r => (!QUIET.includes(r[1]) || STAT[r[1]] > BASE[r[1]]) && (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before('mayfly')))
+const quiet = (s: Stat) => QUIET.includes(s) && STAT[s] <= BASE[s]
+export const rows = (hot = '') => [false, true].flatMap(q => ALL.filter(r => quiet(r[1]) === q && (q ? UPGRADES[hot]?.[0] === r[1] || ALSO[hot]?.[0] === r[1] : (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before('mayfly')))))
 export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
 
-export function stats(x: number, y: number) {
+export function stats(x: number, y: number, wide = WIDE) {
   let over = -1, on = false
   const plain = (i: number) => shown(i, STAT[rows()[i][1]], STAT.speed)
   return {
     hover(mx: number, my: number) {
-      const i = mx >= x && mx < x + WIDE ? Math.floor((my - y - 4) / 10) : -1
+      const i = mx >= x && mx < x + wide ? Math.floor((my - y - 4) / 10) : -1
       over = rows()[i] ? i : -1
-      on = over >= 0 && mx >= x + WIDE - width(plain(over)) - 2
+      on = over >= 0 && mx >= x + wide - width(plain(over)) - 2
     },
     draw(g: Ctx, hot = '') {
       const [stat] = UPGRADES[hot] ?? [], next = level(hot) < levels(hot), also = ALSO[hot]
       const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? extra(hot) : 0) : 0, top = (s: Stat) => Math.min(STAT[s] + add(s), CAP[s] ?? Infinity), speed = top('speed')
-      rows().forEach(([label, s, value, unit], i) => {
-        const ry = y + 12 + i * 10, lit = (s === stat || also?.[0] === s) && !(next && top(s) <= STAT[s]), base = value(BASE[s], BASE.speed), now = value(top(s), speed)
+      rows(hot).forEach(([label, s, value, unit], i) => {
+        const ry = y + 12 + i * 10, lit = (s === stat || also?.[0] === s) && !(next && top(s) <= STAT[s]), base = value(BASE[s], BASE.speed), now = value(top(s), speed), was = value(STAT[s], STAT.speed)
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)
-        if (!(on && i === over && !lit && now !== base)) return text(g, num(now) + unit, x + WIDE, ry, lit && next ? UI.gold : UI.text, 'r')
+        if (lit && +num(now - was)) return text(g, num(now) + unit, sum(g, parts(was, 0, now - was), x + wide, ry) - 5, ry, UI.gold, 'r')
+        if (!(on && i === over && !lit && now !== base)) return text(g, num(now) + unit, x + wide, ry, lit && next ? UI.gold : UI.text, 'r')
         const fl = value(BASE[s] + flat(s), BASE.speed) - base
-        sum(g, parts(base, now - base - fl, fl, unit), x + WIDE, ry)
+        sum(g, parts(base, now - base - fl, fl, unit), x + wide, ry)
       })
     },
     tip(g: Ctx) {
