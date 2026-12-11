@@ -2,7 +2,7 @@ import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
 import { short as brief } from '../../core/math/num'
 import { shake } from '../../core/math/shake'
-import { afford, buy as learn, price, progress, save, store } from '../../core/save/save'
+import { afford, buy as learn, level, price, progress, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { QUESTS } from '../../data/game/quests'
 import { GOALS, SPECIAL } from '../../data/lair/open'
@@ -14,6 +14,7 @@ import { rite } from '../lair/molting/moment'
 import { full, listed, needs, seen, short } from '../lair/rules'
 import { sorter } from '../lair/sort'
 import { badge } from '../parts/badge'
+import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
 import { box, panel } from '../parts/panel'
@@ -124,6 +125,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
         if (done) icon(g, 'tick', sx + 5, BY + 26, UI.accent)
         else if (shut) icon(g, 'lock', sx + 5, BY + 25, UI.faint)
         else if (c) text(g, brief(c), sx + 9, BY + 33, from + j === hot ? UI.gold : ok ? UI.text : UI.dim, 'c')
+        if (!shut && !level(it.name)) dot(g, sx + 14, BY + 3)
       })
       if (tab() !== PREY && from > 0) tri(g, X + 4, BY + 10, -1)
       if (tab() !== PREY && from + FIT < list.length) tri(g, X + w - 7, BY + 10, 1)
