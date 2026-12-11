@@ -6,10 +6,11 @@ import { panel } from '../parts/panel'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 
-export function tip(g: Ctx, say: string, u: number) {
-  const lines = wrap(say, T.wide), w = Math.max(...lines.map(width)) + 12, h = lines.length * 11 + 12, k = 1 - clamp(Math.min(u / T.slide, (T.hold - u) / T.slide)), left = Math.round(T.left - (w + T.left) * k * k)
-  panel(g, left, T.top, w, h, UI.faint, UI.panel)
-  lines.forEach((l, i) => text(g, l, left + 6, T.top + 12 + i * 11, UI.text))
-  g.fillStyle = UI.gold
-  g.fillRect(left + 6, T.top + h - 5, Math.round((w - 12) * clamp(1 - u / T.hold)), 1)
+export function tip(g: Ctx, say: string, u: number, hold: number) {
+  const lines = wrap(say, T.wide), w = Math.max(...lines.map(width)) + 15, h = lines.length * 11 + 12, k = 1 - clamp(Math.min(u / T.slide, (hold - u) / T.slide)), left = Math.round(T.left - (w + T.left) * k * k)
+  panel(g, left, T.top, w, h, UI.line, T.fill)
+  g.fillStyle = UI.accent
+  g.fillRect(left + 3, T.top + 3, 2, h - 6)
+  lines.forEach((l, i) => text(g, l, left + 9, T.top + 12 + i * 11, UI.text))
+  g.fillRect(left + 9, T.top + h - 5, Math.round((w - 15) * clamp(1 - u / hold)), 1)
 }

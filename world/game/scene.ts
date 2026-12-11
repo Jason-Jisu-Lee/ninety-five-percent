@@ -44,7 +44,7 @@ function paint(g: Ctx, full: boolean) {
     if (G.bird > 0) shadow(g, G.bird)
     ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
     if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
-    if (G.tip >= 0) tip(g, G.say, G.tip)
+    if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
 }
@@ -77,8 +77,8 @@ export const stage1: Scene = {
       if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => save.caught[h.kind] && !save.tips.includes(h.kind))
-      if (due) save.tips.push(due.kind), [G.tip, G.say] = [0, due.say]
-      if (G.tip >= 0 && (G.tip += dt) > TIPS.hold) G.tip = -1
+      if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]
+      if (G.tip >= 0 && (G.tip += dt) > G.span) G.tip = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     }
     const hurt = sim.health < G.hale
