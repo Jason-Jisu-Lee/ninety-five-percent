@@ -50,6 +50,12 @@ const ACTS: Record<string, Act> = {
   'Dive Strike': { hit: .8, bonus: 2, slide: 26, rush: true, foe: () => [112, Math.PI] },
   'Refuel': { hit: 1.4, bonus: 1, slide: 10, gone: true, foe: t => near(t, 1.4), pop: [1.4, '+1'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
   'Auto Target': { hit: 1.6, bonus: 1, slide: 10, spot: .25, foe: () => [120, -1.2] },
+  'Clamp': {
+    hit: 1.4, bonus: 1, slide: 10, run: 3.6, bites: [0, .25, 1.25], times: [1, 2, 1], foe: t => near(t, 1.4),
+    mark(g, x, y, _, since) {
+      if (since >= 0 && since < .7) key(g, Math.round(x) - 5, Math.round(y) - 32, 'D', since >= .25 && since < .4)
+    },
+  },
   'Auto Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, quiet: true, foe: () => [126, -1.2] },
   'Second Wind': { hit: 5, bonus: 1, slide: 0, foe: () => [400, 0], pop: [.8, '+20%'], bar: t => t < .8 ? .16 - t * .0875 : t < 1.8 ? .09 + .2 * (t - .8) : .29 - (t - 1.8) * .02 },
   'Double Bite': { hit: 1.4, bonus: 1, slide: 10, bites: [0, .15], foe: t => near(t, 1.4) },

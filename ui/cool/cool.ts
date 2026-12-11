@@ -1,7 +1,7 @@
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { blend, type Ctx } from '../../core/screen/canvas'
-import { DART, WIND } from '../../data/dragonfly/fight'
+import { CLAMP, DART, WIND } from '../../data/dragonfly/fight'
 import type { Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import type { Sim } from '../../world/hunt/sim'
@@ -12,7 +12,7 @@ import { box } from '../parts/panel'
 import { width } from '../text/text'
 
 const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10, GLOW = .3, PEAK = .8, FLASH = .35
-const LIST: [name: string, stat: Stat, key?: 'cool' | 'wind', total?: number][] = [['Dart', 'dart', 'cool', DART.cool], ['Second Wind', 'wind', 'wind', WIND.cool], ['Wing Clip', 'clip']]
+const LIST: [name: string, stat: Stat, key?: 'cool' | 'wind' | 'pinch', total?: number][] = [['Dart', 'dart', 'cool', DART.cool], ['Clamp', 'clamp', 'pinch', CLAMP.cool],['Second Wind', 'wind', 'wind', WIND.cool], ['Wing Clip', 'clip']]
 
 export function cools() {
   let x0 = -99, over = -1, seen = 0, at = -9

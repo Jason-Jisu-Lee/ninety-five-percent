@@ -5,7 +5,7 @@ import { boon } from '../../core/save/boon'
 import { grow, own, progress, save } from '../../core/save/save'
 import { prize } from '../../core/save/trophy'
 import { DF } from '../../data/dragonfly/body'
-import { BLEED, EXTRA, FIGHT, FRENZY, PAY, ROOM } from '../../data/dragonfly/fight'
+import { BLEED, CLAMP, EXTRA, FIGHT, FRENZY, PAY, ROOM } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { SWING } from '../../data/enemies/moves'
@@ -34,7 +34,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   const tenth = own('tenth') && ++herd.kills % EXTRA.tenth === 0
   const gain = prize(h.kind), rot = !bit || h.bleed > 0
   save.tally[h.kind] = (save.tally[h.kind] ?? 0) + 1
-  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? PAY.tenth + own('tenth') : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.mist ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * (h.rare?.pay ?? 1) * boon() * PAY.wanted ** (+(h === herd.mark || h === herd.kept || bit && own('seek') > 0 && !s.mine) * own('wanted'))).toFixed(2)
+  const pay = +((k.blood * (1 + own('greed') + gain) * (h.gold ? own('rich') : 1) + own('bounty') + +clean * own('clean')) * (tenth ? PAY.tenth + own('tenth') : 1) * PAY.scavenge ** (+rot * own('scavenge')) * PAY.overkill ** (+over * own('overkill')) * (h.mist ? MIST.pay : 1) * (h.ghost ? GHOST.pay : 1) * (h.rare?.pay ?? 1) * boon() * PAY.wanted ** (+(h === herd.mark || bit && own('seek') > 0 && !s.mine) * own('wanted'))).toFixed(2)
   save.blood += pay
   save.earned += pay
   save.haul += pay
@@ -52,11 +52,10 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
     if (m.mark === h) m.mark = null
   })
   if (h === herd.mark) herd.mark = null
-  if (h === herd.kept) herd.kept = null
 }
 
 export function eat(s: Sim, h: Prey, dt: number, t: number) {
-  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark || h === herd.kept || own('seek') > 0 && !s.mine, mult = +marked * own('lead') * EXTRA.mark + ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, k.power * (h.rare?.power ?? 1) - own('armor'))
+  const { fly, fx, crew, herd } = s, k = PREY[h.kind], [mx, my] = s.ahead(DF.mouth + reach(h) / DF.scale), marked = h === herd.mark || own('seek') > 0 && !s.mine, mult = +marked * own('lead') * EXTRA.mark + ring(s, h), clip = Math.min(EXTRA.clip, s.clip + 1 >> 1) * own('clip'), sixth = +(s.clip === EXTRA.sixth - 1) * own('sixth') * (EXTRA.sixth - 1), hit = Math.max(0, k.power * (h.rare?.power ?? 1) - own('armor'))
   const strike = () => {
     if (herd.safe) return false
     const miss = Math.random() < own('dodge'), lost = miss ? 0 : hit
@@ -87,6 +86,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     return
   }
   if (t < s.rage) s.bite -= dt * (FRENZY.speed - 1)
+  if (s.snap) [s.snap, s.bite, s.extra] = [false, 0, s.extra + CLAMP.bonus]
   if (s.bite > 0) return
   const vex = +s.riled * own('counter'), bite = (own('power') * (1 + s.extra + sixth + vex) + s.plus + clip) * mult, step = own('clip') > 0 && s.clip % 2 === 1 && s.clip < 2 * EXTRA.clip, base = own('power') * mult, math = (s.extra > 0 || s.plus > 0 || step || sixth > 0 || vex > 0) && bite > base ? num(base) + '+' + num(bite - base) : ''
   s.twin = !s.twin && Math.random() < own('twice')

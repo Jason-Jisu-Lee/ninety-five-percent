@@ -3,7 +3,7 @@ import type { Scene } from '../../core/loop/scene'
 import { progress } from '../../core/save/save'
 import { rise } from './evolve'
 import { opts, story, title, top, ui } from './menus'
-import { attack, fate, inspect, lair, omen, self } from './notices'
+import { attack, clamp, fate, inspect, lair, omen, self } from './notices'
 import { bound, skip } from './opening'
 import { run } from './run'
 import { G } from './state'
@@ -49,6 +49,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (k >= '1' && k <= '9') return ui.cast(+k - 1), true
     if (k === 'a') return attack(G.hot), false
     if (k === 's') return run.sim.dart(), false
+    if (k === 'd') return clamp(), false
     if (k === 'Escape') ui.cancel() || opts.open(true)
     else if (k === 'p' || k === ' ') run.paused = !run.paused
     else return false

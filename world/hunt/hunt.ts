@@ -40,11 +40,13 @@ export function hunt(lead?: Sim) {
     s.hurt -= dt
     s.boost -= dt
     s.cool -= dt
+    s.pinch -= dt
     s.wind -= dt
     s.lull -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
     if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
     s.had = s.held
+    s.snap &&= !!s.held
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
     if (s.primed) s.tight = Math.min(s.tight, s.span())
@@ -53,7 +55,6 @@ export function hunt(lead?: Sim) {
     s.heal = s.health < cap ? s.heal + dt : 0
     if (s.heal >= LIFE.mend) [s.heal, s.health] = [0, Math.min(cap, s.health + own('mend'))]
     if (s.herd.mark && !prey.list.includes(s.herd.mark)) s.herd.mark = null
-    if (s.herd.kept && !prey.list.includes(s.herd.kept)) s.herd.kept = null
     if (s.led && s.mark !== s.herd.mark) [s.mark, s.hand, s.led] = [null, false, false]
     if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]
     if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
@@ -114,7 +115,7 @@ export function hunt(lead?: Sim) {
     },
     flock: () => s.crew.forEach(m => m.home()),
     truce() {
-      Object.assign(s.herd, { mark: null, kept: null })
+      s.herd.mark = null
       for (const m of s.crew) {
         if (m.held) Object.assign(m.held, { free: 0, bleed: 0, fear: 0 })
         Object.assign(m, { held: null, mark: null, hand: false, led: false })

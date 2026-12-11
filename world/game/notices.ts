@@ -2,7 +2,8 @@ import { hush } from '../../audio/player/music'
 import { shed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
-import { FIGHT } from '../../data/dragonfly/fight'
+import { sound } from '../../audio/player/sound'
+import { CLAMP, FIGHT } from '../../data/dragonfly/fight'
 import { START } from '../../data/game/start'
 import { enemyCard } from '../../ui/enemy/card'
 import { flyCard } from '../../ui/fly/card'
@@ -47,9 +48,16 @@ export function mourn() {
 export function attack(p: Prey | null) {
   if (!p || run.paused || run.sim.away) return
   const h = run.sim.herd
-  if (own('auto')) return void (save.marked = true, p === h.kept ? h.kept = null : p === h.mark ? h.mark = null : Object.assign(h, { kept: [h.mark, h.kept].find(m => m && run.sim.crew.some(c => c.held === m)) ?? null, mark: p }))
+  if (own('auto')) return void (save.marked = true, h.mark = p === h.mark ? null : p)
   if (run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
+}
+
+export function clamp() {
+  const { crew, herd, away } = run.sim, hit = crew.filter(m => m.held && (own('auto') ? m.held === herd.mark : m.mine) && m.pinch <= 0)
+  if (!own('clamp') || run.paused || away) return
+  if (!hit.length) return void sound('tired')
+  hit.forEach(m => Object.assign(m, { snap: true, pinch: CLAMP.cool }))
 }
 
 export function inspect(p: Prey | null) {
