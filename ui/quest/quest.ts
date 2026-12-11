@@ -1,5 +1,6 @@
 import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
+import { num } from '../../core/math/num'
 import type { Ctx } from '../../core/screen/canvas'
 import { save } from '../../core/save/save'
 import { UI } from '../../data/look/palette'
@@ -19,7 +20,7 @@ let seen = save.quest, done: Quest | undefined, at = 0, come = -9, rung = true, 
 
 const now = () => performance.now() / 1000, ease = (u: number) => clamp(u) ** 2
 const drops = () => Math.min(done!.blood, MAX), landed = () => Math.max(0, Math.min(drops(), Math.floor((now() - at - WAIT - FLY) / GAP) + 1))
-const pay = (q: Quest) => q.gives ?? (q.blood ? '+' + q.blood : ''), low = (q: Quest) => q.hint ? LINE : 0, under = (q: Quest) => q.n > 1 && pay(q) ? LINE : 0
+const pay = (q: Quest) => q.gives ?? (q.blood ? '+' + num(q.blood) : ''), low = (q: Quest) => q.hint ? LINE : 0, under = (q: Quest) => q.n > 1 && pay(q) ? LINE : 0
 const wide = (q: Quest) => Math.max(width(q.text), width(q.hint ?? ''), pay(q) ? width(pay(q)) + 8 : 0, q.n > 1 ? BAR + 6 + width(`0 / ${q.n}`) : 0)
 
 function turn(q?: Quest) {

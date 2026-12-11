@@ -1,5 +1,5 @@
 import { clamp } from '../../core/math/clamp'
-import { num } from '../../core/math/num'
+import { num, short } from '../../core/math/num'
 import { between } from '../../core/math/between'
 import { boon } from '../../core/save/boon'
 import { grow, own, progress, save } from '../../core/save/save'
@@ -41,7 +41,7 @@ export function slay(s: Sim, h: Prey, t: number, x: number, y: number, bit = tru
   save.best = Math.max(save.best, save.haul)
   save.caught[h.kind] = (save.caught[h.kind] ?? 0) + 1
   if (save.caught[h.kind] === 1) grow()
-  fx.hit(x, y, '+' + Math.round(pay), ORB['#'])
+  fx.hit(x, y, '+' + short(Math.round(pay)), ORB['#'])
   progress(h.kind)
   if (h.rare === RARE.kinds[0] && h.kind === RARE.first) progress('giant')
   if (h.rare) save.slain[RARE.kinds.indexOf(h.rare)] = (save.slain[RARE.kinds.indexOf(h.rare)] ?? 0) + 1, fx.hit(x, y - 12, 'x' + h.rare.gift, h.rare.ink)

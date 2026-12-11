@@ -1,5 +1,6 @@
 import { silent, toggle } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
+import { short } from '../../core/math/num'
 import type { Ctx } from '../../core/screen/canvas'
 import { save } from '../../core/save/save'
 import { DEMO } from '../../data/game/demo'
@@ -57,7 +58,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       if (u >= 0 && u < .3 && !out) sound('cork')
       out = u >= 0
       const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, lit() || flash()), room = kills.draw(g, edge + 6)
-      if (sim) cd.draw(g, sim, 24 + width(String(Math.round(shown))) + room)
+      if (sim) cd.draw(g, sim, 24 + width(short(Math.round(shown))) + room)
       change(g, shown, edge + 6 + room, 19)
       life(g, edge)
       quest(g, born)
