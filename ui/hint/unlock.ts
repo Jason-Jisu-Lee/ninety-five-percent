@@ -6,5 +6,5 @@ import { SLOTS } from '../shop/bar'
 
 export function unlocked(g: Ctx, u: number) {
   brackets(g, SLOTS, pulse(u))
-  banner(g, N.title, N.lines, u, N.hold)
+  banner(g, N.title, N.lines, u, N.hold, N.size)
 }

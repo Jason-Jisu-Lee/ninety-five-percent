@@ -12,10 +12,11 @@ import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { DART, FIGHT } from '../../data/dragonfly/fight'
-import { NEWS } from '../../data/game/hints'
+import { NEWS, TIPS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
 import { age, teach } from '../../ui/hint/life'
+import { tip } from '../../ui/hint/tip'
 import { unlocked } from '../../ui/hint/unlock'
 import { since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
@@ -43,6 +44,7 @@ function paint(g: Ctx, full: boolean) {
     if (G.bird > 0) shadow(g, G.bird)
     ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
     if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
+    if (G.tip >= 0) tip(g, G.say, G.tip)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
 }
@@ -74,6 +76,9 @@ export const stage1: Scene = {
       summon(dt)
       if (molting() && !save.molted) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
+      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => save.caught[h.kind] && !save.tips.includes(h.kind))
+      if (due) save.tips.push(due.kind), [G.tip, G.say] = [0, due.say]
+      if (G.tip >= 0 && (G.tip += dt) > TIPS.hold) G.tip = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     }
     const hurt = sim.health < G.hale
