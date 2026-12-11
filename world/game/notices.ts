@@ -2,8 +2,7 @@ import { hush } from '../../audio/player/music'
 import { shed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
-import { sound } from '../../audio/player/sound'
-import { CLAMP, FIGHT } from '../../data/dragonfly/fight'
+import { FIGHT } from '../../data/dragonfly/fight'
 import { START } from '../../data/game/start'
 import { enemyCard } from '../../ui/enemy/card'
 import { flyCard } from '../../ui/fly/card'
@@ -51,13 +50,6 @@ export function attack(p: Prey | null) {
   if (own('auto')) return void (save.marked = true, h.mark = p === h.mark ? null : p)
   if (run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
-}
-
-export function clamp() {
-  const { crew, herd, away } = run.sim, hit = crew.filter(m => m.held && (own('auto') ? m.held === herd.mark : m.mine) && m.pinch <= 0)
-  if (!own('clamp') || run.paused || away) return
-  if (!hit.length) return void sound('tired')
-  hit.forEach(m => Object.assign(m, { snap: true, pinch: CLAMP.cool }))
 }
 
 export function inspect(p: Prey | null) {

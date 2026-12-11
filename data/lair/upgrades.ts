@@ -63,7 +63,6 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'First Blood': ['power', .05],
   'Marked Bounty': ['wanted', 1],
   'Golden Luck': ['gold', .02],
-  'Enhanced Auto Target': ['seek', 1],
   'Golden Blood': ['rich', .2],
 }
 const COST: Record<string, number[]> = {

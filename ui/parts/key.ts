@@ -7,5 +7,5 @@ export function key(g: Ctx, x: number, y: number, ch = 'A', down = false) {
   const face = down ? '#fff' : UI.border, d = down ? 2 : 0
   box(g, x, y, 11, 13, UI.dim, UI.dim)
   box(g, x, y + d, 11, 11, face, face)
-  text(g, ch, x + 3, y + 9 + d, UI.panel)
+  text(g, ch, x + 5.5, y + 9 + d, UI.panel, 'c')
 }

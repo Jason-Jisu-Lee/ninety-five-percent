@@ -1,10 +1,8 @@
-import { num } from '../core/math/num'
-import { own } from '../core/save/save'
 import { blend, ctx, mk, type Ctx } from '../core/screen/canvas'
 import { FOREST, UI } from '../data/look/palette'
 import { key } from '../ui/parts/key'
-import { pair } from '../ui/text/pair'
-import { BITE, COOL, EX, FX, MID, type Hold, type Look } from './hold'
+import { text } from '../ui/text/text'
+import { BITE, COOL, EX, FX, MID, TOTAL, type Hold, type Look } from './hold'
 
 const PRESS = .12, SNAP = .12, BURST = .3, POP = .1, KX = FX - 14, KY = MID - 30, TAU = 2 * Math.PI
 
@@ -14,14 +12,14 @@ function art(w: number, h: number, paint: (g: Ctx) => void) {
   return g.canvas
 }
 
-const UP = art(11, 13, g => key(g, 0, 0, 'D')), DIM = art(11, 13, g => {
+const UP = art(11, 13, g => key(g, 0, 0, '1')), DIM = art(11, 13, g => {
   g.drawImage(UP, 0, 0)
   Object.assign(g, { globalCompositeOperation: 'source-atop', globalAlpha: .6, fillStyle: UI.night }).fillRect(0, 0, 11, 13)
-}), BIG = art(40, 13, g => pair(g, num(own('power') * 2), num(own('power')) + '+' + num(own('power')), 20, 9))
+})
 
 const cap = (fill: boolean) => ({ g, age, cool }: Hold) => {
   const n = Math.round(13 * (1 - cool / COOL))
-  if (age < PRESS) key(g, KX, KY, 'D', true)
+  if (age < PRESS) key(g, KX, KY, '1', true)
   else if (!cool) g.drawImage(UP, KX, KY)
   else if (fill) g.drawImage(DIM, KX, KY), g.drawImage(UP, 0, 13 - n, 11, n, KX, KY + 13 - n, 11, n)
 }, FILLED = cap(true)
@@ -47,11 +45,11 @@ function ring(g: Ctx, x: number, r: number, dots: number, fade: number) {
 
 export const LOOKS: Look[] = [
   { name: 'Minimal', draw: cap(false) },
-  { name: 'Hit stop', stop: .1, snd: 'thump', draw: FILLED },
-  { name: 'Jaw snap', snd: 'tap', mark: h => [h.r, h.cool ? UI.foe : blend(UI.foe, UI.gold, .75)], draw: jaws },
+  { name: 'Hit stop', stop: .1, draw: FILLED },
+  { name: 'Jaw snap', mark: h => [h.r, h.cool ? UI.foe : blend(UI.foe, UI.gold, .75)], draw: jaws },
   {
     name: 'Flash and shake', flash: .15, shake: true, pop: POP, mark: h => [h.r + +(!h.cool && h.t % 1 < .5), UI.foe],
-    draw: ({ g, age }) => age < POP && (g.imageSmoothingEnabled = false, g.drawImage(BIG, EX - 40, MID - 28, 80, 26)),
+    draw: ({ g, age }) => age < POP && text(g, TOTAL, EX, MID - 10, UI.text, 'c', UI.panel, 2),
   },
   {
     name: 'Gold burst',
@@ -60,5 +58,5 @@ export const LOOKS: Look[] = [
       if (h.age < BURST) ring(h.g, BITE, 3 + h.age / BURST * 14, 12, 1 - (h.age / BURST) ** 2)
     },
   },
-  { name: 'D key, hit stop, jaw snap', stop: .1, snd: 'thump', draw: h => (FILLED(h), jaws(h)) },
+  { name: 'Hit stop and jaw snap', stop: .1, draw: h => (FILLED(h), jaws(h)) },
 ]

@@ -1,4 +1,3 @@
-import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
 import { own, save } from '../../core/save/save'
@@ -22,7 +21,6 @@ const k = PREY.fruitfly, MOUTH = DF.mouth * DF.scale + k.len / 2, A = [70, MID],
 const PRE = CUE / (CUE + DART.speed * (1 - CUE)), START = -14, END = A[0] - MOUTH, SPEED = (END - START) * (1 - PRE) / (HIT * (1 - CUE))
 const DROP = HIT + HOLD, GO = DROP + TURN, HIT2 = GO + GAP / SPEED
 export const CHAIN = HIT2 + 1.1
-let rung = 0
 
 const pull = (s: number) => SLIDE * (1 - (1 - clamp((s - DART.freeze) / GLIDE)) ** 2), grip = (s: number) => s >= 0 && s < HOLD
 const fly = (x: number, y: number, ang: number, flash: number) => ({ kind: 'fruitfly', x, y: y + k.h * .7, h: k.h, ang, hp: k.hp, wings: true, flash, seed: .3 }) as Prey
@@ -33,8 +31,6 @@ function streaks(g: Ctx, x: number, y: number, a: number) {
 }
 
 export function chain(g: Ctx, t: number) {
-  if (t < HIT) rung = 0
-  if (t >= HIT && rung < 1 || t >= HIT2 && rung < 2) rung++, sound('thump')
   const u = t / HIT, first = t < HIT, second = t >= GO && t < HIT2, after = t >= HIT2
   const pace = u < CUE ? u * PRE / CUE : PRE + (u - CUE) / (1 - CUE) * (1 - PRE), a = -TILT * clamp((t - DROP) / TURN)
   const p = t < GO ? 0 : after ? 1 + pull(t - HIT2) / GAP : (t - GO) / (HIT2 - GO)

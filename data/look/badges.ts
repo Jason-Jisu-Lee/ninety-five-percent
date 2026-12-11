@@ -39,7 +39,6 @@ export const BADGES: Record<string, string[]> = {
   Refuel: ['.....yyy.....', '.....yyy.....', '...yyyyyyy...', '...yyyyyyy...', '.....yyy.....', '.....yyy.....', '', '.ooooooooooo.', '.oyyyyyyy..o.', '.oyyyyyyy..o.', '.ooooooooooo.'],
   'Auto Target': tint(MARKS, 'b'),
   'Quick Target': gold(MARKS),
-  'Enhanced Auto Target': tint(MARKS, 'b').map(r => r.replaceAll('o', 'r')),
   'Auto Dart': tint(DART, 'b'),
   Clamp: ['', '', '..###...###..', '.##.......##.', '##.........##', '##...rrr...##', '.##..rrr..##.', '..###rrr###..', '....#...#....'],
   'Compound Eyes': ['', '', '', '....ooooo....', '..oo#o#o#oo..', '.o#o#o#o#o#o.', '.oo#o#o#o#oo.', '.o#o#o#o#o#o.', '..oo#o#o#oo..', '....ooooo....'],

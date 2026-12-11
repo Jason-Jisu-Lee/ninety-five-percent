@@ -1,4 +1,3 @@
-import { sound } from '../audio/player/sound'
 import { num } from '../core/math/num'
 import { own, save } from '../core/save/save'
 import { ctx, mk, type Ctx } from '../core/screen/canvas'
@@ -16,25 +15,25 @@ import { wear } from '../world/dragonfly/sprite/sheet'
 import { effects } from '../world/game/effects'
 import { place, where } from '../world/place/place'
 
-const kind = cast(where.stage).find(k => PREY[k].zone !== 'swarm')!, k = PREY[kind], AUTO = .15, CHEW = FIGHT.bite * .45
-export const SW = 144, SH = 80, MID = 42, FX = 54, COOL = 3, BITE = Math.round(FX + DF.mouth * DF.scale), EX = Math.round(BITE + k.len / 2)
+const kind = cast(where.stage).find(k => PREY[k].zone !== 'swarm')!, k = PREY[kind], AUTO = .15, CHEW = FIGHT.bite * .45, BASE = own('power')
+export const SW = 144, SH = 80, MID = 42, FX = 54, COOL = 3, BITE = Math.round(FX + DF.mouth * DF.scale), EX = Math.round(BITE + k.len / 2), TOTAL = num(BASE * 2)
 
 export type Hold = { g: Ctx; t: number; cool: number; age: number; r: number }
-export type Look = { name: string; stop?: number; snd?: 'thump' | 'tap'; flash?: number; shake?: boolean; pop?: number; mark?(h: Hold): [number, string]; draw?(h: Hold): void }
+export type Look = { name: string; stop?: number; flash?: number; shake?: boolean; pop?: number; mark?(h: Hold): [number, string]; draw?(h: Hold): void }
 
-export function hold(look: Look, lag: number) {
-  const g = ctx(mk(SW, SH)), fx = effects(), base = own('power'), foe = { kind, x: EX, y: MID + FLY.height * .7, h: FLY.height, ang: 0, hp: k.hp, wings: true, flash: 0, seed: .3 } as Prey
-  const h: Hold = { g, t: 0, cool: 0, age: 9, r: span(foe) }, total = num(base * 2), math = num(base) + '+' + num(base)
+export function hold(look: Look, lag: number, clamped: () => void) {
+  const g = ctx(mk(SW, SH)), fx = effects(), foe = { kind, x: EX, y: MID + FLY.height * .7, h: FLY.height, ang: 0, hp: k.hp, wings: true, flash: 0, seed: .3 } as Prey
+  const h: Hold = { g, t: 0, cool: 0, age: 9, r: span(foe) }
   let wait = FIGHT.bite + lag, bites = 0, since = 9, halt = 0
   const bite = (flash = .1) => [foe.flash, since, wait] = [flash, 0, FIGHT.bite]
   function press() {
-    if (h.cool) return
+    if (h.cool) return false
     bite(look.flash)
     Object.assign(h, { cool: COOL, age: 0 })
     bites = 0
     halt = look.stop ?? 0
-    if (look.snd) sound(look.snd)
-    if (!look.pop) fx.hit(EX, MID - 10, total, UI.text, math)
+    if (!look.pop) fx.hit(EX, MID - 10, TOTAL)
+    return true
   }
   function step(dt: number, auto: boolean) {
     if (halt > 0) return void (halt -= dt)
@@ -44,10 +43,10 @@ export function hold(look: Look, lag: number) {
     foe.flash -= dt
     h.cool = Math.max(0, h.cool - dt)
     fx.step(dt)
-    if (look.pop && h.age < look.pop && h.age + dt >= look.pop) fx.hit(EX, MID - 10, total, UI.text, math)
+    if (look.pop && h.age < look.pop && h.age + dt >= look.pop) fx.hit(EX, MID - 10, TOTAL)
     h.age += dt
-    if ((wait -= dt) <= 0) bite(), bites++, fx.hit(EX, MID - 10, num(base))
-    if (bites >= 3 && since >= AUTO) press()
+    if ((wait -= dt) <= 0) bite(), bites++, fx.hit(EX, MID - 10, num(BASE))
+    if (bites >= 5 && since >= AUTO && press()) clamped()
   }
   function draw() {
     const n = DF.flapFrames, [fly, shade] = wear(save.color)(DF.headings / 4, Math.floor(h.t * FLY.beat * n * 1.3) % n, 1 + +(since < CHEW)), half = fly.width >> 1, [r, col] = look.mark?.(h) ?? [h.r, UI.foe]

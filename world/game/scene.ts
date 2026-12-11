@@ -88,7 +88,7 @@ export const stage1: Scene = {
     else if (G.cast >= 0 && (G.cast += dt) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
-    if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze], sound('thump')
+    if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]
     if (sim.spent) {
       sim.spent = false
       sound('tired')

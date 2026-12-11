@@ -1,5 +1,4 @@
 import { num } from '../../core/math/num'
-import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve } from '../../core/draw/dissolve'
@@ -30,7 +29,7 @@ import { frenzy, FRENZIED } from './frenzy'
 import { spook } from './spook'
 
 type Act = {
-  hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; spot?: number; run?: number; perch?: number; gone?: boolean; kind?: Kind; sting?: number
+  hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; plain?: boolean; spot?: number; run?: number; perch?: number; gone?: boolean; kind?: Kind; sting?: number
   bites?: number[]; adds?: number[]; times?: number[]; pop?: [number, string]; bar?(t: number): number; life?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
 }
 
@@ -51,9 +50,9 @@ const ACTS: Record<string, Act> = {
   'Refuel': { hit: 1.4, bonus: 1, slide: 10, gone: true, foe: t => near(t, 1.4), pop: [1.4, '+1'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
   'Auto Target': { hit: 1.6, bonus: 1, slide: 10, spot: .25, foe: () => [120, -1.2] },
   'Clamp': {
-    hit: 1.4, bonus: 1, slide: 10, run: 3.6, bites: [0, .25, 1.25], times: [1, 2, 1], foe: t => near(t, 1.4),
+    hit: 1.4, bonus: 1, slide: 10, run: 3.6, bites: [0, .25, 1.25], times: [1, 2, 1], plain: true, foe: t => near(t, 1.4),
     mark(g, x, y, _, since) {
-      if (since >= 0 && since < .7) key(g, Math.round(x) - 5, Math.round(y) - 32, 'D', since >= .25 && since < .4)
+      if (since >= 0 && since < .7) key(g, Math.round(x) - 24, Math.round(y) - 30, '1', since >= .25 && since < .4)
     },
   },
   'Auto Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, quiet: true, foe: () => [126, -1.2] },
@@ -70,7 +69,7 @@ const ACTS: Record<string, Act> = {
 export const moves = (name = '') => !!ACTS[name]
 ACTS['Quick Target'] = ACTS['Auto Target']
 const PROPS = ['pads', 'reeds', 'flowers', 'stones'], WAY = [45, 70, 94], spots = new WeakMap<Place, Perch | undefined>()
-let playing = '', from = 0, heard = -1
+let playing = '', from = 0
 
 function roost() {
   const here = place(), { perches, zones, wet } = here
@@ -115,7 +114,7 @@ function frame(act: Act, t: number) {
   ;(act.bites ?? [0]).forEach((b, i) => {
     const s = t - act.hit - b, was = act.adds?.[i - 1] ?? 0, add = act.adds?.[i] ?? 0, base = own('power'), many = act.times?.[i] ?? 1, total = base * act.bonus * many + add, x = Math.round(ex) +(act.bar || act.life ? 14 : 0), y = Math.round(ey - 12 - s * 22)
     if (s < 0 || s >= .7) return
-    if (act.bonus > 1 || add > was || many > 1) pair(stage, num(total), num(base) + '+' + num(total - base), x, y)
+    if (!act.plain && (act.bonus > 1 || add > was || many > 1)) pair(stage, num(total), num(base) + '+' + num(total - base), x, y)
     else text(stage, num(total), x, y, UI.text, 'c', UI.panel)
   })
   return stage.canvas
@@ -124,11 +123,7 @@ function frame(act: Act, t: number) {
 export function skill(g: Ctx, name = '') {
   const now = performance.now() / 1000
   if (ACTS[name] && name !== playing) [playing, from] = [name, now]
-  const act = ACTS[playing], run = act?.run ?? RUN, t = (now - from) % (run + FADE + WAIT), turn = (now - from) / (run + FADE + WAIT) | 0, stop = act?.jolt ? DART.freeze : 0
+  const act = ACTS[playing], run = act?.run ?? RUN, t = (now - from) % (run + FADE + WAIT), stop = act?.jolt ? DART.freeze : 0
   if (!act || t > run + FADE) return
-  if (stop && t >= act.hit && heard !== from + turn) {
-    heard = from + turn
-    sound('thump')
-  }
   dissolve(g, frame(act, t < act.hit ? t : Math.max(act.hit, t - stop)), X, Y, Math.min(1, t / EDGE, (run + FADE - t) / FADE))
 }

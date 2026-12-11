@@ -2,7 +2,7 @@ import { turn } from '../../core/math/angle'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
-import { AMBUSH, BLEED, DART, EXTRA, FIGHT, LIFE } from '../../data/dragonfly/fight'
+import { AMBUSH, BLEED, CLAMP, DART, EXTRA, FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { FLY } from '../../data/dragonfly/flight'
 import { HOME } from '../../data/game/map'
 import type { Prey } from '../creatures/prey'
@@ -72,6 +72,11 @@ export function sim(lead?: Base) {
       if (s.used || !s.ready) return void ([s.used, s.miss] = [true, 0])
       ;[s.used, s.primed, s.boost, s.cool, s.tight] = [true, true, DART.time, DART.cool, span()]
       fly.speed = fly.top() * DART.speed
+    },
+    chomp() {
+      const hit = crew.filter(m => m.held && (own('auto') ? m.held === s.herd.mark : m.mine) && m.pinch <= 0)
+      hit.forEach(m => Object.assign(m, { snap: true, pinch: CLAMP.cool }))
+      return hit.length > 0
     },
     drop() {
       const p = s.held

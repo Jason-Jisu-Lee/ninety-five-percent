@@ -1,6 +1,8 @@
 import { sound } from '../../audio/player/sound'
+import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { CLAMP } from '../../data/dragonfly/fight'
 import { MIST } from '../../data/game/mist'
 import { UI } from '../../data/look/palette'
 import { ring } from '../../world/creatures/mist'
@@ -11,15 +13,18 @@ import { note } from '../parts/note'
 import { box } from '../parts/panel'
 import { tiny } from '../text/tiny'
 
-const NAME = 'Nectar Mist', SIZE = 17
+const NAMES = ['Clamp', 'Nectar Mist'], SIZE = 17, STEP = 21
 
 export function skills() {
-  let sim: Sim | null = null, aim = false, hot = false, mx = -1, my = -1, x0 = -99, y0 = 0
-  const has = () => !!sim && own('mist') > 0 && !own('spray'), wait = () => Math.max(0, sim!.herd.mists - sim!.prey.now)
-  const on = (x: number, y: number) => has() && x >= x0 && x < x0 + SIZE && y >= y0 && y < y0 + SIZE
+  let sim: Sim | null = null, aim = false, hot = -1, mx = -1, my = -1, x0 = -99, y0 = 0
+  const has = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray')]
+  const cool = [() => clamp(Math.min(...sim!.crew.map(m => m.pinch)) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
+  const shown = () => sim ? NAMES.map((_, i) => i).filter(i => has[i]()) : []
+  const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE ? shown().find((_, j) => x >= x0 + j * STEP && x < x0 + j * STEP + SIZE) ?? -1 : -1
   const cast = (i: number) => {
-    if (i || !has() || sim!.away) return
-    if (wait()) return void sound('tired')
+    if (!shown().includes(i) || sim!.away) return
+    if (!i) return void (sim!.chomp() || sound('tired'))
+    if (cool[1]()) return void sound('tired')
     aim = !aim
     sound('tap')
   }
@@ -27,7 +32,7 @@ export function skills() {
   return {
     cast,
     watch,
-    wide: () => has() ? SIZE + 12 : 0,
+    wide: () => shown().length && shown().length * STEP + SIZE + 12 - STEP,
     cancel() {
       const was = aim
       aim = false
@@ -35,12 +40,13 @@ export function skills() {
     },
     hover(x: number, y: number) {
       const was = hot
-      ;[mx, my, hot] = [x, y, on(x, y)]
-      if (hot && !was) sound('tap')
-      return hot
+      ;[mx, my, hot] = [x, y, at(x, y)]
+      if (hot >= 0 && hot !== was) sound('tap')
+      return hot >= 0
     },
     click(x: number, y: number, b: number) {
-      if (on(x, y)) return cast(0), true
+      const i = at(x, y)
+      if (i >= 0) return cast(i), true
       if (!aim) return false
       aim = false
       if (b === 2) return true
@@ -51,19 +57,21 @@ export function skills() {
     },
     draw(g: Ctx, now: Sim, x: number, y: number) {
       watch(now)
-      if (!has()) return void (aim = false)
-      const part = wait() / MIST.cool
+      if (!has[1]()) aim = false
       ;[x0, y0] = [x + 6, y + 6]
-      box(g, x0, y0, SIZE, SIZE, aim ? UI.gold : hot ? UI.border : UI.line, UI.panel)
-      g.globalAlpha = part ? .45 : 1
-      badge(g, NAME, x0 + 2, y0 + 2)
-      g.globalAlpha = 1
-      if (part) sweep(g, x0 + 8, y0 + 8, 7, 1, UI.text, 1 - part, false)
-      tiny(g, '1', x0 + 7, y0 + 21, part ? UI.dim : UI.text)
+      shown().forEach((i, j) => {
+        const sx = x0 + j * STEP, part = cool[i]()
+        box(g, sx, y0, SIZE, SIZE, i && aim ? UI.gold : hot === i ? UI.border : UI.line, UI.panel)
+        g.globalAlpha = part ? .45 : 1
+        badge(g, NAMES[i], sx + 2, y0 + 2)
+        g.globalAlpha = 1
+        if (part) sweep(g, sx + 8, y0 + 8, 7, 1, UI.text, 1 - part, false)
+        tiny(g, String(i + 1), sx + 7, y0 + 21, part ? UI.dim : UI.text)
+      })
     },
     over(g: Ctx) {
       if (aim) ring(g, mx, my, performance.now() / 1000, MIST.reach)
-      else if (hot) note(g, [NAME], x0, y0 - 4, false, true)
+      else if (hot >= 0) note(g, [NAMES[hot]], x0 + shown().indexOf(hot) * STEP, y0 - 4, false, true)
     },
   }
 }

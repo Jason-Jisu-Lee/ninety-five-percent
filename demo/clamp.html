@@ -7,11 +7,17 @@
 <style>
 html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.45 ui-monospace,Consolas,monospace}
 p{text-align:center;color:#c9a45c;margin:14px 0 0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:10px 16px 4px}
+nav span{margin-right:6px}
+button{border:2px solid #33403c;background:#100d0b;color:#8f877b;font:inherit;padding:4px 10px;cursor:pointer}
+button:hover{color:#e9e2d4}
+button.on{border-color:#c9a45c;color:#c9a45c}
 main{display:grid;grid-template-columns:repeat(auto-fit,436px);gap:18px 24px;justify-content:center;padding:6px 16px 40px}
 h2{font-size:18px;margin:0 0 6px}
 h2 b{color:#c9a45c;margin-right:10px}
 canvas{display:block;image-rendering:pixelated;border:2px solid #33403c}
 </style>
-<p>Click once, then press D</p>
+<p>Click once, then press 1</p>
+<nav><span>Sound</span></nav>
 <main></main>
 <script type="module" src="./clamp.ts"></script>
