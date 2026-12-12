@@ -3,18 +3,19 @@ import { ctx, mk, type Ctx } from '../core/screen/canvas'
 type Look = { name: string; ink: string[]; lit: string; fang: string; tip: string; spark: string; alpha(age: number): number }
 type Px = number[]
 
-export const HIT = 8, CYCLE = 44
+export const HIT = 6, CYCLE = 44
 const G = { I: [[-1, -1.5], [6, -0.4], [15, 0]], O: [[-2.5, -6], [5, -16], [15, 0]], teeth: [[0.3, 2.8], [0.55, 2.6], [0.78, 2.2]], shift: 0.11, rake: 0.9, open: 50, cross: 2 }
-const TL = [[0.45, 0.35], [0.75, 0.8], [1, 1], [1, 1.08], [1, 1.12], [1, 1.12], [1, 1.12], [1, 0.35], [1, -1], [1, -1], [1, -1], [1, 0], [1, 0.07], [1, 0], [1, 0.07], [1, 0.35], [0.8, 0.45], [0.55, 0.4], [0.3, 0.3]]
+const TL = [[0.45, 0.35], [0.75, 0.8], [1, 1.05], [1, 1.12], [1, 1.12], [1, 0.35], [1, -1], [1, -1], [1, 0], [1, 0.07], [1, 0.35], [0.7, 0.45], [0.4, 0.35]]
+const SIZE = 0.75, PX = (G.I[0][0] + G.O[0][0]) / 2
 const SPARK = [
   [[0, -1, 1], [0, 0, 1], [1, -1, 1], [1, 0, 1], [-1, -2, 1], [2, -2, 1], [-1, 1, 1], [2, 1, 1]],
   [[-2, -3, 1], [3, -3, 1], [-2, 2, 1], [3, 2, 1], [3, -1, 1], [3, 0, 1]],
   [[-3, -4, 1], [4, -4, 1], [-3, 3, 1], [4, 3, 1], [5, -1, 0.6], [5, 0, 0.6]],
   [[-4, -5, 0.6], [5, -5, 0.6], [-4, 4, 0.6], [5, 4, 0.6]],
 ]
-const LX = -Math.SQRT1_2, LY = -Math.SQRT1_2, N = 56, CX = 12, RED = '#b8433f'
+const LX = -Math.SQRT1_2, LY = -Math.SQRT1_2, N = 56, CX = Math.round(PX + (G.I[2][0] - PX) * SIZE - 3), RED = '#b8433f'
 const ASH = ['#3a3b40', '#5c5e64', '#7a7c83', '#9a9ca3', '#bcbec4', '#dcdde1', '#ffffff'], MIST = ['#6a6c72', '#9a9ca2', '#b4b6bb', '#cacbd0', '#dedfe2', '#f0f0f2', '#ffffff'], SMOKE = ['#1c1d20', '#34363a', '#4a4c51', '#606268', '#7c7e84', '#a0a2a8', '#e8e8ea']
-const fade = (age: number) => age < HIT ? 0.6 * (age + 1) / HIT : 0.6 * Math.max(0, 1 - Math.max(0, age - HIT - 4) / 6)
+const fade = (age: number) => age < HIT ? 0.6 * (age + 1) / HIT : 0.6 * Math.max(0, 1 - Math.max(0, age - HIT - 3) / 4)
 
 export const LOOKS: Look[] = [
   { name: 'Ash', ink: ASH, lit: '#8a8c92', fang: ASH[4], tip: RED, spark: '#e8e8ea', alpha: () => 0.55 },
@@ -30,8 +31,8 @@ const inTri = (x: number, y: number, t: number[]) => {
 }
 
 function shape(sgn: number, deg: number, k: number) {
-  const a = -deg * sgn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), px = (G.I[0][0] + G.O[0][0]) / 2, py = (G.I[0][1] + G.O[0][1]) / 2 * sgn
-  const tf = (p: number[]) => { const x = (p[0] - px) * k, y = (p[1] * sgn - py) * k; return [px + x * ca - y * sa, py + x * sa + y * ca] }
+  const a = -deg * sgn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), py = (G.I[0][1] + G.O[0][1]) / 2 * sgn * k
+  const tf = (p: number[]) => { const x = (p[0] - PX) * k, y = p[1] * sgn * k - py; return [PX + x * ca - y * sa, py + x * sa + y * ca] }
   const I = G.I.map(tf), O = G.O.map(tf)
   const cv = (s: number) => { const i = bz(I, s), o = bz(O, s), h = Math.hypot(i[0] - o[0], i[1] - o[1]) || 1; return { s, i, x: (i[0] + o[0]) / 2, y: (i[1] + o[1]) / 2, h: Math.max(0.35 * k, h / 2), nx: (i[0] - o[0]) / h, ny: (i[1] - o[1]) / h } }
   const S = Array.from({ length: N }, (_, j) => cv(j / (N - 1)))
@@ -69,7 +70,7 @@ function shape(sgn: number, deg: number, k: number) {
   return [...got.values()]
 }
 
-const pose = (k: number, f: number) => [...shape(1, f < 0 ? -G.cross : f * G.open, k), ...shape(-1, f < 0 ? -G.cross : f * G.open, k)]
+const pose = (k: number, f: number) => [...shape(1, f < 0 ? -G.cross : f * G.open, k * SIZE), ...shape(-1, f < 0 ? -G.cross : f * G.open, k * SIZE)]
 const body = (list: Px[], skip: Set<string>) => list.filter(p => p[2] > 0 && p[2] < 7 && !skip.has(p[0] + ',' + p[1]))
 const FRAMES = TL.map(([k, f], age) => {
   const px = pose(k, f)
