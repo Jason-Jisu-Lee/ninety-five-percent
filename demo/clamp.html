@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Clamp</title>
+<link rel="icon" href="data:,">
+<script>Storage.prototype.setItem = () => {}</script>
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.45 ui-monospace,Consolas,monospace;overflow:hidden}
+main{display:grid;grid-template-columns:repeat(2,auto);gap:14px 24px;justify-content:center;padding:14px 16px}
+h2{font-size:16px;margin:0 0 6px}
+h2 b{color:#c9a45c;margin-right:10px}
+canvas{display:block;image-rendering:pixelated;border:2px solid #33403c}
+button{position:fixed;right:12px;bottom:12px;font:inherit;color:#e9e2d4;background:#13201e;border:2px solid #33403c;padding:6px 12px;cursor:pointer}
+button.on{background:#c9a45c;color:#0a1312;border-color:#c9a45c}
+</style>
+<main></main>
+<button>Slow motion x0.25</button>
+<script type="module" src="./clamp.ts"></script>
