@@ -18,6 +18,7 @@ import { top } from '../creatures/ghost'
 import { specks } from '../creatures/mist'
 import type { Prey } from '../creatures/prey'
 import { span } from '../creatures/span'
+import { jaws } from '../dragonfly/jaws'
 import { wear } from '../dragonfly/sprite/sheet'
 import { cut } from '../hunt/cut'
 import type { hunt } from '../hunt/hunt'
@@ -61,6 +62,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
     if (!low) drawPrey(g, h, clock)
     if (h !== hot) bar(g, Math.round(h.x), Math.round(h.y - h.h * .7) + (Math.sin(c.m.fly.ang) > .35 ? 7 : -9), Math.max(0, h.hp) / top(h), LIFE, UI.foe)
   }
+  for (const c of crew) jaws(g, c.x, c.y, c.m.fly.heading, c.m.jaw)
   const { roof, hid } = place()
   if (roof && hid) {
     const near = (x: number, y: number) => [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]].some(([dx, dy]) => hid(x + dx, y + dy)), low = seen.filter(p => near(p.x, p.y - p.h * .35)), up = crew.filter(c => near(c.m.fly.x, c.m.fly.y - c.m.fly.h * .35))

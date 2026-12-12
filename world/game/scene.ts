@@ -11,7 +11,7 @@ import { owns } from '../../core/save/wild'
 import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
-import { DART, FIGHT } from '../../data/dragonfly/fight'
+import { CLAMP, DART, FIGHT } from '../../data/dragonfly/fight'
 import { NEWS, SPOT, TIPS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
@@ -70,7 +70,7 @@ export const stage1: Scene = {
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     if (G.spot) {
-      if (G.spun >= 0 && !sim.crew.some(m => m.snap)) return void (G.spun += real, save.time += dt)
+      if (G.spun >= 0 && !sim.crew.some(m => m.jaw < CLAMP.shut)) return void (G.spun += real, save.time += dt)
       if (G.spun >= 0) G.spun = -SPOT.out
       if ((G.spun += real) >= 0) G.spot = null
     }
@@ -102,6 +102,7 @@ export const stage1: Scene = {
       sound('tired')
       if (!save.tired) [save.tired, G.weary] = [true, 0]
     }
+    if (sim.herd.crunch) sim.herd.crunch = false, sound('crunch')
     if (G.back < 0 && G.back + dt >= 0) sound('cork')
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1

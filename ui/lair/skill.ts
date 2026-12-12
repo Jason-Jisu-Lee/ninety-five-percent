@@ -4,7 +4,7 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve } from '../../core/draw/dissolve'
 import { own, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { BLEED, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
+import { BLEED, CLAMP, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
 import { cast, PREY, type Kind } from '../../data/enemies/enemies'
 import { SWING } from '../../data/enemies/moves'
@@ -13,6 +13,7 @@ import { H, W } from '../../data/look/screen'
 import { drawPrey } from '../../world/creatures/draw'
 import type { Prey } from '../../world/creatures/prey'
 import { span } from '../../world/creatures/span'
+import { jaws } from '../../world/dragonfly/jaws'
 import { wear } from '../../world/dragonfly/sprite/sheet'
 import type { Perch, Place } from '../../world/place/kit'
 import { place, where } from '../../world/place/place'
@@ -29,7 +30,7 @@ import { frenzy, FRENZIED } from './frenzy'
 import { spook } from './spook'
 
 type Act = {
-  hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; plain?: boolean; spot?: number; run?: number; perch?: number; gone?: boolean; kind?: Kind; sting?: number
+  hit: number; bonus: number; slide: number; rush?: boolean; cue?: number; jolt?: boolean; quiet?: boolean; plain?: boolean; spot?: number; run?: number; perch?: number; gone?: boolean; kind?: Kind; sting?: number; jaw?: number
   bites?: number[]; adds?: number[]; times?: number[]; pop?: [number, string]; bar?(t: number): number; life?(t: number): number; foe(t: number): number[]; mark?(g: Ctx, x: number, y: number, ang: number, since: number): void; scene?(g: Ctx, t: number): void
 }
 
@@ -50,9 +51,9 @@ const ACTS: Record<string, Act> = {
   'Refuel': { hit: 1.4, bonus: 1, slide: 10, gone: true, foe: t => near(t, 1.4), pop: [1.4, '+1'], bar: t => t < 1.4 ? .3 - t * .02 : .27 + .04 * Math.min(1, (t - 1.4) / .3) },
   'Auto Target': { hit: 1.6, bonus: 1, slide: 10, spot: .25, foe: () => [120, -1.2] },
   'Clamp': {
-    hit: 1.4, bonus: 1, slide: 10, run: 3.6, bites: [0, .25, 1.25], times: [1, 2, 1], plain: true, foe: t => near(t, 1.4),
+    hit: 1.4, bonus: 1, slide: 10, run: 3.6, bites: [0, .25, 1.25], times: [1, 2, 1], plain: true, jaw: .25 - CLAMP.shut, foe: t => near(t, 1.4),
     mark(g, x, y, _, since) {
-      if (since >= 0 && since < .7) key(g, Math.round(x) - 24, Math.round(y) - 30, '1', since >= .25 && since < .4)
+      if (since >= 0 && since < .7) key(g, Math.round(x) - 24, Math.round(y) - 30, '1', since >= .25 - CLAMP.shut && since < .4 - CLAMP.shut)
     },
   },
   'Auto Dart': { hit: 1.5, bonus: 2, slide: 12, cue: .86, jolt: true, quiet: true, foe: () => [126, -1.2] },
@@ -104,6 +105,7 @@ function frame(act: Act, t: number) {
   if (act.cue && !act.quiet && !bit && far <= DART.far) key(stage, Math.round(fx) - 5, MID - 30, 'S', u >= cue)
   act.mark?.(stage, ex, ey, ang, t - act.hit)
   stage.drawImage(fly, Math.round(fx) - half + shook, fy - half)
+  if (act.jaw !== undefined) jaws(stage, Math.round(fx) + shook, fy, DF.headings / 4, t - act.hit - act.jaw)
   if (act.bar) {
     const v = Math.max(0, act.bar(t))
     bar(stage, Math.round(fx), fy - 23, v, 18, v * 100 < STAMINA.tired ? FOREST.pink : UI.vigor)

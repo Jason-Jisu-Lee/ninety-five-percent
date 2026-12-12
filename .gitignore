@@ -2,3 +2,4 @@ node_modules
 dist
 *.md
 assets/audio/effects
+demo/sounds

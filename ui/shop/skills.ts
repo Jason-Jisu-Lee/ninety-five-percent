@@ -24,7 +24,7 @@ export function skills() {
   const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE ? shown().find((_, j) => x >= x0 + j * STEP && x < x0 + j * STEP + SIZE) ?? -1 : -1
   const cast = (i: number) => {
     if (!shown().includes(i) || sim!.away) return
-    if (!i) return void (sim!.chomp() ? (sound('crunch'), save.tips.includes('clamp') || (save.tips.push('clamp'), store())) : sound('tired'))
+    if (!i) return void (sim!.chomp() ? save.tips.includes('clamp') || (save.tips.push('clamp'), store()) : sound('tired'))
     if (cool[1]()) return void sound('tired')
     aim = !aim
     sound('tap')

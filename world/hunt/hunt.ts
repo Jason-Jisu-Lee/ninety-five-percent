@@ -3,7 +3,7 @@ import { between } from '../../core/math/between'
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
-import { AUTO, EXTRA, FIGHT, DART, LIFE, WIND } from '../../data/dragonfly/fight'
+import { AUTO, CLAMP, EXTRA, FIGHT, DART, LIFE, WIND } from '../../data/dragonfly/fight'
 import { CM, FLY, PACE, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES } from '../../data/enemies/moves'
@@ -46,6 +46,9 @@ export function hunt(lead?: Sim) {
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
     if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
     s.had = s.held
+    const open = s.jaw < CLAMP.shut
+    s.jaw += dt
+    if (open && s.jaw >= CLAMP.shut && s.held) [s.snap, s.herd.crunch] = [true, true]
     s.snap &&= !!s.held
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false
