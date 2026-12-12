@@ -46,10 +46,10 @@ export function pondStage(W, H) {
       const grass = shapeOp(bank, rim, 'sub');
       paintSurface(P, grass, formRelief({ shape: grass, round: 5, bumps: [[0.09, 2.2], [0.22, 0.9]], seed: 4 }), { ramp: C.GRASS, body: 3, pattern: patternOf('grain', { align: 'none', seed: 5 }), occ: 0, seed: 6 }, { z: 0.545 });
       paintSurface(P, rim, formBevel(bank, { width: 4, profile: 'round' }), { ramp: C.MUD, body: 2, pattern: patternOf('grain', { seed: 7 }), occ: 0 }, { z: 0.55 });
-      const deep = shapeBlob(W * 0.5, H * 0.5, W * 0.31, H * 0.28, { amp: 0.12, seed: 9 }), deeper = shapeBlob(W * 0.52, H * 0.47, W * 0.17, H * 0.15, { amp: 0.16, seed: 11 });
+      const deep = shapeBlob(W * 0.5, H * 0.5, W * 0.36, H * 0.33, { amp: 0.1, seed: 9 });
       const depth = (F) => {
         const x = Math.round(F.u), y = Math.round(F.v), i = (y - pond.y) * pond.w + x - pond.x, d = i >= 0 && i < pf.dist.length ? pf.dist[i] : 9;
-        return (d <= 4 ? 1 : 0) + (d <= 2 ? 1 : 0) - (shapeHas(deep, x, y) ? 1 : 0) - (shapeHas(deeper, x, y) ? 1 : 0);
+        return (d <= 4 ? 1 : 0) + (d <= 2 ? 1 : 0) - (shapeHas(deep, x, y) ? 1 : 0);
       };
       const swell = (u, v) => 5 * valueNoise(u * 0.022, v * 0.16, 41) + 1.5 * valueNoise(u * 0.06, v * 0.33, 42) + 1.4 * valueNoise(u * 0.1, v * 0.7, 43);
       paintSurface(P, pond, formHeight(formFlat({ origin: [0, 0] }), { height: swell, gain: 0.65 }), { ramp: C.WATER, body: 3, pattern: depth, light: { receive: 0.8 }, occ: 0 }, { z: 0.56, origin: [0, 0] });

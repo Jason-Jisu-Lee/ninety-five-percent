@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clamp</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body data-mode="clamp">
+<canvas id="view" tabindex="-1" aria-hidden="true"></canvas>
+<main><div id="grid"></div></main>
+<button id="slow" aria-pressed="false">Slow motion x0.25</button>
+<pre id="err"></pre>
+<script>
+  addEventListener('error', (e) => { document.getElementById('err').textContent = String(e.message || e); });
+  addEventListener('unhandledrejection', (e) => { document.getElementById('err').textContent = String(e.reason && e.reason.stack || e.reason); });
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

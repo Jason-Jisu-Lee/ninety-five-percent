@@ -1,0 +1,7 @@
+[
+  { "at": 0, "pointer": null },
+  { "at": 30, "pointer": [214, 336] },
+  { "at": 48, "pointer": [214, 336], "down": true },
+  { "at": 60, "pointer": [214, 336], "down": false },
+  { "at": 70, "pointer": [578, 18] }
+]

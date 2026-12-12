@@ -17,7 +17,7 @@ export const C = {
   LADY: rampFrom([0x260806, 0x581410, 0x8e2216, 0xc0402c, 0xe27458], 6),
   BEE: rampFrom([0x281c06, 0x5a4010, 0x987418, 0xcca22a, 0xeec85c], 6),
   INK: [0x0a0808, 0x1a1412, 0x2c2420, 0x3e3430],
-  FX: [0xffffff, 0xfff6e2, 0xffeaa8, 0xf6c84c, 0xb07a1c, 0x5a1010, 0x8e2020, 0xe8a8a0, 0x3a0a0a, 0xf2e6c8, 0xc8a46a, 0x6a4a22],
+  FX: [0xffffff, 0xfff6e2, 0xffeaa8, 0xf6c84c, 0xb07a1c, 0x5a1010, 0x8e2020, 0xe8a8a0, 0x3a0a0a, 0xf2e6c8, 0xc8a46a, 0x6a4a22, 0x4a2a10, 0x8a5520, 0xe2b46e, 0x1e0e06],
 };
 
 const SUN = hexToLinear(0xfff0d6), KEY = 1.45, NEAR = [0.07, 0.085, 0.1];
@@ -25,7 +25,7 @@ const SUN = hexToLinear(0xfff0d6), KEY = 1.45, NEAR = [0.07, 0.085, 0.1];
 export const ENV = withUrlEnv(mergeEnv({
   palette: 'pond', litClamp: 0.9,
   ambient: { near: NEAR, far: [0.2, 0.22, 0.25] },
-  sun: { color: SUN, intensity: KEY, cookie: { kind: 'cloud', contrast: 0.3, scale: 260, speed: 6 } },
+  sun: { color: SUN, intensity: KEY },
   gi: { sky: [0.045, 0.05, 0.06] },
   bloom: { threshold: 0.92, halo: 0, glow: { gain: 0.5, radius: 4 } },
   lights: { arrive: 0, dither: 0.02 },

@@ -558,7 +558,7 @@ vec3 rimPlane(ivec2 px, float z) {
 // is behind the play plane, plus what bleeds through from that neighbour. × the receiver's albedo by the caller.
 vec3 rimLight(ivec2 px, float z) {
   if (u_rimP.z > 0.5) return rimPlane(px, z);              // rim.plane: the lit plane instead of the edge
-  if (u_rimCol.a < 0.5 || z > Z_BEHIND || (u_rim.w < 0.5 && z < PLAY_Z_MIN)) return vec3(0.0);
+  if (z > Z_BEHIND || (u_rim.w < 0.5 && z < PLAY_Z_MIN)) return vec3(0.0);
   ivec2 st = ivec2(u_rim.xy), hi = textureSize(u_aux, 0) - 1;
   if (rimBeyond(px)) return vec3(0.0);                     // a px that is itself past the world's end has no edge
   // the world ends at the play layers' extent: a neighbour past it is read at the nearest px inside, so the face the
@@ -657,9 +657,10 @@ void main() {
     }
   }
   // (an unlit material wins over the framing band: its own tone, not the band's)
+  vec3 rimV = u_rimCol.a > 0.5 && !munlit && ((u_frame.a > 0.0 && z < u_frame.a) || z <= Z_BEHIND) ? rimLight(px, z) : vec3(0.0);
   if (u_frame.a > 0.0 && z < u_frame.a) if (!munlit) {      // framing band: one fixed tone (env.frame, nearer than its z)
     vec3 fc = u_frame.rgb, fr = vec3(0.0);
-    if (u_rimCol.a > 0.5) { fr = rimLight(px, z); fc = rimAdd(fc, albedo, fr); }   // env.rim: the edge of the flat band that faces the light
+    if (u_rimCol.a > 0.5) { fr = rimV; fc = rimAdd(fc, albedo, fr); }   // env.rim: the edge of the flat band that faces the light
     // a rim-LINE px is never dithered, on the flat frame as on the play plane (alpha 1 = the grade leaves it alone)
     o = vec4(u_mode != 0 ? vec3(0.0) : fc, u_rimK.z > 0.5 && max(max(fr.r, fr.g), fr.b) > 0.0 ? 1.0 : 0.0);
     return;
@@ -789,7 +790,7 @@ void main() {
   }
   // env.rim: light from behind on the silhouette edge that faces it (play plane and foreground only)
   vec3 rimL = vec3(0.0);
-  if (u_rimCol.a > 0.5 && !behind && !munlit) { rimL = rimLight(px, z); lit = rimAdd(lit, albedo, rimL); }
+  if (u_rimCol.a > 0.5 && !behind && !munlit) { rimL = rimV; lit = rimAdd(lit, albedo, rimL); }
   // unlit: the albedo is the final tone (the grade undone); nothing above reaches it
   if (munlit) lit = srgbToLinear(clamp((alb.rgb - 0.5) * u_unlit.x + 0.5, 0.0, 1.0)) * u_unlit.yzw;
   // the line is never dithered (a seam between two palette entries would dot it)

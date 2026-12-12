@@ -2,48 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strike</title>
-<style>
-  html, body { margin: 0; background: #0a1312; color: #e9e2d4; font: 12px/1.3 ui-monospace, Consolas, monospace; overflow: hidden; }
-  main { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .views { display: flex; gap: 12px; align-items: flex-start; }
-  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; background: #000; }
-  .bar { display: flex; align-items: center; gap: 10px; }
-  .lab { width: 44px; color: #c9a45c; }
-  .seg { display: inline-flex; border: 1px solid #3a4a44; border-radius: 6px; overflow: hidden; }
-  .seg button { font: inherit; color: #e9e2d4; background: #13201e; border: 0; border-right: 1px solid #3a4a44; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
-  .seg button:last-child { border-right: 0; }
-  .seg button:hover { background: #1c2c29; }
-  .seg button[aria-pressed="true"] { background: #c9a45c; color: #0a1312; }
-  .seg b { margin-right: 6px; }
-  #slow { font: inherit; color: #e9e2d4; background: #13201e; border: 1px solid #3a4a44; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
-  #slow[aria-pressed="true"] { background: #c9a45c; color: #0a1312; border-color: #c9a45c; }
-  #key { position: relative; width: 26px; height: 26px; border: 1px solid #3a4a44; border-radius: 5px; background: #13201e; display: grid; place-items: center; overflow: hidden; margin-left: 14px; }
-  #key span { position: relative; z-index: 1; font-weight: bold; }
-  #key.ready { border-color: #c9a45c; }
-  #cd { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: rgba(0, 0, 0, 0.6); transform-origin: top; }
-  #key.deny { animation: deny 0.18s; }
-  @keyframes deny { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
-  #err { position: fixed; left: 8px; bottom: 8px; color: #e66; white-space: pre-wrap; }
-</style>
+<meta http-equiv="refresh" content="0; url=hit.html">
+<title>Hit</title>
+<style>html, body { margin: 0; background: #0a1312; }</style>
 </head>
-<body>
-<main>
-  <div class="views"><canvas id="view" tabindex="0" aria-label="Pond"></canvas><canvas id="zoom" aria-label="Close-up"></canvas></div>
-  <div class="bar"><span class="lab">Hit</span><div class="seg" data-row="hit">
-    <button data-v="1"><b>1</b>White flash</button><button data-v="2"><b>2</b>Flash and nudge</button><button data-v="3"><b>3</b>Contact spark</button><button data-v="4"><b>4</b>Squash</button><button data-v="5"><b>5</b>Light pulse</button>
-  </div></div>
-  <div class="bar"><span class="lab">Clamp</span><div class="seg" data-row="clamp">
-    <button data-v="1"><b>1</b>Fang rows</button><button data-v="2"><b>2</b>Fang arcs</button><button data-v="3"><b>3</b>Mandibles</button><button data-v="4"><b>4</b>Jaw pop</button><button data-v="5"><b>5</b>Bite mark</button><button data-v="6"><b>6</b>Fangs and hit stop</button>
-  </div></div>
-  <div class="bar"><span class="lab"></span><button id="slow" aria-pressed="false">Slow motion x0.25</button><div id="key"><span>1</span><i id="cd"></i></div><span>Clamp</span></div>
-</main>
-<pre id="err"></pre>
-<script>
-  addEventListener('error', (e) => { document.getElementById('err').textContent = String(e.message || e); });
-  addEventListener('unhandledrejection', (e) => { document.getElementById('err').textContent = String(e.reason && e.reason.stack || e.reason); });
-</script>
-<script type="module" src="main.js"></script>
-</body>
+<body></body>
 </html>

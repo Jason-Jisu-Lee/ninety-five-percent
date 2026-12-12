@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sound effects</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:14px/1.3 ui-monospace,Consolas,monospace;overflow:hidden}
+main{width:1240px;margin:0 auto;padding:10px 0 0}
+h1{font-size:18px;color:#c9a45c;margin:0}
+header p{margin:0;color:#c9c0b2;font-size:13px}
+header{margin-bottom:6px}
+.row{display:grid;grid-template-columns:320px 330px 1fr;align-items:center;gap:14px;height:45px;border-top:1px solid #33403c}
+.row b{color:#c9a45c;display:block}
+.row span,.row i{color:#8f877b;display:block;font-style:normal;font-size:13px}
+.row i{color:#c9c0b2}
+.btns{display:flex;gap:8px}
+button{position:relative;border:2px solid #33403c;background:#100d0b;color:#e9e2d4;font:inherit;width:72px;height:34px;cursor:pointer}
+button:hover{border-color:#c9c0b2}
+button.pick{border-color:#c9a45c;color:#c9a45c}
+button.pick::after{content:"Pick";position:absolute;top:-8px;right:-6px;background:#c9a45c;color:#0a1312;font-size:10px;line-height:12px;padding:0 3px}
+button.now{color:#8f877b}
+button.on{background:#c9a45c;color:#0a1312}
+</style>
+<main>
+<header>
+<h1>Sound effects</h1>
+<p>Real recordings from the Sonniss GDC bundles, trimmed and matched in loudness to the current sound.</p>
+<p>Now plays the current game file. Hover a number for its source.</p>
+</header>
+</main>
+<script type="module" src="./sounds.ts"></script>

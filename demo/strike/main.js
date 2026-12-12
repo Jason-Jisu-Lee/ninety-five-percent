@@ -1,46 +1,33 @@
 import { createApp, setFrame, bakeScene, Z, font } from './engine/pixelcore.js';
 import { ENV } from './look.js';
 import { pondStage } from './pond.js';
-import { dragonfly, prey } from './bugs.js';
-import { hit, clamp } from './fx.js';
-import { createPair } from './pair.js';
-import { box } from './frame.js';
+import { dragonfly, prey, KINDS } from './bugs.js';
+import { hit, clamp, MANDIBLES } from './fx.js';
 import { wire } from './page.js';
 
-const W = 640, H = 360, CROP = [246, 140, 128, 90];
+const W = 640, H = 360, CLAMP = document.body.dataset.mode === 'clamp';
 setFrame(W, H);
 
-const RING = { blend: 'alpha', lit: true, z: 0.5 };
-const NUMS = Array.from({ length: 24 }, () => ({ on: false, x: 0, y: 0, age: 0, gold: false }));
-const opt = { hit: 1, clamp: 1 };
+const HITS = ['White flash', 'Flash and nudge', 'Contact spark', 'Squash', 'Light pulse'];
+const NAMES = CLAMP ? MANDIBLES.map((m) => m.name) : HITS, PERIOD = CLAMP ? 72 : 36, COLS = CLAMP ? 2 : 3;
+const SLOTS = CLAMP ? [[250, 130], [390, 130], [250, 230], [390, 230]] : [[180, 130], [320, 130], [460, 130], [180, 230], [320, 230]];
+const CELLS = NAMES.map((name, i) => ({ name, opt: i + 1, mx: SLOTS[i][0], my: SLOTS[i][1], crop: [SLOTS[i][0] - 36, SLOTS[i][1] - 24, 64, 44] }));
+const K = KINDS.junebeetle, TF = { ox: 0, oy: 0, d: 0 }, TP = { ox: 0, oy: 0, d: 0 }, PF = { T: TP, x0: 1, len: 9, wide: 6 };
+const NUM = { font: CLAMP ? font.FONT_BOLD : font.FONT_TINY, color: 0xffffff, outline: 0x140e0c, align: 'center' };
+const at = { age: 0, t: 0, sx: 0 };
 
 function scene(app) {
-  const pairs = [createPair(306, 186, 0, 'junebeetle', true, 0), createPair(176, 104, 2, 'ladybug', false, 21), createPair(468, 246, 3, 'bumblebee', false, 42)];
-  const main = pairs[0], cam = { x: 0, y: 0, shakeX: 0, shakeY: 0 };
-  const TF = { ox: 0, oy: 0, d: 0 }, TP = { ox: 0, oy: 0, d: 0 }, T0 = { ox: 0, oy: 0, d: 0 };
-  const PF = { T: TP, x0: 1, len: 9, wide: 6 };
-  let shake = 0, want = false;
-  opt.hit = app.param('hit', 1); opt.clamp = app.param('clamp', 1);
-
-  const place = (p) => {
-    T0.ox = p.mx; T0.oy = p.my; T0.d = p.d;
-    let q = box(T0, p.fly.x, p.fly.y, 1, 1); TF.ox = q[0]; TF.oy = q[1]; TF.d = p.d;
-    const nudge = opt.hit === 2 && p.hitAge < 4 ? 1 : 0;
-    q = box(T0, p.prey.x + nudge, p.prey.y, 1, 1); TP.ox = q[0]; TP.oy = q[1]; TP.d = p.d;
-    const sq = opt.hit === 4 && p.hitAge < 3 ? 1 : 0;
-    PF.len = p.len - sq; PF.wide = p.wide + sq;
+  let n = 0;
+  const pose = (c) => {
+    let age = n % PERIOD, t = n, sx = 0;
+    if (CLAMP && MANDIBLES[c.opt - 1].stop && age >= 5) {
+      if (age <= 8) { t = n - age + 5; sx = age % 2 ? 1 : -1; age = 5; } else age -= 3;
+    }
+    at.age = age; at.t = t; at.sx = sx;
+    return at;
   };
-
-  const spawn = (p, gold) => {
-    const n = NUMS.find((m) => !m.on);
-    if (!n) return;
-    place(p);
-    const q = box(TP, 1, -p.wide / 2, p.len, p.wide);
-    n.on = true; n.age = 0; n.gold = gold; n.x = q[0] + (q[2] >> 1); n.y = q[1] - (!gold ? 9 : opt.clamp === 4 ? 25 : 16);
-  };
-
   return {
-    camera: cam,
+    camera: { x: 0, y: 0 },
     enter() {
       const baked = bakeScene({ seed: 1, view: [W, H], size: [W, H], layers: [{ name: 'pond', z: Z.WALL, parallax: 1, finish: true }], stages: [pondStage(W, H)] });
       app.renderer.setEnvironment(ENV);
@@ -48,62 +35,35 @@ function scene(app) {
       app.setLayers(baked);
     },
     update() {
-      if (want && main.ready()) main.clamp(true);
-      want = false;
-      for (const p of pairs) {
-        p.step();
-        for (const e of p.events) {
-          spawn(p, e === 1);
-          if (e === 1 && p === main) { app.events.emit('clamp'); if (opt.clamp === 6) { app.loop.hitstop(3); shake = 3; } }
-        }
-        p.events.length = 0;
-      }
-      for (const n of NUMS) if (n.on && ++n.age > (n.gold ? 50 : 40)) n.on = false;
-      cam.shakeX = 0;
+      n++;
+      if (CLAMP && n % PERIOD === 5) app.events.emit('clamp');
     },
-    frozenUpdate() { cam.shakeX = shake > 0 ? (shake-- % 2 ? -1 : 1) : 0; },
     render(r) {
-      for (const p of pairs) {
-        place(p);
-        const hold = p.phase === 'hold', dead = p.phase === 'drop';
-        if (!(dead && p.t > 36)) {
-          const white = (opt.hit === 1 || opt.hit === 2) ? p.hitAge < 2 : opt.hit === 4 ? p.hitAge < 1 : false;
-          prey(r, TP, p.k, 1, PF.len, PF.wide, hold && white, hold && (p.now >> 3) % 2, hold || dead ? 0 : 1 + ((p.now >> 1) & 1));
-        }
-        if (dead && p.t < 40) { const q = box(TP, 1 + (p.len >> 1), 0, 1, 1); r.fx.style(RING); r.fx.ring(q[0] + 0.5, q[1] + 0.5, 3 + (p.t >> 3), 1, 0xd6e8f2, 0.5 - p.t / 90); }
-        dragonfly(r, TF, p.phase !== 'dart' && (p.now >> 1) % 2, hold);
-        if (hold) {
-          PF.T = TP;
-          if (p.hitAge < 40) hit(r, PF, opt.hit, p.hitAge);
-          if (p === main) clamp(r, PF, opt.clamp, p.clampAge);
-        }
+      for (const c of CELLS) {
+        const { age, t, sx } = pose(c), bob = (t >> 4) & 1;
+        const nudge = !CLAMP && c.opt === 2 && age < 4 ? 1 : 0, sq = !CLAMP && c.opt === 4 && age < 3 ? 1 : 0;
+        TF.ox = c.mx + sx; TF.oy = c.my + bob; TP.ox = TF.ox + nudge; TP.oy = TF.oy;
+        PF.len = 9 - sq; PF.wide = 6 + sq;
+        const white = !CLAMP && ((c.opt <= 2 && age < 2) || (c.opt === 4 && age < 1));
+        prey(r, TP, K, 1, PF.len, PF.wide, white, (t >> 3) & 1, 0);
+        dragonfly(r, TF, (t >> 1) & 1, true);
+        if (CLAMP) clamp(r, PF, MANDIBLES[c.opt - 1], age);
+        else hit(r, PF, c.opt, age);
       }
     },
     drawUi(ui) {
-      for (const n of NUMS) {
-        if (!n.on) continue;
-        const y = n.y - Math.min(4, n.age >> 2);
-        font.draw(ui, n.gold ? '8' : '4', n.x, y, { font: n.gold ? font.FONT_BOLD : font.FONT_TINY, color: n.gold ? 0xf6c84c : 0xffffff, outline: 0x140e0c, align: 'center' });
+      for (const c of CELLS) {
+        const { age, t } = pose(c), a = CLAMP ? age - 5 : age;
+        if (a < 0 || a > (CLAMP ? 50 : 30)) continue;
+        font.draw(ui, CLAMP ? '8' : '4', c.mx + 5, c.my + ((t >> 4) & 1) - (CLAMP ? 16 : 12) - Math.min(4, a >> 2), NUM);
       }
     },
-    set(x) {
-      if (x.hit) opt.hit = x.hit;
-      if (x.clamp) opt.clamp = x.clamp;
-      if (x.press) want = true;
-      return { ...opt };
-    },
-    inspect() { return { opt: { ...opt }, main: { phase: main.phase, bites: main.bites, clampAge: main.clampAge, hitAge: main.hitAge, cool: main.cool() } }; },
-    boxes() {
-      place(main);
-      const a = [...box(TF, -30, -15, 31, 31)], b = box(TP, 1, -3, main.len, main.wide);
-      return [{ name: 'dragonfly', x: a[0], y: a[1], w: a[2], h: a[3] }, { name: 'prey', x: b[0], y: b[1], w: b[2], h: b[3] }];
-    },
-    main,
+    inspect() { return { n, age: n % PERIOD, cells: CELLS.map((c) => ({ opt: c.opt, name: c.name, crop: c.crop })) }; },
+    boxes() { return CELLS.map((c) => ({ name: 'cell' + c.opt, x: c.crop[0], y: c.crop[1], w: c.crop[2], h: c.crop[3] })); },
   };
 }
 
 const canvas = document.getElementById('view');
-let S = null;
-const app = await createApp({ canvas, width: W, height: H, seed: 1, scenes: { pond: (a) => (S = scene(a)) }, initial: 'pond' });
-wire(app, canvas, () => S, opt, CROP);
+const app = await createApp({ canvas, width: W, height: H, seed: 1, scenes: { pond: scene }, initial: 'pond' });
+wire(app, canvas, CELLS, COLS);
 app.start();

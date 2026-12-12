@@ -514,6 +514,7 @@ uniform float u_angStep;     // TAU / rays
 uniform float u_minStep;
 uniform float u_hit;         // 0.5 + minStep/4: a 1 px wall is then thicker than any step across it
 uniform int u_maxSteps;
+uniform int u_zero;
 uniform vec3 u_sky;
 uniform float u_skyBelow;
 uniform float u_sigma;       // absorption per px (distance falloff)
@@ -676,7 +677,7 @@ void main() {
 
   vec3 sum = vec3(0.0);
   vec2 dsum = vec2(0.0);
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 4 + u_zero; k++) {
     int r = bin * 4 + k;
     float ang = (float(r) + 0.5) * u_angStep;
     vec2 dir = vec2(cos(ang), sin(ang));
@@ -692,7 +693,7 @@ void main() {
       rad = vec3(0.0);
       mom = vec2(0.0);
       vec2 a = X + dir * u_t0;
-      for (int j = 0; j < 4; j++) {
+      for (int j = 0; j < 4 + u_zero; j++) {
         if (g_pw[j] <= 0.0) continue;
         vec2 seg = g_P[j] + dir * u_tB - a;
         float len = max(length(seg), 1e-3);
