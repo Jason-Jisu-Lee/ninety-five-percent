@@ -12,11 +12,11 @@ import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { DART, FIGHT } from '../../data/dragonfly/fight'
-import { NEWS, TIPS } from '../../data/game/hints'
-import type { Stat } from '../../data/dragonfly/stats'
+import { NEWS, SPOT, TIPS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
 import { age, teach } from '../../ui/hint/life'
+import { spot } from '../../ui/hint/spot'
 import { tip } from '../../ui/hint/tip'
 import { unlocked } from '../../ui/hint/unlock'
 import { since } from '../../ui/quest/quest'
@@ -46,6 +46,7 @@ function paint(g: Ctx, full: boolean) {
     ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
     if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
+    if (G.spot) spot(g, G.spot, ui.spot(), G.spun)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
 }
@@ -68,6 +69,11 @@ export const stage1: Scene = {
     if (fate.on() || omen.on() || rise.dark()) return save.time += dt, sim.idle(dt, G.clock += dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
+    if (G.spot) {
+      if (G.spun >= 0 && !sim.crew.some(m => m.snap)) return void (G.spun += real, save.time += dt)
+      if (G.spun >= 0) G.spun = -SPOT.out
+      if ((G.spun += real) >= 0) G.spot = null
+    }
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(real, G.clock += real)
     thing.step(sim.crew, dt, save.lap)
@@ -77,8 +83,10 @@ export const stage1: Scene = {
       summon(dt)
       if (molting() && !save.molted && G.dusk <= 0) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
-      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (save.caught[h.kind] || own(h.kind as Stat)) && !save.tips.includes(h.kind))
+      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => save.caught[h.kind] && !save.tips.includes(h.kind))
       if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]
+      const ripe = !G.spot && own('clamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
+      if (ripe) [G.spot, G.spun] = [ripe.held, 0]
       if (G.tip >= 0 && (G.tip += dt) > G.span) G.tip = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
     }

@@ -1,19 +1,20 @@
 import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
-import { own } from '../../core/save/save'
+import { own, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { CLAMP } from '../../data/dragonfly/fight'
 import { MIST } from '../../data/game/mist'
+import TABS from '../../data/lair/list.json'
 import { UI } from '../../data/look/palette'
 import { ring } from '../../world/creatures/mist'
 import type { Sim } from '../../world/hunt/sim'
 import { badge } from '../parts/badge'
 import { sweep } from '../parts/disc'
-import { note } from '../parts/note'
 import { box } from '../parts/panel'
 import { tiny } from '../text/tiny'
+import { upgradeCard } from './card'
 
-const NAMES = ['Clamp', 'Nectar Mist'], SIZE = 17, STEP = 21
+const NAMES = ['Clamp', 'Nectar Mist'], SIZE = 17, STEP = 21, ITEMS = NAMES.map(n => TABS.flatMap(t => t.items).find(i => i.name === n)!)
 
 export function skills() {
   let sim: Sim | null = null, aim = false, hot = -1, mx = -1, my = -1, x0 = -99, y0 = 0
@@ -23,7 +24,7 @@ export function skills() {
   const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE ? shown().find((_, j) => x >= x0 + j * STEP && x < x0 + j * STEP + SIZE) ?? -1 : -1
   const cast = (i: number) => {
     if (!shown().includes(i) || sim!.away) return
-    if (!i) return void (sim!.chomp() || sound('tired'))
+    if (!i) return void (sim!.chomp() ? (sound('crunch'), save.tips.includes('clamp') || save.tips.push('clamp')) : sound('tired'))
     if (cool[1]()) return void sound('tired')
     aim = !aim
     sound('tap')
@@ -32,6 +33,7 @@ export function skills() {
   return {
     cast,
     watch,
+    spot: () => [x0 + 8, y0 + 11],
     wide: () => shown().length && shown().length * STEP + SIZE + 12 - STEP,
     cancel() {
       const was = aim
@@ -71,7 +73,7 @@ export function skills() {
     },
     over(g: Ctx) {
       if (aim) ring(g, mx, my, performance.now() / 1000, MIST.reach)
-      else if (hot >= 0) note(g, [NAMES[hot]], x0 + shown().indexOf(hot) * STEP, y0 - 4, false, true)
+      else if (hot >= 0) upgradeCard(g, ITEMS[hot], false, x0 + shown().indexOf(hot) * STEP + 8, y0 - 6, undefined, true, '')
     },
   }
 }

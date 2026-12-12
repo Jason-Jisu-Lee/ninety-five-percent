@@ -49,6 +49,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
   return {
     balk: prey.balk,
     cast: acts.cast,
+    spot: acts.spot,
     cancel: () => acts.cancel(),
     roll(d: number) {
       if (!open() || !more() || !inY(my, TY, H - TY) || mx < X || mx >= X + body()) return false

@@ -47,6 +47,7 @@ export function sim(lead?: Base) {
     }
     return false
   }
+  const ripe = () => crew.filter(m => m.held && (own('auto') ? m.held === s.herd.mark : m.mine) && m.pinch <= 0)
   const toward = (p: Prey) => Math.atan2(p.y - fly.y, p.x - fly.x), behind = (p: Prey) => Math.cos(p.ang - toward(p)) >= Math.cos(AMBUSH.cone * (1 + own('eyes')) * Math.PI / 180)
   const h = Object.assign(s, {
     gap, ahead, span, fit, behind, toward,
@@ -73,8 +74,9 @@ export function sim(lead?: Base) {
       ;[s.used, s.primed, s.boost, s.cool, s.tight] = [true, true, DART.time, DART.cool, span()]
       fly.speed = fly.top() * DART.speed
     },
+    ripe,
     chomp() {
-      const hit = crew.filter(m => m.held && (own('auto') ? m.held === s.herd.mark : m.mine) && m.pinch <= 0)
+      const hit = ripe()
       hit.forEach(m => Object.assign(m, { snap: true, pinch: CLAMP.cool }))
       return hit.length > 0
     },

@@ -21,6 +21,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (top()) return top()!.hover(x, y)
     if (G.fade > 0) return title.hover(x, y)
     G.hot = null
+    if (G.spot && G.spun >= 0) return false
     if (ui.hover(x, y)) return true
     G.hot = run.sim.prey.at(x, y, was)
     G.me = G.hot ? null : onFly(x, y)
@@ -33,6 +34,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (fate.on() || bound()) return
     if (top()) return top()!.click(x, y)
     if (G.fade > 0) return void title.click(x, y)
+    if (G.spot && G.spun >= 0) return
     if (ui.click(x, y, b) || inspect(run.sim.prey.at(x, y, G.hot))) return
     if (onFly(x, y)) progress('self'), self.open()
     else if (!run.paused) run.sim.mark = null
@@ -46,6 +48,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (top()) return top()!.key(k)
     if (k === 'm') return toggle(), true
     if (G.fade > 0) return title.key(k)
+    if (G.spot && G.spun >= 0 && k !== '1') return true
     if (k >= '1' && k <= '9') return ui.cast(+k - 1), true
     if (k === 'a') return attack(G.hot), false
     if (k === 's') return run.sim.dart(), false

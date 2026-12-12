@@ -6,8 +6,8 @@ import { panel } from '../parts/panel'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 
-export function tip(g: Ctx, say: string | string[], u: number, hold: number) {
-  const lines = [say].flat().flatMap(l => wrap(l, T.wide)), w = Math.max(...lines.map(width)) + 15, h = lines.length * 11 + 12, k = 1 - clamp(Math.min(u / T.slide, (hold - u) / T.slide)), left = Math.round(T.left - (w + T.left) * k * k)
+export function tip(g: Ctx, say: string, u: number, hold: number) {
+  const lines = wrap(say, T.wide), w = Math.max(...lines.map(width)) + 15, h = lines.length * 11 + 12, k = 1 - clamp(Math.min(u / T.slide, (hold - u) / T.slide)), left = Math.round(T.left - (w + T.left) * k * k)
   panel(g, left, T.top, w, h, UI.line, T.fill)
   g.fillStyle = UI.accent
   g.fillRect(left + 3, T.top + 3, 2, h - 6)
