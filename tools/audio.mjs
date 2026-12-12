@@ -8,13 +8,11 @@ import { parse, WHOLE } from '../audio/chip/mml.mjs'
 import { render } from '../audio/chip/synth.mjs'
 import { SR as CHIP } from '../audio/chip/tables.mjs'
 import { wav } from '../audio/chip/wav.mjs'
-import effects from '../audio/effects/effects.mjs'
 
 const root = join(import.meta.dirname, '..'), songs = join(root, 'audio/songs'), out = join(root, 'assets/audio')
 const only = process.argv[2] ?? '', PEAK = .89, LOUD = .07, FADE = 12, tmp = join(tmpdir(), 'chip.wav')
-if (!only) for (const dir of ['soundtrack', 'effects']) rmSync(join(out, dir), { recursive: true, force: true })
+if (!only) rmSync(join(out, 'soundtrack'), { recursive: true, force: true })
 mkdirSync(join(out, 'soundtrack'), { recursive: true })
-mkdirSync(join(out, 'effects'), { recursive: true })
 
 function check(s, name, bar) {
   return ['intro', 'loop'].map(part => {
@@ -42,11 +40,3 @@ for (const file of readdirSync(songs)) {
   console.log(name, Math.round(mix.l.length / rate) + ' s')
 }
 rmSync(tmp, { force: true })
-
-if (!only || only === 'fx') {
-  for (const [name, { ring, send, tone, peak, wave, ...fx }] of Object.entries(effects)) {
-    const mix = wave ? null : render({ bpm: 150, ring, send, ...(tone ? { tone } : {}) }, fx), mono = mix ? mix.l.map((v, i) => (v + mix.r[i]) / 2) : wave()
-    writeFileSync(join(out, 'effects', name + '.wav'), wav([mono], peak / (mix ? mix.peak : mono.reduce((a, v) => Math.max(a, Math.abs(v)), 0))))
-  }
-  console.log(Object.keys(effects).length, 'effects')
-}

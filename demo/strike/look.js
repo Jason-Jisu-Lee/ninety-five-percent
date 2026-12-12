@@ -16,6 +16,8 @@ export const C = {
   BEETLE: rampFrom([0x1a0e06, 0x3a2010, 0x5c381a, 0x825426, 0xa8763a, 0xcc9c58], 7),
   LADY: rampFrom([0x260806, 0x581410, 0x8e2216, 0xc0402c, 0xe27458], 6),
   BEE: rampFrom([0x281c06, 0x5a4010, 0x987418, 0xcca22a, 0xeec85c], 6),
+  JAW: rampFrom([0x140a04, 0x341a08, 0x5e3410, 0x8a5418, 0xb8802c, 0xe8bc66], 7),
+  RUST: rampFrom([0x1a0606, 0x3e0e0a, 0x6e1c12, 0x9e3018, 0xc8562a, 0xf0905a], 7),
   INK: [0x0a0808, 0x1a1412, 0x2c2420, 0x3e3430],
   FX: [0xffffff, 0xfff6e2, 0xffeaa8, 0xf6c84c, 0xb07a1c, 0x5a1010, 0x8e2020, 0xe8a8a0, 0x3a0a0a, 0xf2e6c8, 0xc8a46a, 0x6a4a22, 0x4a2a10, 0x8a5520, 0xe2b46e, 0x1e0e06],
 };
@@ -32,7 +34,7 @@ export const ENV = withUrlEnv(mergeEnv({
 }, keyLight({ azimuth: 135, elevation: 40, actor: 5 })));
 
 const sunMax = SUN.map((c) => c * KEY * 1.75), pulse = hexToLinear(0xfff2d8).map((c) => c * 6);
-const big = [C.WATER, C.GRASS, C.PAD, C.MUD, C.CHITIN, C.BEETLE, C.STONE, C.REED];
+const big = [C.WATER, C.GRASS, C.PAD, C.MUD, C.CHITIN, C.BEETLE, C.STONE, C.REED, C.JAW, C.RUST];
 const lit = mixRamps(big, [sunMax], { fill: NEAR, steps: 6, litClamp: 0.9 });
 const hot = mixRamps([C.BEETLE, C.CHITIN, C.EYE, C.WATER, C.WING], [pulse], { fill: sunMax.map((c, i) => NEAR[i] + c * 0.5), steps: 5, litClamp: 0.9 });
 const small = mixRamps([C.EYE, C.LADY, C.BEE, C.FLOWER, C.CAT, C.WING], [sunMax], { fill: NEAR, steps: 4, litClamp: 0.9 });

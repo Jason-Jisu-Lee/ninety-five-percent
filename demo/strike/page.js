@@ -1,5 +1,5 @@
 export function wire(app, canvas, cells, cols) {
-  const dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.floor(dpr)), rows = Math.ceil(cells.length / cols);
+  const dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.floor(dpr)), rows = Math.ceil(cells.length / cols), cw = cells[0].crop[2], ch = cells[0].crop[3];
   canvas.style.width = (640 * k) / dpr + 'px'; canvas.style.height = (360 * k) / dpr + 'px';
   const grid = document.getElementById('grid');
   grid.style.gridTemplateColumns = `repeat(${cols}, auto)`;
@@ -10,11 +10,11 @@ export function wire(app, canvas, cells, cols) {
     return cv.getContext('2d');
   });
   const layout = () => {
-    const css = Math.min((innerWidth - 24 - (cols - 1) * 12) / (cols * 64), (innerHeight - 24 - rows * 26 - (rows - 1) * 12) / (rows * 44));
+    const css = Math.min((innerWidth - 24 - (cols - 1) * 12) / (cols * cw), (innerHeight - 24 - rows * 26 - (rows - 1) * 12) / (rows * ch));
     const D = Math.max(1, Math.floor(css * dpr));
     for (const g of views) {
-      g.canvas.width = 64 * D; g.canvas.height = 44 * D;
-      g.canvas.style.width = (64 * D) / dpr + 'px'; g.canvas.style.height = (44 * D) / dpr + 'px';
+      g.canvas.width = cw * D; g.canvas.height = ch * D;
+      g.canvas.style.width = (cw * D) / dpr + 'px'; g.canvas.style.height = (ch * D) / dpr + 'px';
       g.imageSmoothingEnabled = false;
     }
   };
@@ -40,7 +40,7 @@ export function wire(app, canvas, cells, cols) {
   });
 
   let ac = null, buf = null;
-  const raw = fetch('crunch.wav').then((x) => x.arrayBuffer());
+  const raw = fetch('../../assets/audio/effects/crunch.wav').then((x) => x.arrayBuffer());
   const unlock = () => { if (ac) return; ac = new AudioContext(); raw.then((b) => ac.decodeAudioData(b)).then((d) => { buf = d; }); };
   addEventListener('pointerdown', unlock);
   addEventListener('keydown', unlock);
