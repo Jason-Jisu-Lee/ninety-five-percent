@@ -1,6 +1,6 @@
 import { ctx, mk, type Ctx } from '../core/screen/canvas'
 
-type Look = { name: string; ink: string[]; lit: string; fang: string; tip: string; spark: string; alpha(age: number): number }
+type Look = { name: string; see(s: number): number }
 type Px = number[]
 
 export const HIT = 6, CYCLE = 44
@@ -14,14 +14,15 @@ const SPARK = [
   [[-4, -5, 0.6], [5, -5, 0.6], [-4, 4, 0.6], [5, 4, 0.6]],
 ]
 const LX = -Math.SQRT1_2, LY = -Math.SQRT1_2, N = 56, CX = Math.round(PX + (G.I[2][0] - PX) * SIZE - 3), RED = '#b8433f'
-const ASH = ['#3a3b40', '#5c5e64', '#7a7c83', '#9a9ca3', '#bcbec4', '#dcdde1', '#ffffff'], MIST = ['#6a6c72', '#9a9ca2', '#b4b6bb', '#cacbd0', '#dedfe2', '#f0f0f2', '#ffffff'], SMOKE = ['#1c1d20', '#34363a', '#4a4c51', '#606268', '#7c7e84', '#a0a2a8', '#e8e8ea']
-const fade = (age: number) => age < HIT ? 0.6 * (age + 1) / HIT : 0.6 * Math.max(0, 1 - Math.max(0, age - HIT - 3) / 4)
+const ASH = ['#3a3b40', '#5c5e64', '#7a7c83', '#9a9ca3', '#bcbec4', '#dcdde1', '#ffffff'], LIT = '#8a8c92', GLOW = '#e8e8ea'
+const fade = (age: number) => age < HIT ? (age + 1) / HIT : Math.max(0, 1 - Math.max(0, age - HIT - 3) / 4)
+const ramp = (mouth: number, rest: number, reach: number) => (s: number) => mouth + (rest - mouth) * (1 - (1 - Math.min(1, s / reach)) ** 3)
 
 export const LOOKS: Look[] = [
-  { name: 'Ash', ink: ASH, lit: '#8a8c92', fang: ASH[4], tip: RED, spark: '#e8e8ea', alpha: () => 0.55 },
-  { name: 'Mist', ink: MIST, lit: '#b0b2b7', fang: '#a85450', tip: RED, spark: '#ffffff', alpha: () => 0.4 },
-  { name: 'Smoke', ink: SMOKE, lit: '#d8d9dc', fang: SMOKE[5], tip: SMOKE[6], spark: RED, alpha: () => 0.6 },
-  { name: 'Fade', ink: ASH, lit: '#8a8c92', fang: ASH[4], tip: RED, spark: '#e8e8ea', alpha: fade },
+  { name: 'Now: 40% see-through', see: () => 0.4 },
+  { name: '20% at the mouth, 50% from half', see: ramp(0.2, 0.5, 0.5) },
+  { name: '20% at the mouth, 40% from half', see: ramp(0.2, 0.4, 0.5) },
+  { name: '20% at the mouth, 50% from a third', see: ramp(0.2, 0.5, 1 / 3) },
 ]
 
 const bz = (q: number[][], s: number) => { const u = 1 - s; return [u * u * q[0][0] + 2 * u * s * q[1][0] + s * s * q[2][0], u * u * q[0][1] + 2 * u * s * q[1][1] + s * s * q[2][1]] }
@@ -67,10 +68,14 @@ function shape(sgn: number, deg: number, k: number) {
     out.set(key, o)
   }
   for (const [x, y, dx, dy] of out.values()) got.set(x + ',' + y, [x, y, (dx * LX + dy * LY) / (Math.hypot(dx, dy) || 1) > 0.3 ? 7 : 0])
-  return [...got.values()]
+  return [...got.values()].map(([x, y, t]) => {
+    let near = S[0], bd = Infinity
+    for (const p of S) { const d = (x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2; if (d < bd) [bd, near] = [d, p] }
+    return [x, y, t, near.s]
+  })
 }
 
-const pose = (k: number, f: number) => [...shape(1, f < 0 ? -G.cross : f * G.open, k * SIZE), ...shape(-1, f < 0 ? -G.cross : f * G.open, k * SIZE)]
+const pose = (k: number, f: number) => [...new Map([...shape(1, f < 0 ? -G.cross : f * G.open, k * SIZE), ...shape(-1, f < 0 ? -G.cross : f * G.open, k * SIZE)].map(p => [p[0] + ',' + p[1], p])).values()]
 const body = (list: Px[], skip: Set<string>) => list.filter(p => p[2] > 0 && p[2] < 7 && !skip.has(p[0] + ',' + p[1]))
 const FRAMES = TL.map(([k, f], age) => {
   const px = pose(k, f)
@@ -82,17 +87,17 @@ const all = FRAMES.flatMap(f => [...f.px, ...f.ghost.flat()]), X0 = Math.min(...
 const BW = Math.max(...all.map(p => p[0]), CX + 6) - X0 + 1, BH = Math.max(...all.map(p => p[1]), 5) - Y0 + 1
 
 const BAKED = LOOKS.map(look => FRAMES.map((fr, age) => {
-  const g = ctx(mk(BW, BH)), dot = (x: number, y: number, c: string, a = 1) => (g.globalAlpha = a, g.fillStyle = c, g.fillRect(x - X0, y - Y0, 1, 1))
-  fr.ghost.forEach((list, j) => list.forEach(([x, y]) => dot(x, y, look.ink[4], j ? 0.18 : 0.4)))
-  for (const [x, y, t] of fr.px) dot(x, y, t === 0 ? look.ink[0] : t === 7 ? look.lit : t === 8 ? look.fang : t === 9 ? look.tip : look.ink[t])
-  for (const [x, y, a] of SPARK[age - HIT] ?? []) dot(CX + x, y, look.spark, a)
+  const g = ctx(mk(BW, BH)), op = (s: number) => 1 - look.see(s), dot = (x: number, y: number, c: string, a: number) => (g.globalAlpha = a, g.fillStyle = c, g.fillRect(x - X0, y - Y0, 1, 1))
+  fr.ghost.forEach((list, j) => list.forEach(([x, y, , s]) => dot(x, y, ASH[4], (j ? 0.18 : 0.4) * op(s))))
+  for (const [x, y, t, s] of fr.px) dot(x, y, t === 0 ? ASH[0] : t === 7 ? LIT : t === 8 ? ASH[4] : t === 9 ? RED : ASH[t], op(s))
+  for (const [x, y, a] of SPARK[age - HIT] ?? []) dot(CX + x, y, GLOW, a * op(1))
   return g.canvas
 }))
 
 export function jaws(g: Ctx, i: number, age: number, x: number, y: number) {
   const c = BAKED[i][age]
   if (!c) return
-  g.globalAlpha = LOOKS[i].alpha(age)
+  g.globalAlpha = fade(age)
   g.drawImage(c, x + X0, y + Y0)
   g.globalAlpha = 1
 }
